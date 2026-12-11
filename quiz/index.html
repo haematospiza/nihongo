@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quiz — にほんご</title>
-<link rel="stylesheet" href="../common.css?v=1797032711">
+<title>Quiz · にほんご</title>
+<link rel="stylesheet" href="../common.css?v=1797032743">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -33,9 +33,9 @@
 <label><input type="checkbox" id="auto"> <span id="lauto"></span></label>
 </div>
 </div>
-<script src="../config.js?v=1797032711"></script>
-<script src="../words.js?v=1797032711"></script>
-<script src="../common.js?v=1797032711"></script>
+<script src="../config.js?v=1797032743"></script>
+<script src="../words.js?v=1797032743"></script>
+<script src="../common.js?v=1797032743"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
@@ -68,7 +68,7 @@ function render() {
 function answer(i) {
   if (answered || !cur) return; answered = true; const ok = cur.opts[i] === cur;
   document.querySelectorAll(".ch").forEach((b, j) => { if (cur.opts[j] === cur) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  $("ex").textContent = `${cur[0]} — ${mean(cur)} · ${cur[2]}`;
+  $("ex").textContent = cur[2] || "";
   const s = $("say"); if (s) s.hidden = false;
   NH.say(cur);
   if (!ok) { miss.add(cur); queue.push(cur); total++ }
@@ -79,7 +79,7 @@ function end() {
   cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
   const m = [...miss];
   $("card").innerHTML = `<div class="big">${esc(t("done"))}</div><div class="mute" style="margin-top:6px">${esc(t("err"))}: ${m.length} ${esc(t("of"))} ${W.length}</div>` +
-    (m.length ? `<div class="list jp">${m.map(w => `<div>${esc(w[0])} — ${esc(mean(w))}</div>`).join("")}</div><button class="btn red" id="retry">${esc(t("retry"))} (${m.length})</button>` : "") +
+    (m.length ? `<div class="list jp">${m.map(w => `<div><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></div>`).join("")}</div><button class="btn red" id="retry">${esc(t("retry"))} (${m.length})</button>` : "") +
     `<button class="btn ${m.length ? "alt" : ""}" id="again">${esc(t("again"))}</button>`;
   if (m.length) $("retry").onclick = () => start(m);
   $("again").onclick = () => start();
