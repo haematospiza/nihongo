@@ -57,6 +57,8 @@
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .3 : 1; speechSynthesis.speak(u) } catch (e) {}
   }
 
+  const say = (w, force) => speak(w[3] || w[0], force);
+
   // Наборы слов: можно выбрать несколько, отдельные слова можно выключить
   const SETS = window.SETS || [];
   const MIN = 4;
@@ -164,7 +166,7 @@
     drawBoard(card.querySelector("#board"), mode, 5);
   }
 
-  window.NH = {LS, T, st, t, esc, shuffle, speak, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {LS, T, st, t, esc, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, mean, question, header, top, drawBoard, finish, fmt,
     setName(v) { st.name = v.trim().slice(0, 20); LS.set("name", st.name) },
     setSlow(v) { st.slow = !!v; LS.set("slow", st.slow) }};
 })();

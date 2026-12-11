@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz — にほんご</title>
-<link rel="stylesheet" href="../common.css?v=1797032353">
+<link rel="stylesheet" href="../common.css?v=1797032711">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -33,9 +33,9 @@
 <label><input type="checkbox" id="auto"> <span id="lauto"></span></label>
 </div>
 </div>
-<script src="../config.js?v=1797032353"></script>
-<script src="../words.js?v=1797032353"></script>
-<script src="../common.js?v=1797032353"></script>
+<script src="../config.js?v=1797032711"></script>
+<script src="../words.js?v=1797032711"></script>
+<script src="../common.js?v=1797032711"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
@@ -54,7 +54,7 @@ function next() {
   if (!cur) { end(); return }
   const others = shuffle(W.filter(w => w !== cur && mean(w) !== mean(cur))).slice(0, 3);
   cur.opts = shuffle([cur, ...others]); render();
-  if (mode !== "tr") speak(cur[0]);
+  if (mode !== "tr") NH.say(cur);
 }
 function render() {
   $("prog").style.width = (done / total * 100) + "%";
@@ -70,7 +70,7 @@ function answer(i) {
   document.querySelectorAll(".ch").forEach((b, j) => { if (cur.opts[j] === cur) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
   $("ex").textContent = `${cur[0]} — ${mean(cur)} · ${cur[2]}`;
   const s = $("say"); if (s) s.hidden = false;
-  speak(cur[0]);
+  NH.say(cur);
   if (!ok) { miss.add(cur); queue.push(cur); total++ }
   done++; $("prog").style.width = (done / total * 100) + "%";
   if (ok && $("auto").checked) timer = setTimeout(next, 1100); else $("next").hidden = false;
@@ -87,7 +87,7 @@ function end() {
 
 $("card").addEventListener("click", e => {
   const c = e.target.closest(".ch"); if (c) { answer(+c.dataset.i); return }
-  if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) speak(cur[0], true);
+  if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) NH.say(cur, true);
 });
 $("next").onclick = next;
 $("slow").onchange = e => NH.setSlow(e.target.checked);

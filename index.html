@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>にほんご — Japanese study tools</title>
-<link rel="stylesheet" href="common.css?v=1797032353">
+<link rel="stylesheet" href="common.css?v=1797032711">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
@@ -25,6 +25,7 @@ input.who{width:130px;color:var(--ink);font-size:16px}
 .menu{position:absolute;z-index:10;left:0;right:0;top:58px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px #0006}
 .row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border-radius:10px;cursor:pointer;font-size:15px}
 .row:hover{background:var(--line)}
+.row .sic{font:700 18px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red);width:22px;text-align:center}
 .row .n{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .box{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);flex:none;display:grid;place-items:center}
 .on .box{background:var(--red);border-color:var(--red)}
@@ -72,9 +73,9 @@ details[open] summary::after{content:"▴"}
 <details id="lb"><summary id="lleaders"></summary><div class="tabs" id="tabs"></div><div id="board"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797032353"></script>
-<script src="words.js?v=1797032353"></script>
-<script src="common.js?v=1797032353"></script>
+<script src="config.js?v=1797032711"></script>
+<script src="words.js?v=1797032711"></script>
+<script src="common.js?v=1797032711"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
@@ -102,7 +103,7 @@ function pickLabel() {
   $("pick").innerHTML = `<div class="ic">語</div><span>${esc(names.join(", "))}</span><em>${NH.words().length}</em>`;
 }
 function menu() {
-  $("menu").innerHTML = NH.SETS.map(s => `<div class="row ${NH.st.sets.includes(s.id) ? "on" : ""}" role="menuitemcheckbox" aria-checked="${NH.st.sets.includes(s.id)}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span>${esc(s.name[L()])}<span class="n">${s.words.length}</span></div>`).join("") +
+  $("menu").innerHTML = NH.SETS.map(s => `<div class="row ${NH.st.sets.includes(s.id) ? "on" : ""}" role="menuitemcheckbox" aria-checked="${NH.st.sets.includes(s.id)}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[L()])}<span class="n">${s.words.length}</span></div>`).join("") +
     `<hr><button class="edit" id="editbtn">✎ ${esc(t("edit"))}</button>`;
   $("editbtn").onclick = () => { closeMenu(); editor() };
 }

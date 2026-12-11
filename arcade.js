@@ -9,14 +9,14 @@ window.arcade = function (opts) {
     const jp = q.dir === "jp";
     $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${esc(jp ? q.w[0] : mean(q.w))}</div>
       <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${esc(jp ? mean(o) : o[0])}</button>`).join("")}</div>`;
-    if (jp) speak(q.w[0]);
+    if (jp) NH.say(q.w);
     opts.onAsk && opts.onAsk(run);
   }
   function answer(i) {
     if (locked || !run || run.over) return; locked = true;
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-    if (q.dir === "tr" || !ok) speak(q.w[0]);
+    if (q.dir === "tr" || !ok) NH.say(q.w);
     opts.onAnswer(run, ok);
     if (run.over) return;
     setTimeout(() => { if (!run.over) ask() }, ok ? 280 : 900);
