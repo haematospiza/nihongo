@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pairs — にほんご</title>
+<link rel="stylesheet" href="../common.css">
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tl{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;padding:8px;line-height:1.25;transition:opacity .25s,transform .1s}
+.tl.jp{font-size:22px}
+.tl.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.tl.bad{background:var(--red);border-color:var(--red);color:#fff}
+.tl.gone{opacity:0;pointer-events:none}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin-top:12px;min-height:22px}
+.setn{color:var(--mute);font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="setn" id="setn"></div>
+<div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
+<div id="game"></div>
+</div>
+<script src="../config.js"></script>
+<script src="../words.js"></script>
+<script src="../common.js"></script>
+<script>
+{
+const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
+let tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
+
+const now = () => t0 ? performance.now() - t0 + pen : 0;
+const show = () => { $("clock").textContent = (now() / 1000).toFixed(1) };
+
+function start() {
+  clearInterval(tick); t0 = 0; pen = 0; sel = null; busy = false;
+  const pick = shuffle(NH.set.words).slice(0, 6);
+  left = pick.length;
+  tiles = shuffle(pick.flatMap((w, i) => [{k: i, jp: true, w}, {k: i, jp: false, w}]));
+  $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${esc(x.jp ? x.w[0] : mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
+  $("hint").textContent = t("tapStart"); show(); paint();
+}
+function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${6 - left} / 6`; $("setn").textContent = NH.set.name[NH.st.lang] }
+function click(i) {
+  if (busy) return;
+  const x = tiles[i], b = document.querySelector(`.tl[data-i="${i}"]`);
+  if (!t0) { t0 = performance.now(); tick = setInterval(show, 100); $("hint").textContent = "" }
+  if (x.jp) speak(x.w[0]);
+  if (!sel) { sel = {i, x, b}; b.classList.add("sel"); return }
+  if (sel.i === i) { b.classList.remove("sel"); sel = null; return }
+  if (sel.x.k === x.k && sel.x.jp !== x.jp) {
+    b.classList.add("gone"); sel.b.classList.add("gone"); sel = null; left--; paint();
+    if (!left) win();
+  } else if (sel.x.jp === x.jp) {
+    sel.b.classList.remove("sel"); sel = {i, x, b}; b.classList.add("sel");
+  } else {
+    busy = true; pen += 1000; $("hint").textContent = t("penalty");
+    const a = sel.b; a.classList.remove("sel"); a.classList.add("bad"); b.classList.add("bad"); sel = null;
+    setTimeout(() => { a.classList.remove("bad"); b.classList.remove("bad"); busy = false; $("hint").textContent = "" }, 450);
+  }
+}
+function win() {
+  clearInterval(tick); const ms = Math.round(now()); show();
+  $("game").innerHTML = `<div class="card" id="end"></div>`;
+  NH.finish($("end"), "match", ms, NH.fmt("match", ms), start);
+}
+$("game").addEventListener("click", e => { const b = e.target.closest(".tl"); if (b) click(+b.dataset.i) });
+NH.header($("top"), "match", true);
+window.onLang = () => { paint(); if (left && !t0) start(); else document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (!x.jp) b.textContent = mean(x.w) }) };
+start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blitz — にほんご</title>
+<link rel="stylesheet" href="../common.css">
+<style>.card{min-height:300px}.mult{color:var(--red);font-weight:700}</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="stats"><span><span id="ltime"></span> <b id="clock">60</b></span><span><span id="lstreak"></span> <b id="streak">0</b> <span class="mult" id="mult"></span></span><span><span id="lscore"></span> <b id="score">0</b></span></div>
+<div class="bar"><i id="prog" style="width:100%"></i></div>
+<div class="card" id="card"></div>
+</div>
+<script src="../config.js"></script>
+<script src="../words.js"></script>
+<script src="../common.js"></script>
+<script src="../arcade.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), {t} = NH, LEN = 60000;
+let tick = null;
+const mult = s => Math.min(4, 1 + Math.floor(s / 3));
+const g = arcade({
+  mode: "blitz",
+  init() {
+    clearInterval(tick);
+    const r = {score: 0, streak: 0, t0: performance.now(), over: false};
+    tick = setInterval(() => {
+      const left = Math.max(0, LEN - (performance.now() - r.t0));
+      $("clock").textContent = Math.ceil(left / 1000); $("prog").style.width = (left / LEN * 100) + "%";
+      if (!left) { clearInterval(tick); g.end() }
+    }, 100);
+    return r;
+  },
+  onAnswer(r, ok) { if (ok) { r.score += mult(r.streak); r.streak++ } else r.streak = 0; this.paint(r) },
+  paint(r) {
+    $("ltime").textContent = t("time"); $("lstreak").textContent = t("streak"); $("lscore").textContent = t("score");
+    $("score").textContent = r ? r.score : 0; $("streak").textContent = r ? r.streak : 0;
+    const m = r ? mult(r.streak) : 1; $("mult").textContent = m > 1 ? "×" + m : "";
+    if (!r) { $("clock").textContent = 60; $("prog").style.width = "100%" }
+  }
+});
+}
+</script>
+</body>
+</html>

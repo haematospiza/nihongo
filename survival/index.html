@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survival — にほんご</title>
+<link rel="stylesheet" href="../common.css">
+<style>.card{min-height:300px}#hearts{color:var(--red);letter-spacing:2px;font-size:20px}</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="stats"><span><span id="llives"></span> <b id="hearts"></b></span><span><span id="lscore"></span> <b id="score">0</b></span></div>
+<div class="bar"><i id="prog" style="width:100%"></i></div>
+<div class="card" id="card"></div>
+</div>
+<script src="../config.js"></script>
+<script src="../words.js"></script>
+<script src="../common.js"></script>
+<script src="../arcade.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), {t} = NH;
+let tick = null;
+const limit = s => Math.max(3000, 8000 - s * 250);
+const g = arcade({
+  mode: "survival",
+  init() { return {score: 0, lives: 3, over: false} },
+  onAsk(r) {
+    clearInterval(tick); const t0 = performance.now(), L = limit(r.score);
+    tick = setInterval(() => {
+      const left = Math.max(0, L - (performance.now() - t0)); $("prog").style.width = (left / L * 100) + "%";
+      if (!left) { clearInterval(tick); g.timeout() }
+    }, 50);
+  },
+  onAnswer(r, ok) {
+    clearInterval(tick);
+    if (ok) r.score++; else r.lives--;
+    this.paint(r);
+    if (r.lives <= 0) setTimeout(() => g.end(), 900);
+    if (r.lives <= 0) r.over = true;
+  },
+  paint(r) {
+    $("llives").textContent = t("lives"); $("lscore").textContent = t("score");
+    $("hearts").textContent = "♥".repeat(r ? r.lives : 3) + "♡".repeat(3 - (r ? r.lives : 3));
+    $("score").textContent = r ? r.score : 0;
+    if (!r) $("prog").style.width = "100%";
+  }
+});
+}
+</script>
+</body>
+</html>

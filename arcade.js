@@ -1,0 +1,40 @@
+// Общий движок для Блица и Выживания: вопрос с 4 вариантами, быстрый темп.
+window.arcade = function (opts) {
+  const {t, esc, mean, speak} = NH, $ = id => document.getElementById(id);
+  const W = NH.set.words;
+  let q = null, locked = false, run = null;
+
+  function ask() {
+    q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
+    const jp = q.dir === "jp";
+    $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${esc(jp ? q.w[0] : mean(q.w))}</div>
+      <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${esc(jp ? mean(o) : o[0])}</button>`).join("")}</div>`;
+    if (jp) speak(q.w[0]);
+    opts.onAsk && opts.onAsk(run);
+  }
+  function answer(i) {
+    if (locked || !run || run.over) return; locked = true;
+    const ok = i >= 0 && q.opts[i] === q.w;
+    document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
+    if (q.dir === "tr" || !ok) speak(q.w[0]);
+    opts.onAnswer(run, ok);
+    if (run.over) return;
+    setTimeout(() => { if (!run.over) ask() }, ok ? 280 : 900);
+  }
+  function startScreen() {
+    run = null;
+    $("card").innerHTML = `<div class="mute">${esc(NH.set.name[NH.st.lang])}</div><div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div><button class="btn red" id="go">${esc(t("go"))}</button>`;
+    $("go").onclick = begin;
+  }
+  function begin() { run = opts.init(); opts.paint(run); ask() }
+  function end() {
+    run.over = true;
+    NH.finish($("card"), opts.mode, run.score, String(run.score), begin);
+  }
+  $("card").addEventListener("click", e => { const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
+  document.addEventListener("keydown", e => { if (!e.target.closest("select,input") && /^[1-4]$/.test(e.key)) answer(+e.key - 1) });
+  NH.header($("top"), opts.mode, true);
+  window.onLang = () => { opts.paint(run); if (!run) startScreen() };
+  opts.paint(null); startScreen();
+  return {end, timeout: () => answer(-1), get run() { return run }};
+};

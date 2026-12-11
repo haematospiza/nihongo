@@ -4,25 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>にほんご — Japanese study tools</title>
+<link rel="stylesheet" href="common.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3eee4,#16130f);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#1c1a17,#efe8dc);--mute:light-dark(#7a7266,#a59c8e);--red:light-dark(#c8372d,#ef6a5c);--line:light-dark(#e2d9c8,#3a342b)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-.wrap{max-width:560px;margin:0 auto;padding:40px 16px}
-h1{font:700 44px/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;margin:0}
-.sub{color:var(--mute);margin:6px 0 28px}
-a.tool{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:10px;color:inherit;text-decoration:none}
-a.tool:hover{border-color:var(--red)}
-a.tool b{display:block;font-size:18px}
-a.tool span{color:var(--mute);font-size:14px}
-a.tool i{color:var(--red);font-style:normal;font-size:22px}
+.hero{font:700 44px/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;margin:22px 0 2px}
+.sub{color:var(--mute);margin:0 0 22px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px}
+#name{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.sets{display:flex;flex-wrap:wrap;gap:6px}
+.sets button{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.sets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;min-height:128px}
+.tile:hover{border-color:var(--red)}
+.tile .ic{font:700 26px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red)}
+.tile b{font-size:17px}
+.tile span{color:var(--mute);font-size:13px;line-height:1.35}
+h2{font-size:17px;margin:30px 0 8px}
+.tabs{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>にほんご</h1>
-<p class="sub">Japanese study tools</p>
-<a class="tool" href="quiz/"><div><b>Quiz: 10 new words</b><span>となり, うしろ, まえ, うえ, した, なか + 4 verbs · with audio</span></div><i>→</i></a>
+<div id="top"></div>
+<div class="hero">にほんご</div>
+<p class="sub" id="sub"></p>
+
+<label class="f" for="name" id="lname"></label>
+<input id="name" maxlength="20" autocomplete="nickname">
+
+<label class="f" id="lset"></label>
+<div class="sets" id="sets"></div>
+
+<h2 id="lmodes"></h2>
+<div class="tiles" id="tiles"></div>
+
+<h2 id="lleaders"></h2>
+<div class="tabs" id="tabs"></div>
+<div id="board"></div>
 </div>
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const {t, esc} = NH, $ = id => document.getElementById(id);
+const MODES = [["quiz", "問"], ["match", "対"], ["blitz", "速"], ["survival", "命"]];
+let tab = NH.LS.get("tab", "blitz");
+
+function paint() {
+  $("sub").textContent = t("sub"); $("lname").textContent = t("name"); $("name").placeholder = t("namePh");
+  $("lset").textContent = t("set"); $("lmodes").textContent = t("modes"); $("lleaders").textContent = t("leaders");
+  $("sets").innerHTML = NH.SETS.map(s => `<button data-id="${esc(s.id)}" aria-pressed="${s === NH.set}">${esc(s.name[NH.st.lang])} · ${s.words.length}</button>`).join("");
+  $("tiles").innerHTML = MODES.map(([m, ic]) => `<a class="tile" href="${m}/?set=${encodeURIComponent(NH.set.id)}"><div class="ic">${ic}</div><b>${esc(t(m))}</b><span>${esc(t(m + "D"))}</span></a>`).join("");
+  $("tabs").innerHTML = MODES.slice(1).map(([m]) => `<button data-m="${m}" aria-pressed="${m === tab}">${esc(t(m))}</button>`).join("");
+}
+function board() { NH.drawBoard($("board"), tab, 10) }
+
+NH.header($("top"), null, false);
+$("name").value = NH.st.name;
+$("name").addEventListener("change", e => { NH.setName(e.target.value); e.target.value = NH.st.name; board() });
+$("sets").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; NH.setSet(b.dataset.id); paint() });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.m; NH.LS.set("tab", tab); paint(); board() });
+window.onLang = () => { paint(); board() };
+paint(); board();
+}
+</script>
 </body>
 </html>
