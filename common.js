@@ -6,7 +6,7 @@
   };
 
   const T = {
-    en: {words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
+    en: {custom: "Some words are switched off — scores aren't ranked", words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
       quiz: "Quiz", quizD: "Learn: 4 options, with audio", match: "Pairs", matchD: "Match 6 pairs as fast as you can",
       blitz: "Blitz 60", blitzD: "Max points in 60 s, streaks multiply", survival: "Survival", survivalD: "3 lives, it keeps getting faster", setD: "Pick which words to practise in every mode",
       leaders: "Leaderboard", empty: "No scores yet — be the first", offline: "Leaderboard unavailable right now",
@@ -16,7 +16,7 @@
       ear: "Listening", tapStart: "Tap a tile — the timer starts", penalty: "Wrong pair: +1 s", over: "Game over", go: "Start",
       nov: "No Japanese voice found: add Japanese in your device's speech settings.", nos: "This browser can't speak — open it in Chrome or Safari.",
       son: "Sound on", soff: "Sound off", sec: "s"},
-    ru: {words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
+    ru: {custom: "Часть слов выключена — результат не идёт в таблицу", words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
       quiz: "Квиз", quizD: "Учить: 4 варианта, со звуком", match: "Пары", matchD: "Собери 6 пар на скорость",
       blitz: "Блиц 60", blitzD: "Максимум очков за 60 секунд, серии умножают", survival: "Выживание", survivalD: "3 жизни, всё быстрее и быстрее", setD: "Какие слова гонять во всех режимах",
       leaders: "Таблица лидеров", empty: "Пока пусто — будь первым", offline: "Таблица сейчас недоступна",
@@ -26,7 +26,7 @@
       ear: "На слух", tapStart: "Нажми плитку — пошёл таймер", penalty: "Не та пара: +1 с", over: "Игра окончена", go: "Старт",
       nov: "Японский голос не найден: добавь японский в настройках озвучки.", nos: "Браузер не умеет озвучивать — открой в Chrome или Safari.",
       son: "Звук включён", soff: "Звук выключен", sec: "с"},
-    uk: {words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
+    uk: {custom: "Частину слів вимкнено — результат не йде в таблицю", words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
       quiz: "Квіз", quizD: "Вчити: 4 варіанти, зі звуком", match: "Пари", matchD: "Збери 6 пар на швидкість",
       blitz: "Бліц 60", blitzD: "Максимум очок за 60 секунд, серії множать", survival: "Виживання", survivalD: "3 життя, дедалі швидше", setD: "Які слова ганяти в усіх режимах",
       leaders: "Таблиця лідерів", empty: "Поки порожньо — будь першим", offline: "Таблиця зараз недоступна",
@@ -38,7 +38,7 @@
       son: "Звук увімкнено", soff: "Звук вимкнено", sec: "с"}
   };
 
-  const st = {lang: LS.get("lang", "en"), sound: LS.get("sound", true), slow: LS.get("slow", false), name: LS.get("name", "")};
+  const st = {lang: LS.get("lang", "en"), sound: LS.get("sound", false), slow: LS.get("slow", false), name: LS.get("name", "")};
   if (!T[st.lang]) st.lang = "en";
   const t = k => T[st.lang][k];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -83,6 +83,11 @@
     else { if (countOn() <= MIN) return false; st.off.add(k) }
     LS.set("off", [...st.off]); return true;
   }
+  // Ключ таблицы лидеров: набор(ы) целиком; если слова выключены — не в зачёт
+  function boardKey() {
+    for (const set of SETS) if (st.sets.includes(set.id) && set.words.some(w => st.off.has(key(set.id, w)))) return null;
+    return [...st.sets].sort().join("+");
+  }
   function countOn() { let n = 0; const seen = new Set(); for (const s of SETS) if (st.sets.includes(s.id)) for (const w of s.words) if (!seen.has(w[0]) && !st.off.has(key(s.id, w))) { seen.add(w[0]); n++ } return n }
 
   // Вопрос с 4 вариантами
@@ -115,15 +120,17 @@
   const LOWER = {match: true};
   async function top(mode, n = 10) {
     if (!okCfg) throw new Error("no config");
-    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/scores?select=name,score,created_at&mode=eq.${mode}&order=score.${LOWER[mode] ? "asc" : "desc"}&limit=200`, {headers: hdr()});
+    const k = boardKey(); if (k === null) return null;
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/scores?select=name,score,created_at&mode=eq.${mode}&sets=eq.${encodeURIComponent(k)}&order=score.${LOWER[mode] ? "asc" : "desc"}&limit=200`, {headers: hdr()});
     if (!r.ok) throw new Error(r.status);
     const rows = await r.json(), seen = new Set(), out = [];
     for (const x of rows) { const k = x.name.trim().toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(x); if (out.length >= n) break }
     return out;
   }
   async function addScore(mode, score) {
-    if (!okCfg || !st.name) return false;
-    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/scores`, {method: "POST", headers: {...hdr(), "Content-Type": "application/json", Prefer: "return=minimal"}, body: JSON.stringify({name: st.name.slice(0, 20), mode, score: Math.round(score)})});
+    const k = boardKey();
+    if (!okCfg || !st.name || k === null) return false;
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/scores`, {method: "POST", headers: {...hdr(), "Content-Type": "application/json", Prefer: "return=minimal"}, body: JSON.stringify({name: st.name.slice(0, 20), mode, sets: k, score: Math.round(score)})});
     return r.ok;
   }
   const fmt = (mode, v) => mode === "match" ? (v / 1000).toFixed(1) + " " + t("sec") : String(v);
@@ -131,6 +138,7 @@
     el.innerHTML = `<p class="mute">…</p>`;
     try {
       const rows = await top(mode, n);
+      if (rows === null) { el.innerHTML = `<p class="mute">${esc(t("custom"))}</p>`; return }
       if (!rows.length) { el.innerHTML = `<p class="mute">${esc(t("empty"))}</p>`; return }
       const me = st.name.trim().toLowerCase();
       el.innerHTML = `<table class="lb"><tbody>${rows.map((x, i) => `<tr class="${x.name.trim().toLowerCase() === me ? "me" : ""}"><td class="r">${i + 1}</td><td>${esc(x.name)}</td><td class="n">${esc(fmt(mode, x.score))}</td></tr>`).join("")}</tbody></table>`;
@@ -139,9 +147,9 @@
 
   // Экран конца игры: сохраняет счёт и показывает таблицу
   async function finish(card, mode, score, label, again) {
-    const best = LS.get("best-" + mode, null);
+    const bk = "best-" + mode + ":" + (boardKey() || "custom"), best = LS.get(bk, null);
     const better = best === null || (LOWER[mode] ? score < best : score > best);
-    if (better) LS.set("best-" + mode, score);
+    if (better) LS.set(bk, score);
     card.innerHTML = `<div class="mute">${esc(t("over"))}</div><div class="big">${esc(label)}</div>
       <div class="mute" style="margin-top:4px">${esc(t("best"))}: ${esc(fmt(mode, better ? score : best))}</div>
       <div class="mute" id="savemsg" style="margin-top:8px"></div>
@@ -150,12 +158,13 @@
       <a class="btn alt" href="../">${esc(t("home"))}</a>`;
     card.querySelector("#again").onclick = again;
     const msg = card.querySelector("#savemsg");
-    if (!st.name) msg.textContent = t("noname");
+    if (boardKey() === null) msg.textContent = t("custom");
+    else if (!st.name) msg.textContent = t("noname");
     else { try { if (await addScore(mode, score)) msg.textContent = t("saved") } catch (e) {} }
     drawBoard(card.querySelector("#board"), mode, 5);
   }
 
-  window.NH = {LS, T, st, t, esc, shuffle, speak, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {LS, T, st, t, esc, shuffle, speak, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, mean, question, header, top, drawBoard, finish, fmt,
     setName(v) { st.name = v.trim().slice(0, 20); LS.set("name", st.name) },
     setSlow(v) { st.slow = !!v; LS.set("slow", st.slow) }};
 })();

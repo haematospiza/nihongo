@@ -109,7 +109,7 @@ function menu() {
 function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
 function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
 $("pick").onclick = e => { e.stopPropagation(); $("menu").hidden ? openMenu() : closeMenu() };
-$("menu").addEventListener("click", e => { e.stopPropagation(); const r = e.target.closest(".row"); if (!r) return; NH.toggleSet(r.dataset.id); menu(); pickLabel() });
+$("menu").addEventListener("click", e => { e.stopPropagation(); const r = e.target.closest(".row"); if (!r) return; NH.toggleSet(r.dataset.id); menu(); pickLabel(); if ($("lb").open) board() });
 $("menu").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); const id = r.dataset.id; r.click(); const n = document.querySelector(`.row[data-id="${id}"]`); if (n) n.focus() } });
 document.addEventListener("click", closeMenu);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeEditor() } });
@@ -121,7 +121,7 @@ function editor() {
     s.words.map((w, i) => `<div class="row ${NH.isOff(s.id, w) ? "" : "on"}" role="checkbox" aria-checked="${!NH.isOff(s.id, w)}" tabindex="0" data-s="${esc(s.id)}" data-i="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>`).join("")).join("");
   $("sheet").hidden = false; $("ex").focus();
 }
-function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; pickLabel() } }
+function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; pickLabel(); if ($("lb").open) board() } }
 $("ex").onclick = closeEditor;
 $("sheet").addEventListener("click", e => {
   if (e.target === $("sheet")) { closeEditor(); return }
