@@ -6,9 +6,9 @@
   };
 
   const T = {
-    en: {sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
+    en: {words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
       quiz: "Quiz", quizD: "Learn: 4 options, with audio", match: "Pairs", matchD: "Match 6 pairs as fast as you can",
-      blitz: "Blitz 60", blitzD: "Max points in 60 s, streaks multiply", survival: "Survival", survivalD: "3 lives, it keeps getting faster",
+      blitz: "Blitz 60", blitzD: "Max points in 60 s, streaks multiply", survival: "Survival", survivalD: "3 lives, it keeps getting faster", setD: "Pick which words to practise in every mode",
       leaders: "Leaderboard", empty: "No scores yet — be the first", offline: "Leaderboard unavailable right now",
       time: "Time", score: "Score", lives: "Lives", streak: "Streak", again: "Play again", home: "Home",
       noname: "Enter your name on the home page to get on the leaderboard", saved: "Saved to the leaderboard", best: "Your best",
@@ -16,9 +16,9 @@
       ear: "Listening", tapStart: "Tap a tile — the timer starts", penalty: "Wrong pair: +1 s", over: "Game over", go: "Start",
       nov: "No Japanese voice found: add Japanese in your device's speech settings.", nos: "This browser can't speak — open it in Chrome or Safari.",
       son: "Sound on", soff: "Sound off", sec: "s"},
-    ru: {sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
+    ru: {words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
       quiz: "Квиз", quizD: "Учить: 4 варианта, со звуком", match: "Пары", matchD: "Собери 6 пар на скорость",
-      blitz: "Блиц 60", blitzD: "Максимум очков за 60 секунд, серии умножают", survival: "Выживание", survivalD: "3 жизни, всё быстрее и быстрее",
+      blitz: "Блиц 60", blitzD: "Максимум очков за 60 секунд, серии умножают", survival: "Выживание", survivalD: "3 жизни, всё быстрее и быстрее", setD: "Какие слова гонять во всех режимах",
       leaders: "Таблица лидеров", empty: "Пока пусто — будь первым", offline: "Таблица сейчас недоступна",
       time: "Время", score: "Очки", lives: "Жизни", streak: "Серия", again: "Ещё раз", home: "На главную",
       noname: "Впиши имя на главной, чтобы попасть в таблицу", saved: "Записано в таблицу", best: "Твой рекорд",
@@ -26,9 +26,9 @@
       ear: "На слух", tapStart: "Нажми плитку — пошёл таймер", penalty: "Не та пара: +1 с", over: "Игра окончена", go: "Старт",
       nov: "Японский голос не найден: добавь японский в настройках озвучки.", nos: "Браузер не умеет озвучивать — открой в Chrome или Safari.",
       son: "Звук включён", soff: "Звук выключен", sec: "с"},
-    uk: {sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
+    uk: {words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
       quiz: "Квіз", quizD: "Вчити: 4 варіанти, зі звуком", match: "Пари", matchD: "Збери 6 пар на швидкість",
-      blitz: "Бліц 60", blitzD: "Максимум очок за 60 секунд, серії множать", survival: "Виживання", survivalD: "3 життя, дедалі швидше",
+      blitz: "Бліц 60", blitzD: "Максимум очок за 60 секунд, серії множать", survival: "Виживання", survivalD: "3 життя, дедалі швидше", setD: "Які слова ганяти в усіх режимах",
       leaders: "Таблиця лідерів", empty: "Поки порожньо — будь першим", offline: "Таблиця зараз недоступна",
       time: "Час", score: "Очки", lives: "Життя", streak: "Серія", again: "Ще раз", home: "На головну",
       noname: "Впиши імʼя на головній, щоб потрапити в таблицю", saved: "Записано в таблицю", best: "Твій рекорд",
@@ -57,12 +57,33 @@
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .3 : 1; speechSynthesis.speak(u) } catch (e) {}
   }
 
-  // Наборы слов
+  // Наборы слов: можно выбрать несколько, отдельные слова можно выключить
   const SETS = window.SETS || [];
-  const param = new URLSearchParams(location.search).get("set");
-  let set = SETS.find(s => s.id === param) || SETS.find(s => s.id === LS.get("set", "")) || SETS[0];
-  const setSet = id => { const s = SETS.find(x => x.id === id); if (s) { set = s; LS.set("set", id) } };
+  const MIN = 4;
+  st.sets = LS.get("sets", [SETS[0] && SETS[0].id]).filter(id => SETS.some(s => s.id === id));
+  if (!st.sets.length && SETS[0]) st.sets = [SETS[0].id];
+  st.off = new Set(LS.get("off", []));
+  const key = (setId, w) => setId + ":" + w[0];
   const mean = w => w[1][st.lang];
+  function words(ignoreOff) {
+    const seen = new Set(), out = [];
+    for (const s of SETS) { if (!st.sets.includes(s.id)) continue;
+      for (const w of s.words) { if (seen.has(w[0]) || (!ignoreOff && st.off.has(key(s.id, w)))) continue; seen.add(w[0]); out.push(w) } }
+    return out.length >= MIN || ignoreOff ? out : words(true);
+  }
+  function toggleSet(id) {
+    const on = st.sets.includes(id);
+    if (on && st.sets.length === 1) return false;
+    st.sets = on ? st.sets.filter(x => x !== id) : SETS.filter(s => s.id === id || st.sets.includes(s.id)).map(s => s.id);
+    LS.set("sets", st.sets); return true;
+  }
+  function setWord(setId, w, on) {
+    const k = key(setId, w);
+    if (on) st.off.delete(k);
+    else { if (countOn() <= MIN) return false; st.off.add(k) }
+    LS.set("off", [...st.off]); return true;
+  }
+  function countOn() { let n = 0; const seen = new Set(); for (const s of SETS) if (st.sets.includes(s.id)) for (const w of s.words) if (!seen.has(w[0]) && !st.off.has(key(s.id, w))) { seen.add(w[0]); n++ } return n }
 
   // Вопрос с 4 вариантами
   function question(pool, dir) {
@@ -134,7 +155,7 @@
     drawBoard(card.querySelector("#board"), mode, 5);
   }
 
-  window.NH = {LS, T, st, t, esc, shuffle, speak, SPK, SETS, get set() { return set }, setSet, mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {LS, T, st, t, esc, shuffle, speak, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), mean, question, header, top, drawBoard, finish, fmt,
     setName(v) { st.name = v.trim().slice(0, 20); LS.set("name", st.name) },
     setSlow(v) { st.slow = !!v; LS.set("slow", st.slow) }};
 })();

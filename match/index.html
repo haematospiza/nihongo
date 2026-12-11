@@ -19,7 +19,6 @@
 <body>
 <div class="wrap">
 <div id="top"></div>
-<div class="setn" id="setn"></div>
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
@@ -29,20 +28,20 @@
 <script>
 {
 const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
-let tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
+let N = 6, tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
 
 const now = () => t0 ? performance.now() - t0 + pen : 0;
 const show = () => { $("clock").textContent = (now() / 1000).toFixed(1) };
 
 function start() {
   clearInterval(tick); t0 = 0; pen = 0; sel = null; busy = false;
-  const pick = shuffle(NH.set.words).slice(0, 6);
-  left = pick.length;
+  const pick = shuffle(NH.words()).slice(0, 6);
+  left = N = pick.length;
   tiles = shuffle(pick.flatMap((w, i) => [{k: i, jp: true, w}, {k: i, jp: false, w}]));
   $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${esc(x.jp ? x.w[0] : mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
-  $("hint").textContent = t("tapStart"); show(); paint();
+  show(); paint();
 }
-function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${6 - left} / 6`; $("setn").textContent = NH.set.name[NH.st.lang] }
+function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${N - left} / ${N}` }
 function click(i) {
   if (busy) return;
   const x = tiles[i], b = document.querySelector(`.tl[data-i="${i}"]`);

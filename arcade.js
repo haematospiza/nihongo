@@ -1,7 +1,7 @@
 // Общий движок для Блица и Выживания: вопрос с 4 вариантами, быстрый темп.
 window.arcade = function (opts) {
   const {t, esc, mean, speak} = NH, $ = id => document.getElementById(id);
-  const W = NH.set.words;
+  const W = NH.words();
   let q = null, locked = false, run = null;
 
   function ask() {
@@ -23,7 +23,7 @@ window.arcade = function (opts) {
   }
   function startScreen() {
     run = null;
-    $("card").innerHTML = `<div class="mute">${esc(NH.set.name[NH.st.lang])}</div><div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div><button class="btn red" id="go">${esc(t("go"))}</button>`;
+    $("card").innerHTML = `<div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div><button class="btn red" id="go">${esc(t("go"))}</button>`;
     $("go").onclick = begin;
   }
   function begin() { run = opts.init(); opts.paint(run); ask() }

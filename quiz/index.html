@@ -24,7 +24,6 @@
 <body>
 <div class="wrap">
 <div id="top"></div>
-<div class="setn" id="setn"></div>
 <div class="bar"><i id="prog"></i></div>
 <div class="seg" id="modes"><button data-m="jp"></button><button data-m="tr"></button><button data-m="ear"></button></div>
 <div class="card" id="card"></div>
@@ -40,7 +39,7 @@
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
-const W = NH.set.words;
+const W = NH.words();
 let mode = NH.LS.get("qmode", "jp"), queue = [], cur = null, done = 0, total = 0, miss = new Set(), answered = false, timer = null;
 $("slow").checked = NH.st.slow; $("auto").checked = NH.LS.get("auto", true);
 
@@ -48,7 +47,6 @@ function labels() {
   const L = NH.st.lang.toUpperCase();
   for (const b of $("modes").children) { b.textContent = b.dataset.m === "jp" ? `JP → ${L}` : b.dataset.m === "tr" ? `${L} → JP` : t("ear"); b.setAttribute("aria-pressed", b.dataset.m === mode) }
   $("next").textContent = t("next"); $("lslow").textContent = t("slow"); $("lauto").textContent = t("auto");
-  $("setn").textContent = NH.set.name[NH.st.lang];
 }
 function start(words) { queue = shuffle(words || W); total = queue.length; done = 0; miss = new Set(); next() }
 function next() {
