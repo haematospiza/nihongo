@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese quiz: 10 new words</title>
+<meta name="claude:search" content="Audio quiz on ten Japanese words: location words (next to, behind, in front, on, under, inside) and four verbs. Pick one of four answers; modes Japanese to meaning, meaning to Japanese, and listening. Interface in English, Russian or Ukrainian, sound can be turned off.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3eee4,#16130f);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#1c1a17,#efe8dc);--mute:light-dark(#7a7266,#a59c8e);--red:light-dark(#c8372d,#ef6a5c);--ok:#2f8f5b;--line:light-dark(#e2d9c8,#3a342b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+.jp{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:19px;margin:0}
+.hr{display:flex;align-items:center;gap:10px}
+.count{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+#lang,#snd{height:36px;border:1px solid var(--line);border-radius:8px;background-color:var(--card);margin:0}
+#lang{appearance:none;-webkit-appearance:none;padding:0 28px 0 11px;font-size:14px;font-weight:600;line-height:34px;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat}
+#snd{width:36px;display:grid;place-items:center;padding:0;color:var(--red)}
+#snd.off{color:var(--mute)}
+#snd svg,.say svg,.ear svg{width:20px;height:20px}
+.ear svg{width:34px;height:34px}
+#lang:focus-visible,#snd:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.bar{height:3px;background:var(--line);border-radius:2px;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
+</style>
+<div class="wrap">
+<header><h1 id="h1">10 new words</h1><div class="hr"><span class="count" id="count"></span><button id="snd" aria-label="Sound"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="ru">RU</option><option value="uk">UK</option></select></div></header>
+<div class="bar"><i id="prog"></i></div>
+<div class="seg" id="modes">
+<button data-m="jp" aria-pressed="true"></button>
+<button data-m="tr" aria-pressed="false"></button>
+<button data-m="ear" aria-pressed="false"></button>
+</div>
+<style>
+.card{position:relative;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 18px 20px;text-align:center;min-height:300px}
+.say{position:absolute;right:10px;top:10px;width:46px;height:46px;border-radius:50%;border:0;background:transparent;color:var(--red);display:grid;place-items:center}
+.say svg{width:24px;height:24px}
+.q{font-size:clamp(42px,13vw,64px);font-weight:700;line-height:1.15}
+.q.tr{font-size:clamp(26px,8vw,36px)}
+.ear{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;display:inline-grid;place-items:center}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}
+.ch{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px;font-weight:600;padding:6px}
+.ch.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.bad{background:var(--red);border-color:var(--red);color:#fff}
+.ex{margin-top:14px;color:var(--mute);font-size:15px;min-height:24px}
+.next{margin-top:12px;width:100%;height:50px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px}
+.opts{display:flex;gap:16px;margin-top:12px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.opts label{display:flex;gap:6px;align-items:center;min-height:40px}
+.opts input{width:17px;height:17px;accent-color:var(--red)}
+.warn{color:var(--red);font-size:14px;margin-top:10px}
+.big{font-size:26px;font-weight:700}
+.list{text-align:left;margin-top:14px;font-size:16px}
+.list div{padding:6px 0;border-bottom:1px solid var(--line)}
+</style>
+<div class="card" id="card"></div>
+<button class="next" id="next" hidden></button>
+<div class="opts">
+<label><input type="checkbox" id="slow"> <span id="lslow"></span></label>
+<label><input type="checkbox" id="auto" checked> <span id="lauto"></span></label>
+</div>
+<div class="warn" id="warn" hidden></div>
+</div>
+<script>
+{
+const W=[
+["となり",{en:"next to",ru:"рядом",uk:"поруч"},"がっこうの となり"],
+["うしろ",{en:"behind",ru:"сзади",uk:"позаду"},"テレビの うしろ"],
+["まえ",{en:"in front",ru:"перед, спереди",uk:"перед, попереду"},"うちの まえ"],
+["うえ",{en:"on, above",ru:"наверху, на",uk:"зверху, на"},"テレビの うえに います"],
+["した",{en:"under, below",ru:"внизу, под",uk:"знизу, під"},"テレビの したに あります"],
+["なか",{en:"inside",ru:"внутри, в",uk:"всередині"},"うちの なかに います"],
+["かう",{en:"to buy",ru:"покупать",uk:"купувати"},"→ かいます"],
+["かく",{en:"to write",ru:"писать",uk:"писати"},"→ かきます"],
+["とる",{en:"to take",ru:"брать",uk:"брати"},"→ とります"],
+["みる",{en:"to watch, see",ru:"смотреть",uk:"дивитися"},"→ みます"]
+];
+const T={
+en:{h1:"10 new words",jp:"JP → EN",tr:"EN → JP",ear:"Listening",next:"Next",slow:"Slow",auto:"Auto-next if correct",done:"Done",err:"Mistakes",of:"of",again:"Again",nov:"No Japanese voice found: add Japanese in your device's speech settings.",nos:"This browser can't speak — open it in Chrome or Safari.",son:"Sound on",soff:"Sound off"},
+ru:{h1:"10 новых слов",jp:"JP → RU",tr:"RU → JP",ear:"На слух",next:"Дальше",slow:"Медленно",auto:"Сразу дальше, если верно",done:"Готово",err:"Ошибок",of:"из",again:"Ещё раз",nov:"Японский голос не найден: добавь японский в настройках озвучки.",nos:"Браузер не умеет озвучивать — открой в Chrome или Safari.",son:"Звук включён",soff:"Звук выключен"},
+uk:{h1:"10 нових слів",jp:"JP → UK",tr:"UK → JP",ear:"На слух",next:"Далі",slow:"Повільно",auto:"Одразу далі, якщо правильно",done:"Готово",err:"Помилок",of:"з",again:"Ще раз",nov:"Японський голос не знайдено: додай японську в налаштуваннях озвучення.",nos:"Браузер не вміє озвучувати — відкрий у Chrome або Safari.",son:"Звук увімкнено",soff:"Звук вимкнено"}
+};
+const $=id=>document.getElementById(id);
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const MUTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const LS={get(k,d){try{const v=localStorage.getItem("q10-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("q10-"+k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let lang=LS.get("lang","en"),sound=LS.get("sound",true),mode="jp",queue=[],cur=null,done=0,total=0,miss=new Set(),answered=false,timer=null,voice=null;
+if(!T[lang])lang="en";
+$("slow").checked=LS.get("slow",false);$("auto").checked=LS.get("auto",true);
+const t=k=>T[lang][k];
+const mean=w=>w[1][lang];
+
+function pickVoice(){if(!("speechSynthesis" in window))return;const v=speechSynthesis.getVoices().filter(x=>/^ja/i.test(x.lang));voice=v.find(x=>/google|natural|neural|premium|enhanced|kyoko|otoya|nanami/i.test(x.name))||v[0]||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function warn(k){$("warn").hidden=false;$("warn").textContent=t(k)}
+function speak(s){if(!sound)return;if(!("speechSynthesis" in window)){warn("nos");return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ja-JP";if(voice)u.voice=voice;u.rate=$("slow").checked?.3:1;speechSynthesis.speak(u);if(!voice&&speechSynthesis.getVoices().length)warn("nov")}catch(e){}}
+
+function labels(){
+  document.documentElement.lang=lang;$("lang").value=lang;$("h1").textContent=t("h1");
+  for(const b of $("modes").children)b.textContent=t(b.dataset.m);
+  $("next").textContent=t("next");$("lslow").textContent=t("slow");$("lauto").textContent=t("auto");
+  $("snd").innerHTML=sound?SPK:MUTE;$("snd").classList.toggle("off",!sound);$("snd").title=sound?t("son"):t("soff");$("snd").setAttribute("aria-label",$("snd").title);
+}
+function start(){queue=shuffle(W);total=queue.length;done=0;miss=new Set();next()}
+function next(){clearTimeout(timer);$("next").hidden=true;cur=queue.shift()||null;answered=false;
+  if(!cur){finish();return}
+  cur.opts=shuffle([cur,...shuffle(W.filter(w=>w!==cur)).slice(0,3)]);render();
+  if(mode!=="tr")speak(cur[0])}
+function render(){if(!cur){finish();return}
+  $("count").textContent=`${done+1} ${t("of")} ${total}`;
+  $("prog").style.width=(done/total*100)+"%";
+  let h=`<button class="say" id="say" aria-label="Play" ${mode==="tr"&&!answered?"hidden":""}>${SPK}</button>`;
+  if(mode==="jp")h+=`<div class="q jp">${cur[0]}</div>`;
+  else if(mode==="tr")h+=`<div class="q tr">${mean(cur)}</div>`;
+  else h+=`<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
+  h+=`<div class="chs">`+cur.opts.map((o,i)=>`<button class="ch ${mode==="jp"?"":"jp"}" data-i="${i}">${mode==="jp"?mean(o):o[0]}</button>`).join("")+`</div><div class="ex jp" id="ex"></div>`;
+  $("card").innerHTML=h;
+}
+function answer(i){if(answered||!cur)return;answered=true;const ok=cur.opts[i]===cur;
+  document.querySelectorAll(".ch").forEach((b,j)=>{if(cur.opts[j]===cur)b.classList.add("ok");else if(j===i)b.classList.add("bad")});
+  $("ex").textContent=`${cur[0]} — ${mean(cur)} · ${cur[2]}`;
+  const s=$("say");if(s)s.hidden=false;
+  speak(cur[0]);
+  if(!ok){miss.add(cur);queue.push(cur);total++}
+  done++;$("prog").style.width=(done/total*100)+"%";
+  if(ok&&$("auto").checked)timer=setTimeout(next,1100);else $("next").hidden=false}
+function finish(){cur=null;$("count").textContent="";$("prog").style.width="100%";$("next").hidden=true;
+  const m=[...miss];
+  $("card").innerHTML=`<div class="big">${t("done")}</div><div style="margin-top:6px">${t("err")}: ${m.length} ${t("of")} 10</div>`+
+  (m.length?`<div class="list jp">${m.map(w=>`<div>${w[0]} — ${mean(w)}</div>`).join("")}</div>`:"")+
+  `<button class="next" id="again">${t("again")}</button>`;
+  $("again").onclick=start}
+
+$("card").addEventListener("click",e=>{const c=e.target.closest(".ch");if(c){answer(+c.dataset.i);return}
+  if((e.target.closest("#say")||e.target.closest("#ear"))&&cur){const was=sound;sound=true;speak(cur[0]);sound=was}});
+$("next").onclick=next;
+$("snd").onclick=()=>{sound=!sound;LS.set("sound",sound);if(!sound&&"speechSynthesis" in window)speechSynthesis.cancel();labels()};
+$("lang").onchange=e=>{lang=e.target.value;LS.set("lang",lang);labels();if(!cur){finish();return}if(!answered){render();return}
+  $("count").textContent=`${Math.min(done,total)} ${t("of")} ${total}`;$("ex").textContent=`${cur[0]} — ${mean(cur)} · ${cur[2]}`;
+  if(mode==="jp")document.querySelectorAll(".ch").forEach((b,j)=>b.textContent=mean(cur.opts[j]));else if(mode==="tr")document.querySelector(".q.tr").textContent=mean(cur)};
+["slow","auto"].forEach(k=>$(k).addEventListener("change",()=>{LS.set(k,$(k).checked);if(k==="slow"&&cur){const w=sound;sound=true;speak(cur[0]);sound=w}}));
+$("modes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;for(const x of $("modes").children)x.setAttribute("aria-pressed",x===b);start()});
+document.addEventListener("keydown",e=>{if(e.target.closest("select"))return;if(/^[1-4]$/.test(e.key)&&cur)answer(+e.key-1);if(e.key==="Enter"&&!$("next").hidden)next()});
+labels();start();
+}
+</script>
+</body>
+</html>
