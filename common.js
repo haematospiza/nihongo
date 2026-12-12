@@ -89,10 +89,18 @@
   let voices = [];
   const vScore = v => { const n = v.name; let s = 0; if (/natural|neural|online/i.test(n)) s += 50; if (/premium|enhanced|улучш|высок/i.test(n)) s += 40; if (/google/i.test(n)) s += 30; if (/nanami|keita|aoi|daichi|mayu|naoki|shiori/i.test(n)) s += 20; if (/kyoko|otoya|o-ren|hattori/i.test(n)) s += 10; if (/haruka|ayumi|ichiro|sayaka|desktop|compact/i.test(n)) s -= 20; if (v.localService === false) s += 5; return s };
   const pickVoice = () => { if (!("speechSynthesis" in window)) return; voices = speechSynthesis.getVoices().filter(x => /^ja/i.test(x.lang)).sort((a, b) => vScore(b) - vScore(a)); const want = LS.get("voice", ""); voice = voices.find(v => v.voiceURI === want) || voices[0] || null };
-  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice }
+  // Браузер отдаёт список голосов не сразу: пока его нет, первая фраза ждёт (до 1.5 с), а не читается системным голосом
+  let pending = null, waited = false;
+  const flush = () => { if (pending) { const p = pending; pending = null; utter(p) } };
+  if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); flush() } }
   function speak(s, force) {
     if (!st.sound && !force) return;
     if (!("speechSynthesis" in window)) return;
+    if (!voice) pickVoice();
+    if (!voice && !waited) { pending = s; setTimeout(() => { waited = true; flush() }, 1500); return }
+    utter(s);
+  }
+  function utter(s) {
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .5 : .9; speechSynthesis.speak(u) } catch (e) {}
   }
 
@@ -477,7 +485,7 @@
   }
 
   // Версия сайта мелко внизу каждой страницы — видно, долетело ли обновление
-  const VERSION = "0.0-47";
+  const VERSION = "0.0-48";
   const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
