@@ -17,6 +17,7 @@ window.arcade = function (opts) {
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
     if (q.dir === "tr" || !ok) NH.say(q.w);
+    NH.record(q.w, ok);
     opts.onAnswer(run, ok);
     if (run.over) return;
     setTimeout(() => { if (!run.over) ask() }, ok ? 280 : 900);

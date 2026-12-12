@@ -3,13 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>にほんご · Japanese study tools</title>
-<link rel="stylesheet" href="common.css?v=1797032743">
+<title>ニホンゴ</title>
+<link rel="stylesheet" href="common.css?v=1797033776">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
 input.who{width:130px;color:var(--ink);font-size:16px}
-.hero{font:700 44px/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;margin:26px 0 2px}
+.key{width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.key svg{width:18px;height:18px}
+.key.on{color:var(--ok)}
+.key.locked{color:var(--red);border-color:var(--red)}
+.pw{position:absolute;z-index:15;right:16px;width:260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 34px #0006}
+.pw label{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
+.pw form{display:flex;gap:6px}
+.pw input{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.pw button{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600}
+.pw .msg{font-size:13px;margin-top:8px;min-height:18px;color:var(--mute)}
+.pw .msg.bad{color:var(--red)}
+.hero{font:700 44px/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;margin:26px 0 22px}
 .sub{color:var(--mute);margin:0 0 22px}
 .main{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-decoration:none}
 .main:hover,.sq:hover,.pick:hover{border-color:var(--red)}
@@ -44,9 +55,18 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none;display:
 summary::-webkit-details-marker{display:none}
 summary::after{content:"▾";font-size:12px}
 details[open] summary::after{content:"▴"}
-.tabs{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px;margin-top:4px}
-.tabs button{flex:1;border:0;background:transparent;border-radius:8px;height:34px;font-size:13px;color:var(--mute)}
-.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
+.ps{display:grid;grid-template-columns:22px minmax(0,1fr) 74px 40px 44px;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0 6px;border-radius:10px;text-align:left;font-size:14px}
+.ps:hover{background:var(--line)}
+.ps .sic{font:700 17px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red);text-align:center}
+.ps .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps .br{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ps .br i{display:block;height:100%;background:var(--red)}
+.ps .pc{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ps .tr{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.ps .tr.up{color:var(--ok)}
+.wl{padding:2px 6px 10px 38px}
+.wl div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wl .d{color:var(--red);letter-spacing:2px;font-size:11px;white-space:nowrap}
 .sheet{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .sheet .in{width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px 0 0;border:1px solid var(--line)}
 @media(min-width:600px){.sheet{align-items:center}.sheet .in{border-radius:18px}}
@@ -64,23 +84,23 @@ details[open] summary::after{content:"▴"}
 <body>
 <div class="wrap">
 <div id="top"></div>
-<div class="hero">にほんご</div>
-<p class="sub" id="sub"></p>
+<div class="pw" id="pw" hidden><label id="pwl" for="pwi"></label><form id="pwf"><input id="pwi" type="password" autocomplete="current-password"><button id="pwb"></button></form><div class="msg" id="pwm"></div></div>
+<div class="hero">ニホンゴ</div>
 <a class="main" id="quiz" href="quiz/"></a>
 <div class="dd"><button class="pick" id="pick" aria-expanded="false" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div>
 <div class="sqs" id="sqs"></div>
 <div id="tip" role="tooltip"></div>
-<details id="lb"><summary id="lleaders"></summary><div class="tabs" id="tabs"></div><div id="board"></div></details>
+<details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797032743"></script>
-<script src="words.js?v=1797032743"></script>
-<script src="common.js?v=1797032743"></script>
+<script src="config.js?v=1797033776"></script>
+<script src="words.js?v=1797033776"></script>
+<script src="common.js?v=1797033776"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
 const GAMES = [["match", "対"], ["blitz", "速"], ["survival", "命"]];
-let tab = NH.LS.get("tab", "blitz");
+let openSet = null;
 const L = () => NH.st.lang;
 
 function nameChip() {
@@ -91,12 +111,48 @@ function nameChip() {
   b.onclick = () => {
     const i = document.createElement("input");
     i.id = "who"; i.className = "who"; i.maxLength = 20; i.value = NH.st.name; i.placeholder = t("name"); i.setAttribute("aria-label", t("name"));
-    const save = () => { NH.setName(i.value); nameChip(); if ($("lb").open) board() };
+    const save = () => { NH.setName(i.value); nameChip() };
     i.onblur = save; i.onkeydown = e => { if (e.key === "Enter") i.blur(); if (e.key === "Escape") { i.value = NH.st.name; i.blur() } };
     b.replaceWith(i); i.focus();
   };
   hr.prepend(b);
+  const old2 = $("key"); if (old2) old2.remove();
+  if (NH.st.name) {
+    const k = document.createElement("button");
+    k.id = "key"; k.className = "key" + (NH.st.acct === "locked" ? " locked" : NH.st.pass ? " on" : "");
+    k.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16 7l3 3M14 9l2 2"/></svg>';
+    k.title = t("pass"); k.setAttribute("aria-label", t("pass"));
+    k.onclick = e => { e.stopPropagation(); $("pw").hidden ? openPw() : ($("pw").hidden = true) };
+    b.after(k);
+  }
 }
+function openPw() {
+  const locked = NH.st.acct === "locked";
+  $("pwl").textContent = locked ? t("enterPass") : NH.st.pass ? t("chPass") : t("setPass");
+  $("pwi").value = ""; $("pwi").autocomplete = locked ? "current-password" : "new-password";
+  $("pwb").textContent = t("ok"); $("pwm").textContent = ""; $("pwm").className = "msg";
+  const r = $("top").getBoundingClientRect(); $("pw").style.top = (r.bottom + scrollY + 6) + "px";
+  $("pw").hidden = false; $("pwi").focus();
+}
+$("pw").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => { $("pw").hidden = true });
+$("pwf").onsubmit = async e => {
+  e.preventDefault(); const v = $("pwi").value, m = $("pwm");
+  if (v.length < 3) { m.textContent = t("passShort"); m.className = "msg bad"; return }
+  try {
+    if (NH.st.acct === "locked") {
+      const st = await NH.tryPass(v);
+      if (st === "locked") { m.textContent = t("wrongPass"); m.className = "msg bad"; return }
+      m.textContent = t("synced");
+    } else {
+      const r = await NH.setPassword(v);
+      if (r !== "ok") { m.textContent = r === "short" ? t("passShort") : t("wrongPass"); m.className = "msg bad"; return }
+      m.textContent = t("passSet");
+    }
+    m.className = "msg"; nameChip(); setTimeout(() => { $("pw").hidden = true }, 900);
+  } catch (err) { m.textContent = t("offline"); m.className = "msg bad" }
+};
+document.addEventListener("nh-sync", () => { nameChip(); progress(); if (NH.st.acct === "locked") openPw() });
 
 function pickLabel() {
   const names = NH.SETS.filter(s => NH.st.sets.includes(s.id)).map(s => s.name[L()]);
@@ -110,7 +166,7 @@ function menu() {
 function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
 function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
 $("pick").onclick = e => { e.stopPropagation(); $("menu").hidden ? openMenu() : closeMenu() };
-$("menu").addEventListener("click", e => { e.stopPropagation(); const r = e.target.closest(".row"); if (!r) return; NH.toggleSet(r.dataset.id); menu(); pickLabel(); if ($("lb").open) board() });
+$("menu").addEventListener("click", e => { e.stopPropagation(); const r = e.target.closest(".row"); if (!r) return; NH.toggleSet(r.dataset.id); menu(); pickLabel() });
 $("menu").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); const id = r.dataset.id; r.click(); const n = document.querySelector(`.row[data-id="${id}"]`); if (n) n.focus() } });
 document.addEventListener("click", closeMenu);
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeEditor() } });
@@ -122,7 +178,7 @@ function editor() {
     s.words.map((w, i) => `<div class="row ${NH.isOff(s.id, w) ? "" : "on"}" role="checkbox" aria-checked="${!NH.isOff(s.id, w)}" tabindex="0" data-s="${esc(s.id)}" data-i="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>`).join("")).join("");
   $("sheet").hidden = false; $("ex").focus();
 }
-function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; pickLabel(); if ($("lb").open) board() } }
+function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; pickLabel() } }
 $("ex").onclick = closeEditor;
 $("sheet").addEventListener("click", e => {
   if (e.target === $("sheet")) { closeEditor(); return }
@@ -136,12 +192,10 @@ $("sheet").addEventListener("click", e => {
 $("sheet").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); r.click() } });
 
 function paint() {
-  $("sub").textContent = t("sub");
   $("quiz").innerHTML = `<b>${esc(t("quiz"))}</b><i>→</i>`;
   pickLabel(); if (!$("menu").hidden) menu();
   $("sqs").innerHTML = GAMES.map(([m, ic]) => `<a class="sq" data-d="${m}D" href="${m}/"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
-  $("lleaders").textContent = "🏆 " + t("leaders");
-  $("tabs").innerHTML = GAMES.map(([m]) => `<button data-m="${m}" aria-pressed="${m === tab}">${esc(t(m))}</button>`).join("");
+  progress();
   nameChip();
 }
 
@@ -157,11 +211,20 @@ function tipHide() { clearTimeout(tipT); $("tip").classList.remove("on") }
 $("sqs").addEventListener("mouseover", e => { const el = e.target.closest("[data-d]"); if (!el || el.contains(e.relatedTarget)) return; tipHide(); tipT = setTimeout(() => tipShow(el), 2000) });
 $("sqs").addEventListener("mouseout", e => { const el = e.target.closest("[data-d]"); if (el && !el.contains(e.relatedTarget)) tipHide() });
 
-function board() { NH.drawBoard($("board"), tab, 10) }
+function progress() {
+  const all = NH.SETS.reduce((a, s) => a + s.words.length * 5, 0), known = NH.SETS.reduce((a, s) => a + s.words.reduce((b, w) => b + Math.max(0, NH.lvl(w)), 0), 0);
+  $("lprog").textContent = `📈 ${t("progress")} · ${Math.round(known / all * 100)}%`;
+  $("prog").innerHTML = NH.SETS.map(s => {
+    const p = NH.pct(s), d = NH.trend(s);
+    const row = `<button class="ps" data-id="${esc(s.id)}" aria-expanded="${openSet === s.id}"><span class="sic">${esc(s.ic || "語")}</span><span class="nm">${esc(s.name[L()])}</span><span class="br"><i style="width:${p}%"></i></span><span class="pc">${p}%</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d + "%" : ""}</span></button>`;
+    const list = openSet === s.id ? `<div class="wl">${s.words.map(w => { const l = Math.max(0, NH.lvl(w)); return `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span><span class="d" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span></div>` }).join("")}</div>` : "";
+    return row + list;
+  }).join("");
+}
+$("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 NH.header($("top"), null, false);
-$("lb").addEventListener("toggle", () => { if ($("lb").open) board() });
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.m; NH.LS.set("tab", tab); paint(); board() });
-window.onLang = () => { paint(); if ($("lb").open) board(); if (!$("sheet").hidden) editor() };
+window.onLang = () => { paint(); if (!$("sheet").hidden) editor() };
+addEventListener("pageshow", e => { if (e.persisted) paint() });
 paint();
 }
 </script>
