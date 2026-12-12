@@ -84,6 +84,7 @@ window.NH_STRINGS = (() => {
     catQ: ["ねこは どこに いますか？", "ねこは どこに いますか？"],
     // Плитки в конце раунда и игры
     aRetry: ["Mistakes", "Помилки"],
+    aResume: ["Continue", "Продовжити"],
     aAgain: ["Again", "Ще раз"],
     aChange: ["Settings", "Змінити"],
     aHome: ["Menu", "Меню"],

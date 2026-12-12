@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-62";
+  const VERSION = "0.0-67";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -80,7 +80,8 @@
   // Озвучка: лучший японский голос устройства по очкам, можно выбрать вручную в настройках
   let voice = null, voices = [];
   const vScore = v => {
-    const n = v.name; let s = 0;
+    // на iPhone улучшенный голос часто называется так же («Kyoko»), отличие только в voiceURI (…enhanced… / …premium…)
+    const n = v.name + " " + (v.voiceURI || ""); let s = 0;
     if (/natural|neural|online/i.test(n)) s += 50;
     if (/premium|enhanced|улучш|высок/i.test(n)) s += 40;
     if (/google/i.test(n)) s += 30;
@@ -101,9 +102,20 @@
   let pending = null, waited = false;
   const flush = () => { if (pending) { const p = pending; pending = null; utter(...p) } };
   if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); flush() } }
+  // iPhone (Safari) пускает речь только если первая фраза прозвучала прямо по нажатию пользователя.
+  // Поэтому при первом касании говорим пустую тихую фразу: дальше речь разрешена и по таймеру.
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (canSpeak) {
+    const unlock = () => {
+      try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u) } catch (e) {}
+      pickVoice(); removeEventListener("pointerdown", unlock, true); removeEventListener("keydown", unlock, true);
+    };
+    addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
+  }
   function utter(s, slow) {
     try {
-      speechSynthesis.cancel();
+      // iPhone: cancel прямо перед speak иногда глотает фразу, поэтому отменяем только если что-то звучит
+      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow || slow ? .5 : .9;
       speechSynthesis.speak(u);
     } catch (e) {}
@@ -112,7 +124,7 @@
   function speak(s, force, slow) {
     if ((!st.sound && !force) || !canSpeak) return;
     if (!voice) pickVoice();
-    if (!voice && !waited) { pending = [s, slow]; setTimeout(() => { waited = true; flush() }, 1500); return }
+    if (!voice && !waited && !iOS) { pending = [s, slow]; setTimeout(() => { waited = true; flush() }, 1500); return }
     utter(s, slow);
   }
   const say = (w, force) => speak(w[3] || w[0], force);

@@ -117,7 +117,7 @@ svg.i{width:20px;height:20px}
 .btn.nx:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
 .btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}
 /* «Завершить» в бесконечном раунде: тихая кнопка-таблетка со счётчиком ответов */
-.fin{display:flex;align-items:center;gap:8px;margin:12px auto 0;height:36px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;transition:color .15s,border-color .15s}
+.fin{display:flex;align-items:center;gap:8px;margin:-4px 0 -6px auto;height:36px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;transition:color .15s,border-color .15s}
 .fin:hover{color:var(--ink);border-color:var(--mute)}
 .fin em{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--line);color:var(--ink);font-size:12px;font-weight:600;line-height:24px;font-variant-numeric:tabular-nums}
 .fin:not(:has(em)){padding:0 14px}
@@ -142,3 +142,5 @@ svg.i{width:20px;height:20px}
 .act .ic{font:700 22px/1 var(--jp);color:var(--red)}
 .act b{font-size:12.5px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act em{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font:600 11px/20px system-ui,sans-serif;font-style:normal}
+.act small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-2px}
+.pre .acts{margin:0 0 4px}

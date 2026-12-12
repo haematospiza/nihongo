@@ -141,6 +141,8 @@
     const r = M.migrate(stats[w[0]] || {c: 0, x: 0});
     M.update(r, ok, info);
     ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
+    if (r.b != null) r.hi = Math.max(r.hi ?? r.b, r.b);        // лучший уровень за всё время (для сложности вариантов)
+    r.last = !ok && info.picked ? info.picked[0] : undefined; // с чем перепутал только что
     if (!ok && info.picked && info.picked[0] !== w[0]) {
       const p = info.picked[0], pr = stats[p] || (stats[p] = {c: 0, x: 0});
       r.conf = r.conf || {}; r.conf[p] = (r.conf[p] || 0) + 1;
@@ -195,28 +197,52 @@
     mirror: {opposite: 1, near: 2},            // смысловые: противоположность и близкие по смыслу
     fresh: {fresh: 2}                          // слова, которые учишь сейчас
   };
-  // Вероятности сценариев по точкам слова: новое (0–1), учишь (2–3), знаешь (4–5)
-  const ODDS = {
-    0: {soft: 6, mixed: 2, fresh: 2, mirror: 1, sound: 0},
-    1: {soft: 2, mixed: 3, fresh: 2, mirror: 2, sound: 1},
-    2: {soft: 1, mixed: 2, fresh: 1, mirror: 3, sound: 3}
-  };
+  // Сложность вариантов зависит от опыта со словом, а не от текущих точек: после ошибки точки падают,
+  // но слово ты уже знаешь, и давить надо сильнее, а не слабее. Опыт: лучший уровень и число верных ответов.
+  // (Выбором больше 3 точек не набрать, поэтому в Квизе «знаю» засчитывается и по 8 верным ответам.)
+  function stage(w) {
+    const r = stats[w[0]]; if (!r) return 0;
+    const hi = Math.max(r.hi ?? 0, r.b ?? 0), c = r.c || 0;
+    return hi >= 4 || c >= 8 ? 2 : hi <= 1 && c < 3 ? 0 : 1;
+  }
+  // Шансы сценариев: новое слово, учишь, знаешь
+  const ODDS = [
+    {soft: 6, mixed: 2, fresh: 2, mirror: 1, sound: 0},
+    {soft: 2, mixed: 3, fresh: 2, mirror: 2, sound: 1.5},
+    {soft: .5, mixed: 2, fresh: 1, mirror: 3, sound: 3}
+  ];
+  // Направление вопроса: выбираешь японское слово (tr) или на слух (ear): созвучные бьют сильнее;
+  // видишь японское и выбираешь перевод (jp): сильнее смысловые ловушки
+  const DIR = {jp: {sound: .6, mirror: 1.4}, tr: {sound: 1.4, mirror: 1.2}, ear: {sound: 2, mirror: .8}};
   // В Блице и Выживании злые сценарии вдвое реже: там важен темп
   const CALM = {sound: .5, mirror: .5};
-  function rollScenario(lv, calm) {
-    const odds = ODDS[lv <= 1 ? 0 : lv <= 3 ? 1 : 2], w = {};
-    let sum = 0; for (const k in odds) { w[k] = odds[k] * (calm && CALM[k] || 1); sum += w[k] }
-    let r = Math.random() * sum; for (const k in w) { r -= w[k]; if (r <= 0) return k }
+  // Есть ли у слова материал для сценария: иначе он молча стал бы мягким
+  function possible(sc, w, cand, pool) {
+    if (sc === "mirror") return !!(OPP[w[0]] || NEAR[w[0]]);
+    if (sc === "sound") return SOURCES.sound(w, cand, pool).length >= 2;
+    if (sc === "fresh") return SOURCES.fresh(w, cand, pool).length >= 2;
+    if (sc === "mixed") return !!(OPP[w[0]] || NEAR[w[0]]) || SOURCES.sound(w, cand, pool).length >= 1;
+    return true;
+  }
+  function rollScenario(w, cand, pool, opts) {
+    const odds = ODDS[stage(w)], dir = DIR[opts.dir] || {}, wt = {};
+    let sum = 0;
+    for (const k in odds) { wt[k] = possible(k, w, cand, pool) ? odds[k] * (dir[k] || 1) * (opts.calm && CALM[k] || 1) : 0; sum += wt[k] }
+    let r = Math.random() * sum; for (const k in wt) { r -= wt[k]; if (wt[k] && r <= 0) return k }
     return "soft";
   }
+  // opts: {dir: "jp" | "tr" | "ear", calm: Блиц/Выживание, scenario: задать сценарий вручную}
   function distractors(w, pool, n = 3, opts = {}) {
-    const lv = lvl(w), cand = ALL.filter(x => x[0] !== w[0] && mean(x) !== mean(w));
+    const st0 = stage(w), r0 = stats[w[0]] || {}, cand = ALL.filter(x => x[0] !== w[0] && mean(x) !== mean(w));
     const out = [], ok = x => x && cand.includes(x) && !out.includes(x) && !out.some(y => mean(y) === mean(x));
+    const add = x => { if (out.length < n && ok(x)) out.push(x) };
     const take = (src, k) => { if (k <= 0) return; let got = 0; for (const x of SOURCES[src](w, cand, pool)) { if (out.length >= n || got >= k) break; if (ok(x)) { out.push(x); got++ } } };
-    // Личные путаницы: новое слово без них (разве что путал дважды), выученное до двух
-    const c = (stats[w[0]] || {}).conf || {}, top = Math.max(0, ...Object.values(c));
-    take("conf", lv >= 4 ? 2 : lv >= 2 ? 1 : top >= 2 ? 1 : 0);
-    const sc = opts.scenario || rollScenario(lv, opts.calm);
+    // Только что перепутал: та же ловушка снова, пока не ответишь верно
+    if (r0.ok === false && r0.last) add(BY[r0.last]);
+    // Личные путаницы: у нового слова только повторяющиеся, у знакомого одна, у выученного до двух
+    const top = Math.max(0, ...Object.values(r0.conf || {}));
+    take("conf", st0 === 2 ? 2 : st0 === 1 ? 1 : top >= 2 ? 1 : 0);
+    const sc = opts.scenario || rollScenario(w, cand, pool, opts);
     for (const [src, k] of Object.entries(SCENARIOS[sc])) take(src, k);
     take("group", n);
     out.scenario = sc;
@@ -226,14 +252,22 @@
   let last = null;
   function question(pool, dir) {
     const w = pick(pool, 1, last ? [last] : null)[0] || pool[0]; last = w;
-    const d = distractors(w, pool, 3, {calm: true});
+    const d = distractors(w, pool, 3, {calm: true, dir});
     return {w, dir, opts: shuffle([w, ...d]), scenario: d.scenario};
   }
+
+  // ===== Незаконченные раунды (Квиз, Набор, Диктант, Кандзи): можно вернуться, в том числе с другого устройства.
+  // Закончил раунд: остаётся пометка {end}, чтобы на другом устройстве старый раунд не «воскрес». Старше суток не предлагаем.
+  const RK = () => "runs:" + st.name.toLowerCase();
+  const getRuns = () => LS.get(RK(), {});
 
   // ===== Для синхронизации: свежий ответ (по времени) побеждает, историю «знаю» берём максимальную
   const mem = {
     stats: () => stats,
     hist: getHist,
+    runs: getRuns,
+    run(mode) { const r = getRuns()[mode]; return r && !r.end && Date.now() - r.t < DAY ? r : null },
+    saveRun(mode, data) { const all = getRuns(); all[mode] = Object.assign(data || {end: true}, {t: Date.now()}); LS.set(RK(), all); if (NH.push) NH.push() },
     reload() { stats = LS.get(SK(), {}); migrateAll() },
     // При входе с этого устройства без имени: что нарешал до входа, переносится в аккаунт
     adopt(anon, anonHist) { if (!Object.keys(stats).length && Object.keys(anon).length) { stats = anon; saveStats(); setHist(anonHist) } },
@@ -245,6 +279,9 @@
       const h = getHist(), ch = d.hist2 || {};
       for (const dd in ch) { h[dd] = h[dd] || {}; for (const id in ch[dd]) h[dd][id] = Math.max(h[dd][id] || 0, ch[dd][id]) }
       setHist(h);
+      const runs = getRuns(), cr = d.runs || {};
+      for (const m in cr) if (!runs[m] || (cr[m].t || 0) > (runs[m].t || 0)) runs[m] = cr[m];
+      LS.set(RK(), runs);
     }
   };
 

@@ -109,7 +109,7 @@
   function actions(el, items) {
     const box = document.createElement("div"); box.className = "acts"; box.style.gridTemplateColumns = `repeat(${items.length},minmax(0,1fr))`;
     box.innerHTML = items.map((x, i) => {
-      const inner = `<span class="ic">${x.ic}</span><b>${esc(t(x.label))}</b>${x.n ? `<em>${x.n}</em>` : ""}`;
+      const inner = `<span class="ic">${x.ic}</span><b>${esc(t(x.label))}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ""}${x.n ? `<em>${x.n}</em>` : ""}`;
       return typeof x.go === "string" ? `<a class="act" href="${x.go}">${inner}</a>` : `<button class="act ${i ? "" : "main"}" data-a="${i}">${inner}</button>`;
     }).join("");
     box.onclick = e => { const b = e.target.closest("[data-a]"); if (b) items[+b.dataset.a].go() };

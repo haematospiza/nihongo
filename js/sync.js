@@ -37,7 +37,7 @@
         const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
         if (r.status === "locked") { st.acct = "locked"; return }
         mem.merge(r.data);
-        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats: mem.stats(), hist2: mem.hist()}});
+        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats: mem.stats(), hist2: mem.hist(), runs: mem.runs()}});
       } catch (e) {}
     }, now ? 0 : 1500);
   }

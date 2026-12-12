@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-62">
+<link rel="stylesheet" href="../css/site.css?v=0.0-67">
 </head>
 <body>
 <div class="wrap">
@@ -14,14 +14,14 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-62"></script>
-<script src="../data/words.js?v=0.0-62"></script>
-<script src="../js/strings.js?v=0.0-62"></script>
-<script src="../js/core.js?v=0.0-62"></script>
-<script src="../js/memory.js?v=0.0-62"></script>
-<script src="../js/sync.js?v=0.0-62"></script>
-<script src="../js/ui.js?v=0.0-62"></script>
-<script src="../js/round.js?v=0.0-62"></script>
+<script src="../config.js?v=0.0-67"></script>
+<script src="../data/words.js?v=0.0-67"></script>
+<script src="../js/strings.js?v=0.0-67"></script>
+<script src="../js/core.js?v=0.0-67"></script>
+<script src="../js/memory.js?v=0.0-67"></script>
+<script src="../js/sync.js?v=0.0-67"></script>
+<script src="../js/ui.js?v=0.0-67"></script>
+<script src="../js/round.js?v=0.0-67"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
@@ -35,7 +35,7 @@ const R = NH.round({
   // Экран перед раундом: направление и длина раунда
   rows: () => { const L = st.lang.toUpperCase(); return [{key: "dir", label: "qDir", opts: [["jp", `JP → ${L}`], ["tr", `${L} → JP`], ["ear", t("ear")]], def: NH.LS.get("qmode", "jp")}] },
   setup(c) { mode = c.dir },
-  ask(w) { const d = NH.distractors(w, W); w.opts = NH.shuffle([w, ...d]); w.sc = d.scenario; w.open = false; render(); if (heard()) NH.say(w) },
+  ask(w) { const d = NH.distractors(w, W, 3, {dir: mode}); w.opts = NH.shuffle([w, ...d]); w.sc = d.scenario; w.open = false; render(); if (heard()) NH.say(w) },
   item: w => `<span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span>`
 });
 
