@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji · 日本語</title>
+<link rel="stylesheet" href="../common.css?v=1797078666">
+<style>
+.card{min-height:300px}
+.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}
+.ex{margin-top:14px;color:var(--mute);font-size:16px;min-height:24px}
+.list{text-align:left;margin-top:14px}
+.list div{padding:6px 0;border-bottom:1px solid var(--line)}
+form{position:relative;margin-top:22px}
+#in{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 60px 0 16px;font-size:20px}
+#in:focus-visible{outline:none;border-color:var(--mute)}
+#in.ok{border-color:var(--ok)}#in.bad{border-color:var(--red)}
+#go{position:absolute;right:7px;top:7px;width:42px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;padding:0}
+#go svg{width:20px;height:20px}
+#go:disabled{background:var(--line);color:var(--mute)}
+.kana{min-height:30px;margin-top:10px;font-size:22px;color:var(--mute)}
+.res{margin-top:6px;min-height:40px}
+.res .big2{font-size:26px;font-weight:700}
+.res .ok{color:var(--ok)}.res .bad{color:var(--red)}
+.wr{margin-top:8px;background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=1797078666"></script>
+<script src="../words.js?v=1797078666"></script>
+<script src="../kanji.js?v=1797078666"></script>
+<script src="../common.js?v=1797078666"></script>
+<script src="../romaji.js?v=1797078666"></script>
+<script>
+{
+const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
+const W = window.KANJI, LOOK = window.KANJI_LOOK;
+const sh = w => w.shown, rd = w => w[3];
+let queue = [], cur = null, done = 0, total = 0, roundN = 0, miss = new Set(), answered = false, timer = null, t0 = 0, kind = "mc";
+let inf = false, seen = new Set(), recent = [];
+const finLabel = () => { $("fin").textContent = t("finish") + (done ? " (" + done + ")" : "") };
+
+// Ловушки: свои путаницы, похожие на вид кандзи, общие кандзи (日曜日 / 月曜日), тот же тип (один знак / слово)
+function distractors(w) {
+  const single = sh(w).length === 1, my = new Set(rd(w)), st = NH.lvl(w);
+  const cand = W.filter(x => x !== w && !rd(x).some(r => my.has(r)) && x[2] !== w[2]);
+  const score = x => {
+    let s = Math.random() * 2;
+    if ((sh(x).length === 1) === single) s += 4;
+    for (const c of sh(w)) { if (sh(x).includes(c)) s += 2; if ((LOOK[c] || "").split("").some(l => sh(x).includes(l))) s += st >= 1 ? 3 : 1 }
+    return s;
+  };
+  return cand.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
+}
+function refill() { while (queue.length < 3) { const add = NH.pick(W, 1, [...recent, ...queue]); if (!add.length) break; queue.push(add[0]) } }
+function start(words) {
+  inf = !words && NH.st.round === 0; seen = new Set(); recent = [];
+  queue = words ? shuffle(words) : NH.pick(W, inf ? 3 : Math.min(NH.st.round, W.length));
+  total = roundN = queue.length; done = 0; miss = new Set();
+  $("fin").hidden = !inf; document.querySelector(".bar").style.visibility = inf ? "hidden" : ""; next();
+}
+function next() {
+  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; if (inf) refill();
+  cur = queue.shift() || null; answered = false;
+  if (cur) { seen.add(cur); recent = [cur, ...recent].slice(0, 4) } finLabel();
+  if (!cur) { end(); return }
+  // До 3 точек выбор из вариантов, дальше вводишь чтение сам
+  kind = NH.lvl(cur) >= 3 ? "type" : "mc";
+  if (kind === "mc") { cur.opts = shuffle([cur, ...distractors(cur)]); cur.open = false }
+  render(); t0 = performance.now();
+}
+function render() {
+  $("prog").style.width = (done / total * 100) + "%";
+  let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q kj jp">${esc(sh(cur))}</div>`;
+  if (kind === "mc") {
+    const hide = NH.st.think && !cur.open;
+    h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
+    h += cur.opts.map((o, i) => `<button class="ch jp" data-i="${i}">${esc(rd(o).join(" · "))}${NH.ro(rd(o)[0])}</button>`).join("") + `</div>`;
+  } else {
+    h += `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${esc(t("kReading"))}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(t("answer"))}"><button id="go" aria-label="${esc(t("check"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form><div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
+  }
+  h += `<div class="ex" id="ex"></div>`;
+  $("card").innerHTML = h;
+  if (kind === "type") setTimeout(() => { const i = $("in"); if (i) i.focus() }, 30);
+}
+function after(ok) {
+  $("ex").innerHTML = `${esc(mean(cur))}`;
+  $("say").hidden = false; NH.speak(rd(cur)[0]);
+  if (!ok) { miss.add(cur); if (inf) queue.splice(2, 0, cur); else queue.push(cur); total++ }
+  done++; $("prog").style.width = (done / total * 100) + "%"; finLabel();
+  if (ok && NH.st.auto) timer = setTimeout(next, 1200); $("next").disabled = false;
+}
+function answer(i) {
+  if (answered || !cur || (NH.st.think && !cur.open)) return; answered = true; const ok = cur.opts[i] === cur;
+  document.querySelectorAll(".ch").forEach((b, j) => { if (cur.opts[j] === cur) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
+  if (!miss.has(cur)) NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : cur.opts[i], shown: cur.opts});
+  after(ok);
+}
+function check() {
+  if (answered || !cur) return;
+  const v = $("in").value.trim(); if (!v) return;
+  answered = true; const ok = rd(cur).some(r => romaji.same(v, r));
+  $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
+  $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(rd(cur).join(" · "))}${NH.ro(rd(cur)[0])}</div>` + (ok ? "" : `<button class="wr" id="wr">${esc(t("iWasRight"))}</button>`);
+  const wasNew = !miss.has(cur);
+  const undo = wasNew ? NH.record(cur, ok, {mode: "type", ms: performance.now() - t0}) : null;
+  after(ok);
+  const b = $("wr");
+  if (b) b.onclick = () => {
+    if (undo) { undo(); NH.record(cur, true, {mode: "type", ms: 0}) }
+    miss.delete(cur); { const qi = queue.lastIndexOf(cur); if (qi >= 0) queue.splice(qi, 1) } total--;
+    $("in").classList.replace("bad", "ok"); $("res").querySelector(".big2").classList.replace("bad", "ok"); b.remove();
+    $("prog").style.width = (done / total * 100) + "%";
+  };
+}
+function end() {
+  if (inf) roundN = seen.size; $("fin").hidden = true;
+  cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
+  const m = [...miss];
+  $("card").innerHTML = `<div class="big">${esc(t("done"))}</div><div class="mute" style="margin-top:6px">${esc(t("err"))}: ${m.length} ${esc(t("of"))} ${roundN}</div>` +
+    (m.length ? `<div class="list">${m.map(w => `<div><span class="jp">${esc(sh(w))}</span> <span class="jp">${esc(rd(w).join(" · "))}</span> <span class="mute">${esc(mean(w))}</span></div>`).join("")}</div><button class="btn red" id="retry">${esc(t("retry"))} (${m.length})</button>` : "") +
+    `<button class="btn ${m.length ? "alt" : ""}" id="again">${esc(t("again"))}</button>`;
+  if (m.length) $("retry").onclick = () => start(m);
+  $("again").onclick = () => start();
+}
+$("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal") && cur) { cur.open = true; render(); t0 = performance.now(); return }
+  const c = e.target.closest(".ch"); if (c) { answer(+c.dataset.i); return }
+  if (e.target.closest("#say") && cur) NH.speak(rd(cur)[0], true);
+});
+$("card").addEventListener("submit", e => { e.preventDefault(); check() });
+$("card").addEventListener("input", e => { if (e.target.id === "in") $("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });
+$("next").onclick = next;
+$("fin").onclick = () => { clearTimeout(timer); end() };
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !$("next").hidden && !$("next").disabled && (!e.target.closest("input") || answered)) { e.preventDefault(); next(); return }
+  if (e.target.closest("select,input")) return;
+  if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click(); return }
+  if (/^[1-4]$/.test(e.key) && cur && kind === "mc") answer(+e.key - 1);
+});
+window.onLang = () => { if (cur && !answered) render(); else if (!cur) end(); finLabel(); $("next").textContent = t("next") };
+window.onRestart = () => start();
+window.onSettings = () => { if (cur && !answered && kind === "mc") render() };
+NH.header($("top"), "kanji", true);
+$("next").textContent = t("next"); start();
+}
+</script>
+</body>
+</html>

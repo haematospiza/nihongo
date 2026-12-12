@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語</title>
-<link rel="stylesheet" href="common.css?v=1797078485">
+<link rel="stylesheet" href="common.css?v=1797078666">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
@@ -111,13 +111,14 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797078485"></script>
-<script src="words.js?v=1797078485"></script>
-<script src="common.js?v=1797078485"></script>
+<script src="config.js?v=1797078666"></script>
+<script src="words.js?v=1797078666"></script>
+<script src="kanji.js?v=1797078666"></script>
+<script src="common.js?v=1797078666"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
-const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"]];
+const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"]];
 let openSet = null;
 const L = () => NH.st.lang;
 
@@ -226,6 +227,14 @@ function tipHide() { clearTimeout(tipT); $("tip").classList.remove("on") }
 $("sqs").addEventListener("mouseover", e => { const el = e.target.closest("[data-d]"); if (!el || el.contains(e.relatedTarget)) return; tipHide(); tipT = setTimeout(() => tipShow(el), 2000) });
 $("sqs").addEventListener("mouseout", e => { const el = e.target.closest("[data-d]"); if (el && !el.contains(e.relatedTarget)) tipHide() });
 
+// 漢 в прогрессе: отдельная строка, слова режима кандзи
+function kanjiRow() {
+  const K = window.KANJI || []; if (!K.length) return "";
+  const k = K.filter(w => NH.lvl(w) >= 3).length, n = K.length, op = openSet === "kanji-read";
+  const row = `<button class="ps" data-id="kanji-read" aria-expanded="${op}"><span class="sic">漢</span><span class="nm">${esc(t("kanji"))}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr"></span></button>`;
+  const list = op ? `<div class="wl">${K.map(w => { const l = Math.max(0, NH.lvl(w)); return `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span><span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span></div>` }).join("")}</div>` : "";
+  return row + list;
+}
 function progress() {
   if (!NH.st.name) { $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))}`; $("prog").innerHTML = `<p class="mute" style="margin:6px"><a href="#" id="needlogin">${esc(t("needName"))}</a></p>`; $("needlogin").onclick = e => { e.preventDefault(); e.stopPropagation(); openPw() }; return }
   const uniq = new Map(); for (const s of NH.SETS) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
@@ -237,7 +246,7 @@ function progress() {
     const row = `<button class="ps" data-id="${esc(s.id)}" aria-expanded="${openSet === s.id}"><span class="sic">${esc(s.ic || "語")}</span><span class="nm">${esc(s.name[L()])}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button>`;
     const list = openSet === s.id ? `<div class="wl">${s.words.map(w => { const l = NH.lvl(w); return `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span><span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${Math.max(0, l)}/5">${"●".repeat(Math.max(0, l))}${"○".repeat(5 - Math.max(0, l))}</span></div>` }).join("")}</div>` : "";
     return row + list;
-  }).join("");
+  }).join("") + kanjiRow();
 }
 $("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 NH.header($("top"), null, false);
