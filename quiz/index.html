@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797075110">
+<link rel="stylesheet" href="../common.css?v=1797075395">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -29,9 +29,9 @@
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797075110"></script>
-<script src="../words.js?v=1797075110"></script>
-<script src="../common.js?v=1797075110"></script>
+<script src="../config.js?v=1797075395"></script>
+<script src="../words.js?v=1797075395"></script>
+<script src="../common.js?v=1797075395"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
@@ -67,7 +67,7 @@ function answer(i) {
   document.querySelectorAll(".ch").forEach((b, j) => { if (cur.opts[j] === cur) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
   $("ex").textContent = cur[2] || "";
   const s = $("say"); if (s) s.hidden = false;
-  NH.say(cur);
+  if (!(ok && !NH.st.rep && mode !== "tr")) NH.say(cur);
   if (!miss.has(cur)) NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : cur.opts[i], shown: cur.opts});
   if (!ok) { miss.add(cur); queue.push(cur); total++ }
   done++; $("prog").style.width = (done / total * 100) + "%";

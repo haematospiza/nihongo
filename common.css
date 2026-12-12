@@ -1,6 +1,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3eee4,#16130f);--card:light-dark(#fffdf8,#24201a);--ink:light-dark(#1c1a17,#efe8dc);--mute:light-dark(#7a7266,#a59c8e);--red:light-dark(#c8372d,#ef6a5c);--ok:#2f8f5b;--line:light-dark(#e2d9c8,#3a342b)}
 [hidden]{display:none!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-accent=ai]{--red:light-dark(#2b4b8c,#7f9ee0)}
+:root[data-accent=matcha]{--red:light-dark(#5b7f2a,#9cc56a)}
+:root[data-accent=sakura]{--red:light-dark(#c2456f,#f28bab)}
+:root[data-accent=yamabuki]{--red:light-dark(#b7791f,#e9b14c)}
+:root[data-accent=murasaki]{--red:light-dark(#6b3fa0,#b18ae6)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
 .jp{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
@@ -87,3 +92,7 @@ svg.i{width:20px;height:20px}
 .btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}
 #ver{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:var(--mute);opacity:.6;font-variant-numeric:tabular-nums;pointer-events:none}
 body{padding-bottom:26px}
+.sw{display:flex;gap:6px}
+.sw button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--card)}
+input::placeholder{font-family:system-ui,sans-serif;color:var(--mute);opacity:.7}

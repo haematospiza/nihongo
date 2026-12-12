@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797075110">
+<link rel="stylesheet" href="../common.css?v=1797075395">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -36,10 +36,10 @@ form{position:relative;margin-top:24px}
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797075110"></script>
-<script src="../words.js?v=1797075110"></script>
-<script src="../common.js?v=1797075110"></script>
-<script src="../romaji.js?v=1797075110"></script>
+<script src="../config.js?v=1797075395"></script>
+<script src="../words.js?v=1797075395"></script>
+<script src="../common.js?v=1797075395"></script>
+<script src="../romaji.js?v=1797075395"></script>
 <script>
 {
 const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
@@ -74,7 +74,7 @@ function check() {
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = ok ? `<div class="big2 ok">${esc(target(cur))}${NH.ro(target(cur))}</div>` : `<div class="big2 bad">${esc(target(cur))}${NH.ro(target(cur))}</div><div class="mute">${esc(mean(cur))}</div>`;
   const s = $("say"); if (s) s.hidden = false;
-  NH.say(cur);
+  if (!(ok && !NH.st.rep && mode === "dict")) NH.say(cur);
   // Если написал другое существующее слово, это путаница пары
   const picked = ok ? null : NH.words().find(x => x !== cur && kanaOnly(target(x)) && romaji.same(v, target(x)));
   const wasNew = !miss.has(cur), ms = performance.now() - t0;
