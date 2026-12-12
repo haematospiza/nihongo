@@ -4,36 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-57">
+<link rel="stylesheet" href="../css/site.css?v=0.0-58">
 </head>
 <body>
 <div class="wrap">
 <div id="top"></div>
 <div class="bar"><i id="prog"></i></div>
-<div class="seg" id="modes"><button data-m="jp"></button><button data-m="tr"></button><button data-m="ear"></button></div>
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-57"></script>
-<script src="../data/words.js?v=0.0-57"></script>
-<script src="../js/strings.js?v=0.0-57"></script>
-<script src="../js/core.js?v=0.0-57"></script>
-<script src="../js/memory.js?v=0.0-57"></script>
-<script src="../js/sync.js?v=0.0-57"></script>
-<script src="../js/ui.js?v=0.0-57"></script>
-<script src="../js/round.js?v=0.0-57"></script>
+<script src="../config.js?v=0.0-58"></script>
+<script src="../data/words.js?v=0.0-58"></script>
+<script src="../js/strings.js?v=0.0-58"></script>
+<script src="../js/core.js?v=0.0-58"></script>
+<script src="../js/memory.js?v=0.0-58"></script>
+<script src="../js/sync.js?v=0.0-58"></script>
+<script src="../js/ui.js?v=0.0-58"></script>
+<script src="../js/round.js?v=0.0-58"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
 const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const W = NH.words();
-let mode = NH.LS.get("qmode", "jp");
+let mode = "jp";
 const heard = () => mode !== "tr"; // слово уже прозвучало в вопросе
 
 const R = NH.round({
-  pool: W,
-  ask(w) { w.opts = NH.shuffle([w, ...NH.distractors(w, W)]); w.open = false; render(); if (heard()) NH.say(w) },
+  mode: "quiz", pool: W,
+  // Экран перед раундом: направление и длина раунда
+  rows: () => { const L = st.lang.toUpperCase(); return [{key: "dir", label: "qDir", opts: [["jp", `JP → ${L}`], ["tr", `${L} → JP`], ["ear", t("ear")]], def: NH.LS.get("qmode", "jp")}] },
+  setup(c) { mode = c.dir },
+  ask(w) { const d = NH.distractors(w, W); w.opts = NH.shuffle([w, ...d]); w.sc = d.scenario; w.open = false; render(); if (heard()) NH.say(w) },
   item: w => `<span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span>`
 });
 
@@ -45,7 +47,7 @@ function render() {
     : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
   h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
   h += w.opts.map((o, i) => `<button class="ch ${mode === "jp" ? "" : "jp"}" data-i="${i}">${mode === "jp" ? esc(mean(o)) : esc(o[0]) + NH.ro(o[0])}</button>`).join("");
-  $("card").innerHTML = h + `</div><div class="ex jp" id="ex"></div>`;
+  $("card").innerHTML = h + `</div><div class="ex jp" id="ex"></div>` + NH.tag({scenario: w.sc});
 }
 function answer(i) {
   const w = R.cur;
@@ -64,25 +66,15 @@ $("card").addEventListener("click", e => {
   const c = e.target.closest(".ch"); if (c) { answer(+c.dataset.i); return }
   if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true);
 });
-$("modes").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.dataset.m === mode) return;
-  mode = b.dataset.m; NH.LS.set("qmode", mode); labels();
-  if (R.cur && !R.answered) { render(); if (heard()) NH.say(R.cur) }
-});
 document.addEventListener("keydown", e => {
   if (e.target.closest("select, input")) return;
   if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click() }
   else if (/^[1-4]$/.test(e.key)) answer(+e.key - 1);
 });
-function labels() {
-  const L = st.lang.toUpperCase();
-  for (const b of $("modes").children) { b.textContent = {jp: `JP → ${L}`, tr: `${L} → JP`, ear: t("ear")}[b.dataset.m]; b.setAttribute("aria-pressed", b.dataset.m === mode) }
-  R.labels();
-}
 NH.header($("top"), "quiz", true);
-window.onLang = () => { labels(); if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 window.onSettings = () => { if (R.cur && !R.answered) render() };
-labels(); R.start();
+R.labels(); R.pre();
 }
 </script>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kanji · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-57">
+<link rel="stylesheet" href="../css/site.css?v=0.0-58">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -15,16 +15,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-57"></script>
-<script src="../data/words.js?v=0.0-57"></script>
-<script src="../data/kanji.js?v=0.0-57"></script>
-<script src="../js/strings.js?v=0.0-57"></script>
-<script src="../js/core.js?v=0.0-57"></script>
-<script src="../js/memory.js?v=0.0-57"></script>
-<script src="../js/sync.js?v=0.0-57"></script>
-<script src="../js/ui.js?v=0.0-57"></script>
-<script src="../js/round.js?v=0.0-57"></script>
-<script src="../js/romaji.js?v=0.0-57"></script>
+<script src="../config.js?v=0.0-58"></script>
+<script src="../data/words.js?v=0.0-58"></script>
+<script src="../data/kanji.js?v=0.0-58"></script>
+<script src="../js/strings.js?v=0.0-58"></script>
+<script src="../js/core.js?v=0.0-58"></script>
+<script src="../js/memory.js?v=0.0-58"></script>
+<script src="../js/sync.js?v=0.0-58"></script>
+<script src="../js/ui.js?v=0.0-58"></script>
+<script src="../js/round.js?v=0.0-58"></script>
+<script src="../js/romaji.js?v=0.0-58"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -51,7 +51,7 @@ function distractors(w) {
 }
 
 const R = NH.round({
-  pool: W, autoMs: 1200,
+  mode: "kanji", pool: W, autoMs: 1200,
   ask(w) { typing = NH.lvl(w) >= 3; if (!typing) { w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false } render() },
   item: w => `<span class="jp">${esc(shown(w))}</span> <span class="jp">${esc(w[2])}</span> <span class="mute">${esc(mean(w))}</span>`
 });
@@ -113,9 +113,9 @@ document.addEventListener("keydown", e => {
   else if (/^[1-4]$/.test(e.key)) choose(+e.key - 1);
 });
 NH.header($("top"), "kanji", true);
-window.onLang = () => { R.labels(); if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 window.onSettings = () => { if (R.cur && !R.answered && !typing) render() };
-R.start();
+R.labels(); R.pre();
 }
 </script>
 </body>

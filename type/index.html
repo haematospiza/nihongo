@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-57">
+<link rel="stylesheet" href="../css/site.css?v=0.0-58">
 </head>
 <body>
 <div class="wrap">
@@ -14,15 +14,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-57"></script>
-<script src="../data/words.js?v=0.0-57"></script>
-<script src="../js/strings.js?v=0.0-57"></script>
-<script src="../js/core.js?v=0.0-57"></script>
-<script src="../js/memory.js?v=0.0-57"></script>
-<script src="../js/sync.js?v=0.0-57"></script>
-<script src="../js/ui.js?v=0.0-57"></script>
-<script src="../js/round.js?v=0.0-57"></script>
-<script src="../js/romaji.js?v=0.0-57"></script>
+<script src="../config.js?v=0.0-58"></script>
+<script src="../data/words.js?v=0.0-58"></script>
+<script src="../js/strings.js?v=0.0-58"></script>
+<script src="../js/core.js?v=0.0-58"></script>
+<script src="../js/memory.js?v=0.0-58"></script>
+<script src="../js/sync.js?v=0.0-58"></script>
+<script src="../js/ui.js?v=0.0-58"></script>
+<script src="../js/round.js?v=0.0-58"></script>
+<script src="../js/romaji.js?v=0.0-58"></script>
 <script>
 {
 // Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
@@ -33,7 +33,7 @@ const W = NH.words().filter(w => kanaOnly(target(w)));
 const mode = new URLSearchParams(location.search).get("m") === "dict" ? "dict" : "type";
 
 const R = NH.round({
-  pool: W, autoMs: 1000,
+  mode, pool: W, autoMs: 1000,
   ask(w) { render(); if (mode === "dict") NH.say(w, true) },
   item: w => `<span class="jp">${esc(target(w))}</span> <span class="mute">${esc(mean(w))}</span>`
 });
@@ -72,8 +72,8 @@ $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 $("card").addEventListener("click", e => { if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true) });
 NH.liveKana($("card"));
 NH.header($("top"), mode, true);
-window.onLang = () => { R.labels(); if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
-R.start();
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+R.labels(); R.pre();
 }
 </script>
 </body>

@@ -1,6 +1,6 @@
 // 日本語 · общий интерфейс: шапка с настройками, кнопка 注, экран перед игрой, экран конца игры.
 (function () {
-  const {LS, st, t, T, esc, ICON, ACCENTS, applyTheme, href} = NH;
+  const {LS, st, t, T, esc, ICON, ACCENTS, applyTheme} = NH;
 
   // 注: маленькая кнопка «примечание» вместо текстовых пояснений (так помечают сноски в японских текстах)
   let tip = null;
@@ -33,7 +33,6 @@
       const voices = NH.voices(), voice = NH.voice();
       pop.innerHTML = `<div class="ttl">${esc(t("settings"))}<button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
         toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("slow", "slowAudio") + toggle("rep", "repVoice") + toggle("romaji", "romajiOpt") +
-        row("roundLen", seg("r", [[10, "10"], [20, "20"], [0, "∞"]], st.round), true) +
         (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select>`) : "") +
         row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
         row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th"));
@@ -53,10 +52,9 @@
       else if (q("[data-ac]")) { set("accent", q("[data-ac]").dataset.ac); applyTheme() }
       else if (q("[data-th]")) { set("theme", q("[data-th]").dataset.th); applyTheme() }
       else if (q(".tg")) { const k = q(".tg").dataset.k; set(k, !st[k]) }
-      else if (q("[data-r]")) set("round", +q("[data-r]").dataset.r);
       else return;
       draw();
-      if ((q(".tg") || q("[data-r]")) && window.onSettings) window.onSettings();
+      if (q(".tg") && window.onSettings) window.onSettings();
     });
     pop.addEventListener("change", e => { if (e.target.id === "vsel") { NH.setVoice(e.target.value); NH.speak("こんにちは、ラーメンを ください", true) } });
     document.addEventListener("click", () => { pop.hidden = true });
@@ -66,7 +64,7 @@
   // Страница может задать window.onRestart, onSettings, onLang.
   function header(el, titleKey, back) {
     el.className = "top";
-    el.innerHTML = `<div class="l">${back ? `<a class="back" href="${href("../")}" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
+    el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
       <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
     const $ = s => el.querySelector(s);
     settings($("#cfg"));
@@ -114,7 +112,7 @@
       <div class="mute" style="margin-top:4px">${esc(t("best"))}: ${esc(show(better ? score : best))}</div>
       <button class="btn red" id="again">${esc(t("again"))}</button>
       ${change ? `<button class="btn alt" id="change">${esc(t("change"))}</button>` : ""}
-      <a class="btn alt" href="${href("../")}">${esc(t("home"))}</a>`;
+      <a class="btn alt" href="../">${esc(t("home"))}</a>`;
     card.querySelector("#again").onclick = again;
     if (change) card.querySelector("#change").onclick = change;
   }

@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-57";
+  const VERSION = "0.0-58";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -18,7 +18,6 @@
     auto: LS.get("auto", true),
     think: LS.get("think", false),   // прятать варианты, пока не нажмёшь
     romaji: LS.get("romaji", false),
-    round: LS.get("round", 10),      // 0 = бесконечный раунд
     theme: LS.get("theme", "auto"),  // auto берёт тему из системы
     accent: LS.get("accent", "shu"),
     name: LS.get("name", "")
@@ -33,8 +32,6 @@
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
   // Украинское множественное число: 1 набір, 3 набори, 5 наборів
   const plural = (n, one, few, many) => n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
-  // Ссылка на страницу сайта с версией, чтобы браузер не брал старую копию из кэша
-  const href = path => path + (path.includes("?") ? "&" : "?") + "v=" + VERSION;
 
   // Тема и цвет акцента (традиционные японские цвета)
   const ACCENTS = [["shu", "朱", "#c8372d"], ["ai", "藍", "#2b4b8c"], ["matcha", "抹茶", "#5b7f2a"], ["sakura", "桜", "#c2456f"], ["yamabuki", "山吹", "#b7791f"], ["murasaki", "紫", "#6b3fa0"]];
@@ -122,9 +119,18 @@
   const hush = () => { if (canSpeak) speechSynthesis.cancel() };
 
   // Версия сайта мелко внизу каждой страницы: видно, долетело ли обновление
-  const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
+  // Справа внизу невидимая кнопка: показывает под вопросом, какой сценарий ловушек выпал (для проверки)
+  st.debug = LS.get("debug", false);
+  const ver = () => {
+    if (document.getElementById("ver")) return;
+    const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v);
+    const d = document.createElement("button"); d.id = "dbgb"; d.setAttribute("aria-hidden", "true"); d.tabIndex = -1;
+    d.onclick = e => { e.stopPropagation(); st.debug = !st.debug; LS.set("debug", st.debug); if (window.onSettings) window.onSettings() };
+    document.body.appendChild(d);
+  };
+  const tag = opts => st.debug && opts && opts.scenario ? `<div class="dbg">${opts.scenario}</div>` : "";
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
-  window.NH = {VERSION, LS, st, T, t, mean, esc, shuffle, plural, href, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
+  window.NH = {VERSION, LS, st, T, t, mean, esc, shuffle, plural, tag, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
     speak, say, hush, setVoice, voices: () => voices, voice: () => voice};
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where's the cat? · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-57">
+<link rel="stylesheet" href="../css/site.css?v=0.0-58">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -25,13 +25,13 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=0.0-57"></script>
-<script src="../data/words.js?v=0.0-57"></script>
-<script src="../js/strings.js?v=0.0-57"></script>
-<script src="../js/core.js?v=0.0-57"></script>
-<script src="../js/memory.js?v=0.0-57"></script>
-<script src="../js/sync.js?v=0.0-57"></script>
-<script src="../js/ui.js?v=0.0-57"></script>
+<script src="../config.js?v=0.0-58"></script>
+<script src="../data/words.js?v=0.0-58"></script>
+<script src="../js/strings.js?v=0.0-58"></script>
+<script src="../js/core.js?v=0.0-58"></script>
+<script src="../js/memory.js?v=0.0-58"></script>
+<script src="../js/sync.js?v=0.0-58"></script>
+<script src="../js/ui.js?v=0.0-58"></script>
 <script>
 {
 // Где кошка? Картинка с кошкой и предметом, выбери слово места. 10 вопросов.
@@ -91,7 +91,7 @@ function answer(j) {
 }
 function end() {
   $("next").hidden = true;
-  $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="${NH.href("../")}">${esc(t("home"))}</a>`;
+  $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a>`;
   $("again").onclick = start;
 }
 $("card").addEventListener("click", e => { if (e.target.closest("#reveal")) { shown = true; render(); t0 = performance.now(); return } const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });

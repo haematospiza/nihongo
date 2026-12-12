@@ -1,6 +1,6 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
-  const {t, esc, mean, st, href} = NH, $ = id => document.getElementById(id);
+  const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
   const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"]];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
@@ -130,9 +130,9 @@
 
   function paint() {
     $("quiz").innerHTML = `<span class="qk">問</span><b>${esc(t("quiz"))}</b><i>→</i>`;
-    $("quiz").href = href("quiz/");
+    $("quiz").href = "quiz/";
     pickLabel(); if (!$("menu").hidden) menu();
-    $("sqs").innerHTML = GAMES.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${href(path)}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
+    $("sqs").innerHTML = GAMES.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${path}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
     progress(); nameChip();
   }
   NH.header($("top"), null, false);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語</title>
-<link rel="stylesheet" href="css/site.css?v=0.0-57">
+<link rel="stylesheet" href="css/site.css?v=0.0-58">
 <style>
 /* Вход: полоска между шапкой и 日本語 */
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -22,8 +22,8 @@
 .pw .msg:empty{display:none}
 .pw .msg.bad{color:var(--red)}
 /* Главный экран */
-.hero{font:700 44px/1.05 var(--jp);margin:26px 0 22px}
-.main{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-decoration:none}
+.hero{font:700 44px/1.05 var(--jp);margin:22px 0 18px}
+.main{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none}
 .main:hover,.sq:hover,.pick:hover{border-color:var(--red)}
 .main b{font-size:20px;flex:1}
 .main .qk{font:700 26px/1 var(--jp);color:var(--red)}
@@ -48,14 +48,14 @@
 .on .box{background:var(--red);border-color:var(--red)}
 .on .box::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 /* Режимы */
-.sqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.sq{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;text-align:center;padding:4px}
-.sq .ic{font:700 26px/1 var(--jp);color:var(--red)}
-.sq b{font-size:13px;font-weight:600;line-height:1.2}
+.sqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.sq{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;text-align:center;padding:4px}
+.sq .ic{font:700 24px/1 var(--jp);color:var(--red)}
+.sq b{font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #tip{position:absolute;z-index:5;max-width:220px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:8px 10px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .15s}
 #tip.on{opacity:1}
 /* Прогресс */
-details{margin-top:28px}
+details{margin-top:18px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 summary::-webkit-details-marker{display:none}
 summary .pk{font:700 15px/1 var(--jp);color:var(--red)}
@@ -103,14 +103,14 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-57"></script>
-<script src="data/words.js?v=0.0-57"></script>
-<script src="data/kanji.js?v=0.0-57"></script>
-<script src="js/strings.js?v=0.0-57"></script>
-<script src="js/core.js?v=0.0-57"></script>
-<script src="js/memory.js?v=0.0-57"></script>
-<script src="js/sync.js?v=0.0-57"></script>
-<script src="js/ui.js?v=0.0-57"></script>
-<script src="js/home.js?v=0.0-57"></script>
+<script src="config.js?v=0.0-58"></script>
+<script src="data/words.js?v=0.0-58"></script>
+<script src="data/kanji.js?v=0.0-58"></script>
+<script src="js/strings.js?v=0.0-58"></script>
+<script src="js/core.js?v=0.0-58"></script>
+<script src="js/memory.js?v=0.0-58"></script>
+<script src="js/sync.js?v=0.0-58"></script>
+<script src="js/ui.js?v=0.0-58"></script>
+<script src="js/home.js?v=0.0-58"></script>
 </body>
 </html>

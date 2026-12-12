@@ -226,7 +226,8 @@
   let last = null;
   function question(pool, dir) {
     const w = pick(pool, 1, last ? [last] : null)[0] || pool[0]; last = w;
-    return {w, dir, opts: shuffle([w, ...distractors(w, pool, 3, {calm: true})])};
+    const d = distractors(w, pool, 3, {calm: true});
+    return {w, dir, opts: shuffle([w, ...d]), scenario: d.scenario};
   }
 
   // ===== Для синхронизации: свежий ответ (по времени) побеждает, историю «знаю» берём максимальную

@@ -17,6 +17,11 @@ def fresh(pg, extra=None):
     for k, v in base.items():
         pg.evaluate(f"localStorage.setItem({json.dumps(k)}, {json.dumps(v)})")
 
+def go(pg, **pick):
+    """Экран настроек перед раундом: выбрать опции (data-v) и нажать «Старт»."""
+    for v in pick.values(): pg.click(f'[data-v="{v}"]')
+    if pg.locator("#startbtn").count(): pg.click("#startbtn"); pg.wait_for_timeout(50)
+
 def shot(pg, name):
     pg.screenshot(path=f"{SHOTS}/{name}.png")
 
@@ -46,7 +51,6 @@ with sync_playwright() as p:
     o["cfg_text"] = pg.inner_text(".cfgp")
     pg.click("#cfgh"); o["cfg_help"] = pg.locator(".cfgp .hd").count()
     pg.click('[data-k="slow"]'); o["slow_ls"] = pg.evaluate("localStorage['nh-slow']")
-    pg.click('[data-r="0"]'); o["round_ls"] = pg.evaluate("localStorage['nh-round']")
     pg.click('[data-ac="matcha"]'); o["accent"] = pg.evaluate("document.documentElement.dataset.accent")
     pg.click('[data-th="light"]'); o["theme"] = pg.evaluate("document.documentElement.dataset.theme")
     shot(pg, "settings")
@@ -61,7 +65,7 @@ with sync_playwright() as p:
     # ---------- Квиз
     o = out["quiz"] = {}
     pg.goto(B + "quiz/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(200)
-    o["title"] = pg.inner_text("#ttl"); o["modes"] = pg.locator("#modes button").all_inner_texts()
+    o["title"] = pg.inner_text("#ttl"); o["pre"] = pg.inner_text("#card"); go(pg)
     o["opts"] = pg.locator(".ch").count(); o["next_disabled"] = pg.is_disabled("#next"); o["fin_hidden"] = pg.is_hidden("#fin")
     o["said_start"] = len(pg.evaluate("__said"))
     shot(pg, "quiz")
@@ -73,25 +77,24 @@ with sync_playwright() as p:
     o["end_has_again"] = pg.locator("#again").count()
     if pg.locator("#retry").count():
         pg.click("#retry"); o["retry_opts"] = pg.locator(".ch").count()
-    pg.click("#modes button >> nth=1"); o["tr_q_class"] = pg.get_attribute(".q", "class")
-    pg.click("#modes button >> nth=2"); o["ear"] = pg.locator("#ear").count()
+    fresh(pg); pg.reload(); pg.wait_for_timeout(100); go(pg, dir="tr"); o["tr_q_class"] = pg.get_attribute(".q", "class")
     pg.click("#rst"); o["after_restart_opts"] = pg.locator(".ch").count()
     # думать сначала
-    fresh(pg, {"nh-think": "true"}); pg.reload(); pg.wait_for_timeout(100)
+    fresh(pg, {"nh-think": "true"}); pg.reload(); pg.wait_for_timeout(100); go(pg)
     o["reveal"] = pg.locator("#reveal").count(); pg.click("#reveal"); o["revealed_opts"] = pg.locator(".ch:visible").count()
     # бесконечный
-    fresh(pg, {"nh-round": "0"}); pg.reload(); pg.wait_for_timeout(100)
+    fresh(pg); pg.reload(); pg.wait_for_timeout(100); go(pg, n=0)
     for _ in range(25): pg.click(".ch >> nth=0"); pg.click("#next")
     o["inf_fin"] = pg.inner_text("#fin"); o["inf_bar"] = pg.evaluate("getComputedStyle(document.querySelector('.bar')).visibility")
     pg.click("#fin"); o["inf_end"] = re.sub(r"\n.*", "", pg.inner_text("#card"))
     # авто-переход и повтор голоса
-    fresh(pg, {"nh-auto": "true", "nh-rep": "false"}); pg.reload(); pg.wait_for_timeout(100)
+    fresh(pg, {"nh-auto": "true", "nh-rep": "false"}); pg.reload(); pg.wait_for_timeout(100); go(pg)
     q1 = pg.inner_text(".q"); pg.click(".ch >> nth=0"); pg.wait_for_timeout(1300); o["auto_moved"] = pg.locator(".ch.ok").count() == 0
 
 
     # ---------- Полный раунд верными ответами (Квиз jp и Набор) + прогресс на главной
     o = out["correct"] = {}
-    pg.goto(B + "quiz/index.html"); fresh(pg, {"nh-qmode": '"jp"'}); pg.reload(); pg.wait_for_timeout(150)
+    pg.goto(B + "quiz/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(150); go(pg, dir="jp")
     FIND = "q => { for (const s of SETS) for (const w of s.words) if (w[0] === q) return w[1].en; return null }"
     n = 0
     while pg.locator(".ch").count() and n < 15:
@@ -99,7 +102,7 @@ with sync_playwright() as p:
         texts = [x.split("\n")[0] for x in pg.locator(".ch").all_inner_texts()]
         pg.click(f".ch >> nth={texts.index(m)}"); pg.click("#next"); n += 1
     o["quiz_n"] = n; o["quiz_end"] = pg.inner_text("#card").split("\n")[:2]
-    pg.goto(B + "type/index.html?m=type"); pg.wait_for_timeout(150)
+    pg.goto(B + "type/index.html?m=type"); pg.wait_for_timeout(150); go(pg)
     FIND2 = r"m => { for (const s of SETS) for (const w of s.words) if (w[1].en === m && /^[\u3040-\u30ffー\s]+$/.test(w[3] || w[0])) return w[3] || w[0]; return null }"
     n = 0
     while pg.locator("#in").count() and n < 15:
@@ -113,7 +116,7 @@ with sync_playwright() as p:
     # ---------- Набор / диктант
     for m in ["type", "dict"]:
         o = out[m] = {}
-        pg.goto(B + f"type/index.html?m={m}"); fresh(pg); pg.reload(); pg.wait_for_timeout(200)
+        pg.goto(B + f"type/index.html?m={m}"); fresh(pg); pg.reload(); pg.wait_for_timeout(200); go(pg)
         o["title"] = pg.inner_text("#ttl"); o["placeholder"] = pg.get_attribute("#in", "placeholder")
         o["said_start"] = len(pg.evaluate("__said"))
         pg.fill("#in", "kyou"); o["kana"] = pg.inner_text("#kana")
@@ -129,7 +132,7 @@ with sync_playwright() as p:
 
     # ---------- Кандзи
     o = out["kanji"] = {}
-    pg.goto(B + "kanji/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(200)
+    pg.goto(B + "kanji/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(200); go(pg)
     o["title"] = pg.inner_text("#ttl"); o["opts"] = pg.locator(".ch").count(); o["said_start"] = len(pg.evaluate("__said"))
     pg.click(".ch >> nth=0"); o["ex"] = pg.inner_text("#ex") != ""; o["said_after"] = len(pg.evaluate("__said"))
     shot(pg, "kanji")
@@ -137,7 +140,7 @@ with sync_playwright() as p:
     now = int(time.time() * 1000)
     ks = ["日","月","火","水","木","金","土","山","川","田","日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日本","火山","お金","山田"]
     stats = {"漢:" + k: {"c": 3, "x": 0, "b": 3, "ok": True, "t": now} for k in ks}
-    fresh(pg, {"nh-stats:tester": json.dumps(stats)}); pg.reload(); pg.wait_for_timeout(100)
+    fresh(pg, {"nh-stats:tester": json.dumps(stats)}); pg.reload(); pg.wait_for_timeout(100); go(pg)
     o["type_mode"] = pg.locator("#in").count()
     pg.fill("#in", "zzz"); pg.press("#in", "Enter"); o["k_right_btn"] = pg.locator(".res button").count()
     shot(pg, "kanji_type")

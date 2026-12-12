@@ -35,7 +35,7 @@ window.NH_STRINGS = (() => {
     romajiOpt: ["Romaji hints", "Підказки ромадзі"],
     romajiOptH: ["Shows romaji under Japanese words.", "Показує ромадзі під японськими словами."],
     roundLen: ["Round length", "Довжина раунду"],
-    roundLenH: ["How many words in one Quiz or Typing round. ∞ keeps going until you press Finish.", "Скільки слів в одному раунді Quiz або Набору. ∞ триває, поки не натиснеш «Завершити»."],
+    qDir: ["Mode", "Режим"],
     voice: ["Voice", "Голос"],
     color: ["Color", "Колір"],
     theme: ["Theme", "Тема"],

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairs · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-57">
+<link rel="stylesheet" href="../css/site.css?v=0.0-58">
 <style>
 .card{min-height:0}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -25,13 +25,13 @@
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
-<script src="../config.js?v=0.0-57"></script>
-<script src="../data/words.js?v=0.0-57"></script>
-<script src="../js/strings.js?v=0.0-57"></script>
-<script src="../js/core.js?v=0.0-57"></script>
-<script src="../js/memory.js?v=0.0-57"></script>
-<script src="../js/sync.js?v=0.0-57"></script>
-<script src="../js/ui.js?v=0.0-57"></script>
+<script src="../config.js?v=0.0-58"></script>
+<script src="../data/words.js?v=0.0-58"></script>
+<script src="../js/strings.js?v=0.0-58"></script>
+<script src="../js/core.js?v=0.0-58"></script>
+<script src="../js/memory.js?v=0.0-58"></script>
+<script src="../js/sync.js?v=0.0-58"></script>
+<script src="../js/ui.js?v=0.0-58"></script>
 <script>
 {
 // Пары: соедини японское слово с переводом на время. Ошибка +5 с, дольше 5 минут: раунд проигран.
@@ -79,7 +79,7 @@ function click(i) {
 }
 function timeUp() {
   clearInterval(tick); left = 0;
-  $("game").innerHTML = `<div class="card"><div class="big">${esc(t("timeUp"))}</div><button class="btn red" id="again2">${esc(t("again"))}</button><button class="btn alt" id="change2">${esc(t("change"))}</button><a class="btn alt" href="${NH.href("../")}">${esc(t("home"))}</a></div>`;
+  $("game").innerHTML = `<div class="card"><div class="big">${esc(t("timeUp"))}</div><button class="btn red" id="again2">${esc(t("again"))}</button><button class="btn alt" id="change2">${esc(t("change"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a></div>`;
   $("again2").onclick = start; $("change2").onclick = preScreen;
 }
 function win() {
