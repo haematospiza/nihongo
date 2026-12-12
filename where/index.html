@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where's the cat? · 日本語</title>
+<link rel="stylesheet" href="../common.css?v=1797064746">
+<style>
+.card{padding:18px 14px 18px}
+.q2{font-size:20px;font-weight:600}
+svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420px}
+.obj{fill:var(--bg);stroke:var(--mute);stroke-width:3;stroke-linejoin:round}
+.scr{fill:var(--line)}
+.cat{fill:var(--red)}
+.eye{fill:var(--card)}
+.gr{stroke:var(--line);stroke-width:3}
+.sent{margin-top:12px;min-height:28px;font-size:19px}
+.stats{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="stats"><span><span id="lscore"></span> <b id="score">0</b></span><span><b id="n">0</b> / 10</span></div>
+<div class="card" id="card"></div>
+<button class="btn" id="next" hidden></button>
+</div>
+<script src="../config.js?v=1797064746"></script>
+<script src="../words.js?v=1797064746"></script>
+<script src="../common.js?v=1797064746"></script>
+<script>
+{
+const {t, esc, mean, shuffle} = NH, $ = id => document.getElementById(id);
+// Слова места берём из набора от препода, чтобы прогресс шёл в те же слова
+const SRC = NH.SETS.find(s => s.id === "new10").words;
+const W = ["うえ", "した", "まえ", "うしろ", "となり", "なか"].map(k => SRC.find(w => w[0] === k));
+
+// Кошка: (x, y) — середина нижнего края, s — масштаб
+function cat(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path class="cat" d="M14 -6 C34 -6 38 -30 26 -36" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/>
+    <ellipse class="cat" cx="0" cy="-17" rx="17" ry="17"/>
+    <circle class="cat" cx="0" cy="-42" r="13"/>
+    <path class="cat" d="M-12 -48 L-10 -63 L-2 -53 Z M12 -48 L10 -63 L2 -53 Z"/>
+    <circle class="eye" cx="-5" cy="-43" r="2.4"/><circle class="eye" cx="5" cy="-43" r="2.4"/>
+  </g>`;
+}
+// Телевизор на ножках: корпус 100..200 × 70..140, ножки до 190
+const tv = `<g><path class="obj" d="M128 70 L112 44 M172 70 L188 44"/><rect class="obj" x="100" y="70" width="100" height="70" rx="8"/><rect class="scr" x="112" y="80" width="76" height="50" rx="4"/><path class="obj" d="M112 140 L106 190 M188 140 L194 190"/></g>`;
+const box = `<rect class="obj" x="90" y="110" width="120" height="80" rx="4"/>`;
+const ground = `<line class="gr" x1="10" y1="190" x2="290" y2="190"/>`;
+const SCENES = {
+  "うえ":   {obj: "テレビ", svg: () => tv + cat(150, 70, 1)},
+  "した":   {obj: "テレビ", svg: () => tv + cat(150, 190, .62)},
+  "まえ":   {obj: "テレビ", svg: () => tv + cat(150, 206, 1.15)},
+  "うしろ": {obj: "テレビ", svg: () => cat(170, 98, 1.1) + tv},
+  "となり": {obj: "テレビ", svg: () => tv + cat(245, 190, 1)},
+  // なか: кошка в коробке, видна голова
+  "なか":   {obj: "はこ", svg: () => `<rect class="obj" x="90" y="110" width="120" height="80" rx="4" style="fill:none"/>` + cat(150, 152, 1) + `<path class="obj" d="M90 130 L210 130 L210 190 L90 190 Z"/><path class="obj" d="M90 130 L72 112 M210 130 L228 112"/>`}
+};
+const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-label="${esc(k)}">${ground}${SCENES[k].svg()}</svg>`;
+
+let t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false;
+function start() { order = NH.pick(W, 6).concat(NH.pick(W, 4)); i = 0; score = 0; ask() }
+function ask() {
+  answered = false; $("next").hidden = true;
+  if (i >= order.length) { end(); return }
+  cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
+  opts = shuffle([cur, ...shuffle(W.filter(w => w !== cur)).slice(0, 3)]);
+  $("card").innerHTML = `<div class="q2 jp">${esc(t("catQ"))}</div>${scene(cur[0])}
+    <div class="chs">${opts.map((o, j) => `<button class="ch jp" data-i="${j}">${esc(o[0])}</button>`).join("")}</div><div class="sent jp" id="sent"></div>`;
+  t0 = performance.now();
+}
+function answer(j) {
+  if (answered) return; answered = true;
+  const ok = opts[j] === cur;
+  document.querySelectorAll(".ch").forEach((b, k) => { if (opts[k] === cur) b.classList.add("ok"); else if (k === j) b.classList.add("bad") });
+  const sc = SCENES[cur[0]], sent = `ねこは ${sc.obj}の ${cur[0]}に います`;
+  $("sent").textContent = sent; NH.speak(sent);
+  NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : opts[j], shown: opts}); if (ok) score++; $("score").textContent = score;
+  i++; $("next").hidden = false;
+  if (ok) setTimeout(() => { if (answered && $("next").hidden === false) ask() }, 1600);
+}
+function end() {
+  $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a>`;
+  $("again").onclick = start;
+}
+$("card").addEventListener("click", e => { const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
+$("next").onclick = ask;
+document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden) ask() });
+function labels() { $("lscore").textContent = t("score"); $("next").textContent = t("next") }
+NH.header($("top"), "where", true);
+window.onLang = labels;
+labels(); start();
+}
+</script>
+</body>
+</html>

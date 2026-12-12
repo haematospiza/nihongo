@@ -2,7 +2,7 @@
 window.arcade = function (opts) {
   const {t, esc, mean, speak} = NH, $ = id => document.getElementById(id);
   const W = NH.words();
-  let q = null, locked = false, run = null;
+  let q = null, locked = false, run = null, t0 = 0;
 
   function ask() {
     q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
@@ -10,6 +10,7 @@ window.arcade = function (opts) {
     $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${esc(jp ? q.w[0] : mean(q.w))}</div>
       <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${esc(jp ? mean(o) : o[0])}</button>`).join("")}</div>`;
     if (jp) NH.say(q.w);
+    t0 = performance.now();
     opts.onAsk && opts.onAsk(run);
   }
   function answer(i) {
@@ -17,7 +18,7 @@ window.arcade = function (opts) {
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
     if (q.dir === "tr" || !ok) NH.say(q.w);
-    NH.record(q.w, ok);
+    NH.record(q.w, ok, {mode: "mc", ms: performance.now() - t0, picked: i >= 0 && !ok ? q.opts[i] : null, shown: q.opts});
     opts.onAnswer(run, ok);
     if (run.over) return;
     setTimeout(() => { if (!run.over) ask() }, ok ? 280 : 900);

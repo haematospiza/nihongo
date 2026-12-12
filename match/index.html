@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairs · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797034090">
+<link rel="stylesheet" href="../common.css?v=1797064746">
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .tl{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;padding:8px;line-height:1.25;transition:opacity .25s,transform .1s}
@@ -22,9 +22,9 @@
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
-<script src="../config.js?v=1797034090"></script>
-<script src="../words.js?v=1797034090"></script>
-<script src="../common.js?v=1797034090"></script>
+<script src="../config.js?v=1797064746"></script>
+<script src="../words.js?v=1797064746"></script>
+<script src="../common.js?v=1797064746"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
@@ -50,12 +50,12 @@ function click(i) {
   if (!sel) { sel = {i, x, b}; b.classList.add("sel"); return }
   if (sel.i === i) { b.classList.remove("sel"); sel = null; return }
   if (sel.x.k === x.k && sel.x.jp !== x.jp) {
-    NH.record(x.w, true); b.classList.add("gone"); sel.b.classList.add("gone"); sel = null; left--; paint();
+    NH.record(x.w, true, {mode: "mc"}); b.classList.add("gone"); sel.b.classList.add("gone"); sel = null; left--; paint();
     if (!left) win();
   } else if (sel.x.jp === x.jp) {
     sel.b.classList.remove("sel"); sel = {i, x, b}; b.classList.add("sel");
   } else {
-    NH.record(x.jp ? x.w : sel.x.w, false); busy = true; pen += 1000; $("hint").textContent = t("penalty");
+    NH.record(x.jp ? x.w : sel.x.w, false, {mode: "mc", picked: x.jp ? sel.x.w : x.w}); busy = true; pen += 1000; $("hint").textContent = t("penalty");
     const a = sel.b; a.classList.remove("sel"); a.classList.add("bad"); b.classList.add("bad"); sel = null;
     setTimeout(() => { a.classList.remove("bad"); b.classList.remove("bad"); busy = false; $("hint").textContent = "" }, 450);
   }
