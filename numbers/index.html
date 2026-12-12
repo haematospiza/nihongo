@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numbers · 日本語</title>
+<link rel="stylesheet" href="../css/site.css?v=0.0-62">
+<style>
+.ear{margin-top:6px}
+.slowbtn{display:block;margin:10px auto 0;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
+.slowbtn:hover{color:var(--ink);border-color:var(--mute)}
+.res .big2{font-variant-numeric:tabular-nums}
+.res .kn{font-size:20px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=0.0-62"></script>
+<script src="../data/words.js?v=0.0-62"></script>
+<script src="../js/strings.js?v=0.0-62"></script>
+<script src="../js/core.js?v=0.0-62"></script>
+<script src="../js/memory.js?v=0.0-62"></script>
+<script src="../js/sync.js?v=0.0-62"></script>
+<script src="../js/ui.js?v=0.0-62"></script>
+<script src="../js/round.js?v=0.0-62"></script>
+<script>
+{
+// 数: числа на слух. Сайт говорит цену, время или число, ты вводишь цифрами.
+const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
+
+// ===== Число → кана, со всеми особыми чтениями (さんびゃく, はっせん, よえん, くじ, いっぷん…)
+const D = ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+const HUN = {1: "ひゃく", 3: "さんびゃく", 6: "ろっぴゃく", 8: "はっぴゃく"};
+const THO = {1: "せん", 3: "さんぜん", 8: "はっせん"};
+function small(n) { // 1–9999
+  const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, te = Math.floor(n / 10) % 10, o = n % 10;
+  return (th ? THO[th] || D[th] + "せん" : "") + (h ? HUN[h] || D[h] + "ひゃく" : "") + (te ? (te > 1 ? D[te] : "") + "じゅう" : "") + D[o];
+}
+function kana(n) {
+  if (n === 0) return "ゼロ";
+  const man = Math.floor(n / 10000), rest = n % 10000;
+  return (man ? (man === 1 ? "いち" : small(man)) + "まん" : "") + (rest ? small(rest) : "");
+}
+const yen = n => kana(n).replace(/よん$/, "よ") + "えん"; // 4円 = よえん
+const HOUR = ["", "いちじ", "にじ", "さんじ", "よじ", "ごじ", "ろくじ", "しちじ", "はちじ", "くじ", "じゅうじ", "じゅういちじ", "じゅうにじ"];
+const MIN1 = ["", "いっぷん", "にふん", "さんぷん", "よんぷん", "ごふん", "ろっぷん", "ななふん", "はっぷん", "きゅうふん"];
+function minutes(m) {
+  if (m === 30) return "はん";
+  const te = Math.floor(m / 10), o = m % 10;
+  const tens = te ? (te > 1 ? D[te] : "") + (o ? "じゅう" : "じゅっぷん") : "";
+  return tens + MIN1[o];
+}
+const clock = (h, m) => HOUR[h] + (m ? minutes(m) : "");
+
+// ===== Задания. Уровень: 0 лёгкий, 1 средний, 2 сложный
+const rnd = (a, b, step = 1) => a + step * Math.floor(Math.random() * ((b - a) / step + 1));
+const GEN = {
+  price: lv => { const n = [() => rnd(10, 990, 10), () => rnd(100, 9900, 10), () => rnd(1000, 99800, 100)][lv](); return {show: "¥" + n.toLocaleString("en"), say: yen(n), val: n} },
+  time: lv => { const h = rnd(1, 12), m = [() => rnd(0, 30, 30), () => rnd(0, 55, 5), () => rnd(0, 59)][lv](); return {show: h + ":" + String(m).padStart(2, "0"), say: clock(h, m), val: [h, m]} },
+  num: lv => { const n = [() => rnd(1, 99), () => rnd(100, 9999), () => rnd(10000, 999999)][lv](); return {show: n.toLocaleString("en"), say: kana(n), val: n} }
+};
+let kind = "price", level = 1, n = 0;
+// Слово для движка раунда: [ключ, значение, кана]. В прогресс слов эти задания не пишутся
+const make = () => { const g = GEN[kind](level), w = ["数:" + (n++), {en: g.show, uk: g.show}, g.say]; w.task = g; return w };
+
+// Ответ: цифры с любыми разделителями. Время 3:30, 330 или 15:30 (это тоже три часа)
+function right(v, g) {
+  if (kind !== "time") return +v.replace(/[^\d]/g, "") === g.val && /\d/.test(v);
+  const d = v.match(/\d+/g); if (!d) return false;
+  let h, m;
+  if (d.length >= 2) { h = +d[0]; m = +d[1] } else if (d[0].length >= 3) { h = +d[0].slice(0, -2); m = +d[0].slice(-2) } else { h = +d[0]; m = 0 }
+  return (h === g.val[0] || h === g.val[0] + 12 || (g.val[0] === 12 && h === 0)) && m === g.val[1];
+}
+
+const R = NH.round({
+  mode: "numbers", pool: () => Array.from({length: 30}, make), autoMs: 1200,
+  rows: () => [
+    {key: "kind", label: "nKind", opts: [["price", t("nPrice")], ["time", t("nTime")], ["num", t("nNum")]], def: "price"},
+    {key: "level", label: "nLevel", opts: [[0, t("nEasy")], [1, t("nMid")], [2, t("nHard")]], def: 1}
+  ],
+  setup(c) { kind = c.kind; level = c.level },
+  ask(w) { render(); NH.speak(w[2], true) },
+  item: w => `<b>${esc(w.task.show)}</b> <span class="jp">${esc(w[2])}</span>`
+});
+
+function render() {
+  $("card").innerHTML = `<button class="ear" id="ear" aria-label="Play again">${SPK}</button><button class="slowbtn" id="slow">${esc(t("slow2"))}</button>` +
+    NH.answerBox(t(kind === "time" ? "nTimeHere" : "nNumHere")).replace('<input id="in" class="jp"', `<input id="in" inputmode="${kind === "time" ? "text" : "numeric"}"`);
+  $("in").focus();
+}
+function check() {
+  const w = R.cur, v = $("in").value.trim();
+  if (!v || !R.lock()) return;
+  const ok = right(v, w.task);
+  $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
+  $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w.task.show)}</div><div class="kn jp">${esc(w[2])}${NH.ro(w[2])}</div>`;
+  R.answer(ok);
+}
+
+$("card").addEventListener("submit", e => { e.preventDefault(); check() });
+$("card").addEventListener("click", e => {
+  if (!R.cur) return;
+  if (e.target.closest("#ear")) NH.speak(R.cur[2], true);
+  // медленно один раз, не меняя общую настройку
+  if (e.target.closest("#slow")) NH.speak(R.cur[2], true, true);
+});
+NH.header($("top"), "nums", true);
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+R.labels(); R.pre();
+}
+</script>
+</body>
+</html>

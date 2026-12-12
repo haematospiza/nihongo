@@ -18,6 +18,8 @@ window.NH_STRINGS = (() => {
     where: ["Where?", "Де?"],
     whereD: ["Where is the cat? Pick the location word that matches the picture.", "Де кіт? Обери слово місця, яке відповідає малюнку."],
     kanji: ["Kanji", "Кандзі"],
+    nums: ["Numbers", "Числа"],
+    numsD: ["Numbers by ear: you hear a price, a time or a number and type it in digits. Useful for shops, menus and timetables.", "Числа на слух: чуєш ціну, час або число і пишеш цифрами. Знадобиться в магазині, кафе і на вокзалі."],
     kanjiD: ["Read kanji. You see a kanji or a word written with it and pick its reading. After 3 dots you type the reading yourself. For a single kanji any of its readings counts.", "Читання кандзі. Бачиш кандзі або слово з ним і обираєш читання. Після 3 крапок вводиш читання сам. Для одного кандзі зараховується будь-яке з його читань."],
     // Шапка и настройки
     settings: ["Settings", "Налаштування"],
@@ -85,6 +87,18 @@ window.NH_STRINGS = (() => {
     aAgain: ["Again", "Ще раз"],
     aChange: ["Settings", "Змінити"],
     aHome: ["Menu", "Меню"],
+    // Числа на слух
+    nKind: ["What", "Що"],
+    nPrice: ["Prices", "Ціни"],
+    nTime: ["Time", "Час"],
+    nNum: ["Numbers", "Числа"],
+    nLevel: ["Level", "Рівень"],
+    nEasy: ["Easy", "Легко"],
+    nMid: ["Medium", "Середньо"],
+    nHard: ["Hard", "Складно"],
+    nNumHere: ["digits", "цифрами"],
+    nTimeHere: ["e.g. 3:30", "напр. 3:30"],
+    slow2: ["Slower", "Повільніше"],
     // Игры: Пары, Блиц, Выживание
     go: ["Start", "Старт"],
     nPairs: ["Pairs", "Пари"],

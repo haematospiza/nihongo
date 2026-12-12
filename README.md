@@ -10,6 +10,7 @@
 index.html            главная
 quiz/ type/ kanji/    раунды: Квиз, Набор и Диктант (?m=dict), Кандзи
 match/ blitz/ survival/ where/   игры: Пары, Блиц, Выживание, Где кошка
+numbers/              числа на слух: цены, время, числа
 css/site.css          общие стили
 data/words.js         наборы слов
 data/kanji.js         кандзи и слова с ними

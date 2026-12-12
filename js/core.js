@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-61";
+  const VERSION = "0.0-62";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -99,20 +99,21 @@
   }
   // Браузер отдаёт список голосов не сразу: пока его нет, первая фраза ждёт (до 1.5 с), а не читается системным голосом
   let pending = null, waited = false;
-  const flush = () => { if (pending) { const p = pending; pending = null; utter(p) } };
+  const flush = () => { if (pending) { const p = pending; pending = null; utter(...p) } };
   if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = () => { pickVoice(); flush() } }
-  function utter(s) {
+  function utter(s, slow) {
     try {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .5 : .9;
+      const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow || slow ? .5 : .9;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
-  function speak(s, force) {
+  // force: даже если звук выключен (кнопка «прослушать»); slow: эту фразу медленно
+  function speak(s, force, slow) {
     if ((!st.sound && !force) || !canSpeak) return;
     if (!voice) pickVoice();
-    if (!voice && !waited) { pending = s; setTimeout(() => { waited = true; flush() }, 1500); return }
-    utter(s);
+    if (!voice && !waited) { pending = [s, slow]; setTimeout(() => { waited = true; flush() }, 1500); return }
+    utter(s, slow);
   }
   const say = (w, force) => speak(w[3] || w[0], force);
   const setVoice = uri => { voice = voices.find(v => v.voiceURI === uri) || voice; LS.set("voice", uri) };
