@@ -485,7 +485,7 @@
   }
 
   // Версия сайта мелко внизу каждой страницы — видно, долетело ли обновление
-  const VERSION = "0.0-49";
+  const VERSION = "0.0-50";
   const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
