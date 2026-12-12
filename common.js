@@ -284,7 +284,7 @@
   // Шапка
   function header(el, titleKey, back) {
     el.className = "top";
-    el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
+    el.innerHTML = `<div class="l">${back ? `<a class="back" href="../?v=${VERSION}" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
       <div class="hr">${back ? `<button id="rst"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>` : ""}${true ? `<button id="cfg" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>` : ""}<button id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
     {
       const pop = document.createElement("div"); pop.className = "cfgp"; pop.id = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
@@ -452,7 +452,7 @@
       <div id="board"></div>
       <button class="btn red" id="again">${esc(t("again"))}</button>
       ${change ? `<button class="btn alt" id="change">${esc(t("change"))}</button>` : ""}
-      <a class="btn alt" href="../">${esc(t("home"))}</a>`;
+      <a class="btn alt" href="../?v=${VERSION}">${esc(t("home"))}</a>`;
     card.querySelector("#again").onclick = again;
     if (change) card.querySelector("#change").onclick = change;
     const msg = card.querySelector("#savemsg");
@@ -465,13 +465,13 @@
   }
 
   // Версия сайта мелко внизу каждой страницы — видно, долетело ли обновление
-  const VERSION = "0.0-41";
+  const VERSION = "0.0-42";
   const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
   setTimeout(login, 0);
 
-  window.NH = {LS, T, st, t, esc, toRomaji, ro, countdown, info, pre, DIFF, setDiff: d => { diff = d || "normal" }, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {VERSION, LS, T, st, t, esc, toRomaji, ro, countdown, info, pre, DIFF, setDiff: d => { diff = d || "normal" }, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,
     // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем, занятое — только с верным паролем.
     async signIn(name, pass) {
       name = name.trim().slice(0, 20);

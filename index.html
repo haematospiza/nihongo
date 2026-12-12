@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語</title>
-<link rel="stylesheet" href="common.css?v=1797074420">
+<link rel="stylesheet" href="common.css?v=1797074847">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
 input.who{width:130px;color:var(--ink);font-size:16px}
-.pw{position:absolute;z-index:15;width:max-content;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 34px #0006}
+.pw{position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 34px #0006}
 .pw label{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
 .pw form{display:flex;gap:6px}
 .pw input{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
@@ -19,6 +19,7 @@ input.who{width:130px;color:var(--ink);font-size:16px}
 .pw .out{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
 .pw form .chu{margin:0 2px}
 .who.bad{color:var(--red);border-color:var(--red)}
+.pwbg{position:fixed;inset:0;z-index:14;background:#0007}
 .pw .msg{font-size:13px;margin-top:8px;color:var(--mute)}
 .pw .msg:empty{display:none}
 .pw .chu{width:22px;height:22px;padding:0;background:transparent;color:var(--red);border:1.5px solid var(--red);border-radius:50%;font-size:11px}
@@ -29,7 +30,8 @@ input.who{width:130px;color:var(--ink);font-size:16px}
 .sub{color:var(--mute);margin:0 0 22px}
 .main{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;text-decoration:none}
 .main:hover,.sq:hover,.pick:hover{border-color:var(--red)}
-.main b{font-size:20px}
+.main b{font-size:20px;flex:1}
+.main .qk{font:700 26px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red)}
 .main i{color:var(--red);font-style:normal;font-size:24px}
 .dd{position:relative;margin-top:8px}
 .pick{width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -97,7 +99,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <body>
 <div class="wrap">
 <div id="top"></div>
-<div class="pw" id="pw" hidden></div>
+<div class="pwbg" id="pwbg" hidden></div><div class="pw" id="pw" hidden></div>
 <div class="hero">日本語</div>
 <a class="main" id="quiz" href="quiz/"></a>
 <div class="dd"><button class="pick" id="pick" aria-expanded="false" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div>
@@ -106,9 +108,9 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797074420"></script>
-<script src="words.js?v=1797074420"></script>
-<script src="common.js?v=1797074420"></script>
+<script src="config.js?v=1797074847"></script>
+<script src="words.js?v=1797074847"></script>
+<script src="common.js?v=1797074847"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
@@ -123,16 +125,11 @@ function nameChip() {
   b.id = "who"; b.className = "who" + (NH.st.name ? " set" : "");
   b.textContent = NH.st.name || t("login");
   if (NH.st.acct === "locked") b.classList.add("bad");
-  b.onclick = e => { e.stopPropagation(); $("pw").hidden ? openPw() : ($("pw").hidden = true) };
+  b.onclick = e => { e.stopPropagation(); $("pw").hidden ? openPw() : ($("pw").hidden = $("pwbg").hidden = true) };
   hr.prepend(b);
 }
-// Окошко входа — горизонтальная полоска прямо под кнопкой с ником, выровненная по её правому краю
-function place() {
-  const p = $("pw"), r = $("who").getBoundingClientRect();
-  p.style.top = (r.bottom + scrollY + 8) + "px"; p.style.left = "0px";
-  const w = p.offsetWidth, left = Math.min(Math.max(8, r.right + scrollX - w), innerWidth - w - 8);
-  p.style.left = Math.max(8, left) + "px";
-}
+// Окошко входа — по центру экрана, фон затемнён
+function place() { $("pwbg").hidden = $("pw").hidden }
 function openPw() {
   const locked = NH.st.acct === "locked";
   if (NH.st.name && !locked) {
@@ -143,7 +140,7 @@ function openPw() {
       if (v.length < 3) { m.textContent = t("passShort"); m.className = "msg bad"; return }
       try { const r = await NH.setPassword(v); m.textContent = r === "ok" ? t("passSet") : t("wrongPass"); m.className = r === "ok" ? "msg" : "msg bad"; $("p2").value = "" } catch (err) { m.textContent = t("offline"); m.className = "msg bad" }
     };
-    $("out").onclick = () => { NH.signOut(); $("pw").hidden = true };
+    $("out").onclick = () => { NH.signOut(); $("pw").hidden = true; $("pwbg").hidden = true };
   } else {
     // не вошёл (или пароль на этом устройстве неверный): имя + пароль сразу
     $("pw").innerHTML = `<form id="pwf"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(NH.st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${locked ? esc(t("enterPass")) : ""}</div>`;
@@ -152,7 +149,7 @@ function openPw() {
       e.preventDefault(); const m = $("pwm");
       m.textContent = "…"; m.className = "msg";
       const r = await NH.signIn($("n2").value, $("p2").value);
-      if (r === "ok") { $("pw").hidden = true; return }
+      if (r === "ok") { $("pw").hidden = true; $("pwbg").hidden = true; return }
       m.textContent = r === "short" ? t("passShort") : r === "wrong" ? t("wrongPass") : r === "name" ? t("name") : t("offline"); m.className = "msg bad";
     };
   }
@@ -160,7 +157,7 @@ function openPw() {
   const f = $("pw").querySelector("input"); if (f) f.focus();
 }
 $("pw").addEventListener("click", e => e.stopPropagation());
-document.addEventListener("click", () => { $("pw").hidden = true });
+document.addEventListener("click", () => { $("pw").hidden = true; $("pwbg").hidden = true });
 document.addEventListener("nh-sync", () => { nameChip(); progress(); if (NH.st.acct === "locked") openPw() });
 
 function pickLabel() {
@@ -201,9 +198,10 @@ $("sheet").addEventListener("click", e => {
 $("sheet").addEventListener("keydown", e => { const r = e.target.closest(".row"); if (r && (e.key === " " || e.key === "Enter")) { e.preventDefault(); r.click() } });
 
 function paint() {
-  $("quiz").innerHTML = `<b>${esc(t("quiz"))}</b><i>→</i>`;
+  $("quiz").innerHTML = `<span class="qk">問</span><b>${esc(t("quiz"))}</b><i>→</i>`;
+  $("quiz").href = "quiz/?v=" + NH.VERSION;
   pickLabel(); if (!$("menu").hidden) menu();
-  $("sqs").innerHTML = GAMES.map(([m, ic, href]) => `<a class="sq" data-d="${m}D" href="${href}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
+  $("sqs").innerHTML = GAMES.map(([m, ic, href]) => `<a class="sq" data-d="${m}D" href="${href}${href.includes("?") ? "&" : "?"}v=${NH.VERSION}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
   progress();
   nameChip();
 }
