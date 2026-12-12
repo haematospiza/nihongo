@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kanji · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-58">
+<link rel="stylesheet" href="../css/site.css?v=0.0-60">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -15,16 +15,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-58"></script>
-<script src="../data/words.js?v=0.0-58"></script>
-<script src="../data/kanji.js?v=0.0-58"></script>
-<script src="../js/strings.js?v=0.0-58"></script>
-<script src="../js/core.js?v=0.0-58"></script>
-<script src="../js/memory.js?v=0.0-58"></script>
-<script src="../js/sync.js?v=0.0-58"></script>
-<script src="../js/ui.js?v=0.0-58"></script>
-<script src="../js/round.js?v=0.0-58"></script>
-<script src="../js/romaji.js?v=0.0-58"></script>
+<script src="../config.js?v=0.0-60"></script>
+<script src="../data/words.js?v=0.0-60"></script>
+<script src="../data/kanji.js?v=0.0-60"></script>
+<script src="../js/strings.js?v=0.0-60"></script>
+<script src="../js/core.js?v=0.0-60"></script>
+<script src="../js/memory.js?v=0.0-60"></script>
+<script src="../js/sync.js?v=0.0-60"></script>
+<script src="../js/ui.js?v=0.0-60"></script>
+<script src="../js/round.js?v=0.0-60"></script>
+<script src="../js/romaji.js?v=0.0-60"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -50,9 +50,40 @@ function distractors(w) {
     .map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
 }
 
+// Ложные чтения для слов из нескольких кандзи: собраны из чтений частей (山田 → さんだ, やまた, さんでん).
+// Узнать только первую половину недостаточно: нужно знать каждый знак. Звонкость в середине (た → だ) тоже ловушка.
+const PART = {"曜": ["よう"], "本": ["ほん"], "お": ["お"]};
+for (const w of W) if (shown(w).length === 1) PART[shown(w)] = reads(w);
+const VOICE = {"か": "が", "き": "ぎ", "く": "ぐ", "さ": "ざ", "し": "じ", "た": "だ", "つ": "づ", "て": "で", "と": "ど", "は": "ば", "ひ": "び", "ふ": "ぶ", "ほ": "ぼ"};
+const UNVOICE = Object.fromEntries(Object.entries(VOICE).map(([a, b]) => [b, a]));
+function fakes(w) {
+  const chars = [...shown(w)];
+  if (chars.length < 2 || !chars.every(c => PART[c])) return [];
+  let combos = [""];
+  chars.forEach((c, i) => {
+    const opts = new Set(PART[c]);
+    // в середине слова первый слог может озвончаться и наоборот
+    if (i > 0) for (const r of PART[c]) { const v = VOICE[r[0]] || UNVOICE[r[0]]; if (v) opts.add(v + r.slice(1)) }
+    combos = combos.flatMap(a => [...opts].map(b => a + b));
+  });
+  const real = new Set(W.flatMap(reads));
+  // сначала самые похожие на правильное (то же начало или тот же конец): по первой половине не угадать
+  const right = reads(w)[0], same = r => { let a = 0, b = 0; while (r[a] && r[a] === right[a]) a++; while (b < r.length && r[r.length - 1 - b] === right[right.length - 1 - b]) b++; return a + b + Math.random() };
+  return [...new Set(combos)].filter(r => !real.has(r)).sort((a, b) => same(b) - same(a))
+    .map(r => { const f = ["fake:" + r, w[1], r, [r]]; f.fake = true; return f });
+}
+
 const R = NH.round({
   mode: "kanji", pool: W, autoMs: 1200,
-  ask(w) { typing = NH.lvl(w) >= 3; if (!typing) { w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false } render() },
+  ask(w) {
+    typing = NH.lvl(w) >= 3;
+    if (!typing) {
+      // новое слово: одно ложное чтение, знакомое: два, остальное другие слова
+      const f = fakes(w).slice(0, NH.lvl(w) >= 1 ? 2 : 1);
+      w.opts = NH.shuffle([w, ...f, ...distractors(w).slice(0, 3 - f.length)]); w.open = false;
+    }
+    render();
+  },
   item: w => `<span class="jp">${esc(shown(w))}</span> <span class="jp">${esc(w[2])}</span> <span class="mute">${esc(mean(w))}</span>`
 });
 
@@ -79,7 +110,7 @@ function choose(i) {
   if (!w || typing || (st.think && !w.open) || !R.lock()) return;
   const ok = w.opts[i] === w;
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  if (R.first()) NH.record(w, ok, {mode: "mc", ms: performance.now() - R.t0, picked: ok ? null : w.opts[i], shown: w.opts});
+  if (R.first()) NH.record(w, ok, {mode: "mc", ms: performance.now() - R.t0, picked: ok || w.opts[i].fake ? null : w.opts[i], shown: w.opts.filter(x => !x.fake)});
   reveal(ok);
 }
 function check() {

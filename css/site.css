@@ -135,3 +135,11 @@ svg.i{width:20px;height:20px}
 /* Скрытая кнопка сценариев и подпись сценария */
 #dbgb{position:fixed;right:0;bottom:0;width:40px;height:40px;opacity:0;border:0;background:none;padding:0;cursor:default}
 .dbg{position:absolute;left:12px;bottom:8px;font-size:11px;color:var(--mute);opacity:.7;font-family:ui-monospace,monospace}
+/* Плитки действий в конце раунда и игры */
+.acts{display:grid;gap:8px;margin-top:20px}
+.act{position:relative;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s}
+.act:hover{border-color:var(--red)}
+.act.main{border-color:var(--red)}
+.act .ic{font:700 22px/1 var(--jp);color:var(--red)}
+.act b{font-size:12.5px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act em{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font:600 11px/20px system-ui,sans-serif;font-style:normal}

@@ -100,6 +100,19 @@
     draw();
   }
 
+  // Ряд плиток действий в конце раунда или игры (как плитки режимов на главной).
+  // items: [{ic: кандзи, label: ключ надписи, n: число в кружке, go: функция или ссылка}]; первая плитка главная
+  function actions(el, items) {
+    const box = document.createElement("div"); box.className = "acts"; box.style.gridTemplateColumns = `repeat(${items.length},minmax(0,1fr))`;
+    box.innerHTML = items.map((x, i) => {
+      const inner = `<span class="ic">${x.ic}</span><b>${esc(t(x.label))}</b>${x.n ? `<em>${x.n}</em>` : ""}`;
+      return typeof x.go === "string" ? `<a class="act" href="${x.go}">${inner}</a>` : `<button class="act ${i ? "" : "main"}" data-a="${i}">${inner}</button>`;
+    }).join("");
+    box.onclick = e => { const b = e.target.closest("[data-a]"); if (b) items[+b.dataset.a].go() };
+    el.appendChild(box);
+  }
+  const AGAIN = go => ({ic: "再", label: "aAgain", go}), CHANGE = go => ({ic: "設", label: "aChange", go}), HOME = {ic: "戻", label: "aHome", go: "../"};
+
   // Экран конца игры: счёт, личный рекорд, «Ещё раз» / «Изменить настройки» / «На главную».
   // lower: меньше = лучше (время в Парах). variant: настройка игры, у каждой свой рекорд.
   const secs = ms => (ms / 1000).toFixed(1) + " " + t("sec");
@@ -109,13 +122,9 @@
     if (better) LS.set(bk, score);
     const show = v => lower ? secs(v) : String(v);
     card.innerHTML = `<div class="mute">${esc(t("over"))}</div><div class="big">${esc(label || show(score))}</div>
-      <div class="mute" style="margin-top:4px">${esc(t("best"))}: ${esc(show(better ? score : best))}</div>
-      <button class="btn red" id="again">${esc(t("again"))}</button>
-      ${change ? `<button class="btn alt" id="change">${esc(t("change"))}</button>` : ""}
-      <a class="btn alt" href="../">${esc(t("home"))}</a>`;
-    card.querySelector("#again").onclick = again;
-    if (change) card.querySelector("#change").onclick = change;
+      <div class="mute" style="margin-top:4px">${esc(t("best"))}: ${esc(show(better ? score : best))}</div>`;
+    actions(card, [AGAIN(again), ...(change ? [CHANGE(change)] : []), HOME]);
   }
 
-  Object.assign(NH, {info, header, pre, finish, secs});
+  Object.assign(NH, {info, header, pre, finish, secs, actions, AGAIN, CHANGE, HOME});
 })();

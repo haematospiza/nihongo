@@ -74,9 +74,9 @@ with sync_playwright() as p:
         pg.click(".ch >> nth=0"); pg.click("#next"); n += 1
     o["answers_to_end"] = n
     o["end"] = re.sub(r"\n.*", "", pg.inner_text("#card"))
-    o["end_has_again"] = pg.locator("#again").count()
-    if pg.locator("#retry").count():
-        pg.click("#retry"); o["retry_opts"] = pg.locator(".ch").count()
+    o["end_tiles"] = pg.locator(".act").all_inner_texts()
+    if pg.locator(".act.main").count():
+        pg.click(".act.main"); o["retry_opts"] = pg.locator(".ch").count()
     fresh(pg); pg.reload(); pg.wait_for_timeout(100); go(pg, dir="tr"); o["tr_q_class"] = pg.get_attribute(".q", "class")
     pg.click("#rst"); o["after_restart_opts"] = pg.locator(".ch").count()
     # думать сначала

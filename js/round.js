@@ -70,11 +70,8 @@ NH.round = function (o) {
     buttons(false); $("prog").style.width = "100%";
     const m = [...miss];
     $("card").innerHTML = `<div class="big">${esc(t("done"))}</div><div class="mute" style="margin-top:6px">${esc(t("err"))}: ${m.length} ${esc(t("of"))} ${size}</div>` +
-      (m.length ? `<div class="list">${m.map(w => `<div>${o.item(w)}</div>`).join("")}</div><button class="btn red" id="retry">${esc(t("retry"))} (${m.length})</button>` : "") +
-      `<button class="btn ${m.length ? "alt" : "red"}" id="again">${esc(t("again"))}</button><button class="btn alt" id="change">${esc(t("change"))}</button>`;
-    if (m.length) $("retry").onclick = () => R.start(m);
-    $("again").onclick = () => R.start();
-    $("change").onclick = preScreen;
+      (m.length ? `<div class="list">${m.map(w => `<div>${o.item(w)}</div>`).join("")}</div>` : "");
+    NH.actions($("card"), [...(m.length ? [{ic: "復", label: "aRetry", n: m.length, go: () => R.start(m)}] : []), NH.AGAIN(() => R.start()), NH.CHANGE(preScreen), NH.HOME]);
   }
   R.end = end;
   R.labels = labels;

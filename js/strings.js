@@ -72,8 +72,6 @@ window.NH_STRINGS = (() => {
     done: ["Done", "Готово"],
     err: ["Mistakes", "Помилок"],
     of: ["of", "з"],
-    retry: ["Retry mistakes", "Повторити помилки"],
-    again: ["Play again", "Ще раз"],
     showOpts: ["Show options", "Показати варіанти"],
     ear: ["Listening", "На слух"],
     answer: ["Answer", "Відповідь"],
@@ -82,6 +80,11 @@ window.NH_STRINGS = (() => {
     kReading: ["reading", "читання"],
     iWasRight: ["Count as correct", "Зарахувати як правильно"],
     catQ: ["ねこは どこに いますか？", "ねこは どこに いますか？"],
+    // Плитки в конце раунда и игры
+    aRetry: ["Mistakes", "Помилки"],
+    aAgain: ["Again", "Ще раз"],
+    aChange: ["Settings", "Змінити"],
+    aHome: ["Menu", "Меню"],
     // Игры: Пары, Блиц, Выживание
     go: ["Start", "Старт"],
     nPairs: ["Pairs", "Пари"],
@@ -94,8 +97,6 @@ window.NH_STRINGS = (() => {
     timeUp: ["Time's up", "Час вийшов"],
     over: ["Game over", "Гру завершено"],
     best: ["Your best", "Твій рекорд"],
-    change: ["Change settings", "Змінити налаштування"],
-    home: ["Home", "На головну"],
     sec: ["s", "с"]
   };
   const out = {en: {}, uk: {}};
