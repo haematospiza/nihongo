@@ -25,7 +25,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .mute{color:var(--mute);font-size:14px}
 .neg{color:var(--red)}
 svg.i{width:20px;height:20px}
-#ver{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:11px;color:var(--mute);opacity:.6;font-variant-numeric:tabular-nums;pointer-events:none}
+#ver{position:fixed;left:10px;bottom:6px;font-size:11px;color:var(--mute);opacity:.6;font-variant-numeric:tabular-nums;pointer-events:none}
 
 /* ===== Шапка */
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -116,8 +116,11 @@ svg.i{width:20px;height:20px}
 .btn.nx{background:transparent;color:var(--ink);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
 .btn.nx:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
 .btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}
-.fin{display:block;margin:10px auto 0;background:none;border:0;color:var(--mute);font-size:14px;padding:8px 12px}
-.fin:hover{color:var(--ink)}
+/* «Завершить» в бесконечном раунде: тихая кнопка-таблетка со счётчиком ответов */
+.fin{display:flex;align-items:center;gap:8px;margin:12px auto 0;height:36px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;transition:color .15s,border-color .15s}
+.fin:hover{color:var(--ink);border-color:var(--mute)}
+.fin em{font-style:normal;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--line);color:var(--ink);font-size:12px;font-weight:600;line-height:24px;font-variant-numeric:tabular-nums}
+.fin:not(:has(em)){padding:0 14px}
 
 /* ===== Итоги раунда, игры */
 .big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}

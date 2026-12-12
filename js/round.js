@@ -14,7 +14,7 @@ NH.round = function (o) {
   const R = {cur: null, answered: false, t0: 0};
 
   const bar = () => { $("prog").style.width = (total ? done / total * 100 : 0) + "%" };
-  const labels = () => { $("next").textContent = t("next"); $("fin").textContent = t("finish") + (done ? " (" + done + ")" : "") };
+  const labels = () => { $("next").textContent = t("next"); $("fin").innerHTML = esc(t("finish")) + (done ? `<em>${done}</em>` : "") };
 
   // ∞: держим в очереди 3 слова, без последних четырёх, чтобы не было одного и того же через раз
   function refill() {

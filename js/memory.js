@@ -152,12 +152,21 @@
     return undo;
   }
 
-  // ===== Неправильные варианты: похожие, чтобы ответ не угадывался без знания слова.
-  // Тот же тип слова (глагол к глаголу), созвучные, личные путаницы. Чем лучше знаешь слово, тем злее варианты.
+  // ===== Неправильные варианты (ловушки). Чтобы ответ не угадывался без знания слова.
+  // Источники ловушек: каждый просто даёт список кандидатов. Сценарий решает, сколько взять из каждого.
+  // Сценарий бросается на каждый вопрос, вероятности зависят от точек слова: новое слово чаще мягко,
+  // выученное чаще злыми ловушками. Твои личные путаницы подмешиваются всегда. В конце добираем из группы.
   const SET_OF = {};
   for (const set of SETS) for (const w of set.words) if (!SET_OF[w[0]]) SET_OF[w[0]] = set.id;
   const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day"};
-  const kind = w => /^to /.test(w[1].en) ? "verb" : KIND[SET_OF[w[0]]] || "noun";
+  const WK = window.WORD_KIND || {};
+  const kind = w => WK[w[0]] || (/^to /.test(w[1].en) ? "verb" : KIND[SET_OF[w[0]]] || "noun");
+  const ALL = []; { const seen = new Set(); for (const s of SETS) for (const w of s.words) if (!seen.has(w[0])) { seen.add(w[0]); ALL.push(w) } }
+  const BY = {}; for (const w of ALL) BY[w[0]] = w;
+  // Пары из data/words.js: opposite и near. Строка «a b c» связывает все слова в ней друг с другом
+  const links = type => { const m = {}; for (const line of (window.WORD_PAIRS || {})[type] || []) { const ws = line.split(" "); for (const a of ws) for (const b of ws) if (a !== b) (m[a] = m[a] || []).push(b) } return m };
+  const OPP = links("opposite"), NEAR = links("near");
+
   // Созвучие: совпадающие слоги на тех же местах (с начала и с конца) + общие слоги
   function soundSim(a, b) {
     const A = [...a], B = [...b]; let s = 0;
@@ -166,31 +175,58 @@
     if (A.length === B.length) s += 1; else if (Math.abs(A.length - B.length) > 1) s -= 2;
     return s;
   }
-  const ALL = []; { const seen = new Set(); for (const s of SETS) for (const w of s.words) if (!seen.has(w[0])) { seen.add(w[0]); ALL.push(w) } }
-  function distractors(w, pool, n = 3) {
-    const k = kind(w), lv = lvl(w), r0 = stats[w[0]];
-    const cand = ALL.filter(x => x[0] !== w[0] && mean(x) !== mean(w));
-    const out = [], add = x => { if (x && out.length < n && !out.includes(x) && !out.some(y => mean(y) === mean(x))) out.push(x) };
-    // 1. Личные путаницы: с какими словами ты реально путал это слово
-    const conf = r0 && r0.conf ? Object.entries(r0.conf).sort((a, b) => b[1] - a[1]) : [];
-    const maxConf = lv >= 4 ? 2 : lv >= 2 ? 1 : (conf[0] && conf[0][1] >= 2 ? 1 : 0);
-    for (const [kana] of conf.slice(0, maxConf)) add(cand.find(x => x[0] === kana));
-    // 2. Созвучные: новое слово без подлянок, выученное со злыми вариантами
-    const r = Math.random();
-    const wantSound = out.length + (lv <= 1 ? 0 : lv >= 4 ? (r < .5 ? 1 : 2) : (r < .25 ? 0 : r < .75 ? 1 : 2));
-    const sounds = cand.map(x => [soundSim(w[0], x[0]) + (pool.includes(x) ? 1 : 0) + (kind(x) === k ? 2 : -3) + Math.random(), x])
-      .filter(([v]) => v >= 3).sort((a, b) => b[0] - a[0]).map(p => p[1]);
-    for (const x of sounds) { if (out.length >= Math.min(n, wantSound)) break; add(x) }
-    // 3. Остальное из темы: тот же тип слова, выбранные наборы, тот же набор
-    const topic = x => (kind(x) === k ? 6 : 0) + (pool.includes(x) ? 5 : 0) + (SET_OF[x[0]] === SET_OF[w[0]] ? 3 : 0) + Math.random() * 2.5;
-    for (const [, x] of cand.map(x => [topic(x), x]).sort((a, b) => b[0] - a[0])) add(x);
+  const byScore = (list, f) => list.map(x => [f(x), x]).sort((a, b) => b[0] - a[0]).map(p => p[1]);
+  const SOURCES = {
+    // с какими словами ты реально путал это слово, чаще путал: раньше
+    conf: w => { const c = (stats[w[0]] || {}).conf || {}; return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => BY[k]) },
+    sound: (w, cand) => byScore(cand, x => soundSim(w[0], x[0]) + (kind(x) === kind(w) ? 2 : -3) + Math.random()).filter(x => soundSim(w[0], x[0]) >= (kind(x) === kind(w) ? 3 : 4.5)), // другой тип слова: только очень похожие
+    opposite: w => shuffle((OPP[w[0]] || []).map(k => BY[k])),
+    near: w => shuffle((NEAR[w[0]] || []).map(k => BY[k])),
+    // слова, которые ты учишь прямо сейчас (0–2 точки): лишний раз увидеть их полезно
+    fresh: (w, cand, pool) => shuffle(cand.filter(x => pool.includes(x) && lvl(x) >= 0 && lvl(x) <= 2)).sort((a, b) => (kind(b) === kind(w)) - (kind(a) === kind(w))),
+    // тема: та же группа слов, выбранные наборы, тот же набор
+    group: (w, cand, pool) => byScore(cand, x => (kind(x) === kind(w) ? 6 : 0) + (pool.includes(x) ? 5 : 0) + (SET_OF[x[0]] === SET_OF[w[0]] ? 3 : 0) + Math.random() * 2.5)
+  };
+  // Сценарии: сколько ловушек взять из каждого источника (остальное из группы)
+  const SCENARIOS = {
+    soft: {},                                  // всё из темы
+    mixed: {sound: 1, opposite: 1, near: 1},   // по одной ловушке разного типа, сколько найдётся
+    sound: {sound: 3},                         // все созвучные: различаешь ли слово на слух
+    mirror: {opposite: 1, near: 2},            // смысловые: противоположность и близкие по смыслу
+    fresh: {fresh: 2}                          // слова, которые учишь сейчас
+  };
+  // Вероятности сценариев по точкам слова: новое (0–1), учишь (2–3), знаешь (4–5)
+  const ODDS = {
+    0: {soft: 6, mixed: 2, fresh: 2, mirror: 1, sound: 0},
+    1: {soft: 2, mixed: 3, fresh: 2, mirror: 2, sound: 1},
+    2: {soft: 1, mixed: 2, fresh: 1, mirror: 3, sound: 3}
+  };
+  // В Блице и Выживании злые сценарии вдвое реже: там важен темп
+  const CALM = {sound: .5, mirror: .5};
+  function rollScenario(lv, calm) {
+    const odds = ODDS[lv <= 1 ? 0 : lv <= 3 ? 1 : 2], w = {};
+    let sum = 0; for (const k in odds) { w[k] = odds[k] * (calm && CALM[k] || 1); sum += w[k] }
+    let r = Math.random() * sum; for (const k in w) { r -= w[k]; if (r <= 0) return k }
+    return "soft";
+  }
+  function distractors(w, pool, n = 3, opts = {}) {
+    const lv = lvl(w), cand = ALL.filter(x => x[0] !== w[0] && mean(x) !== mean(w));
+    const out = [], ok = x => x && cand.includes(x) && !out.includes(x) && !out.some(y => mean(y) === mean(x));
+    const take = (src, k) => { if (k <= 0) return; let got = 0; for (const x of SOURCES[src](w, cand, pool)) { if (out.length >= n || got >= k) break; if (ok(x)) { out.push(x); got++ } } };
+    // Личные путаницы: новое слово без них (разве что путал дважды), выученное до двух
+    const c = (stats[w[0]] || {}).conf || {}, top = Math.max(0, ...Object.values(c));
+    take("conf", lv >= 4 ? 2 : lv >= 2 ? 1 : top >= 2 ? 1 : 0);
+    const sc = opts.scenario || rollScenario(lv, opts.calm);
+    for (const [src, k] of Object.entries(SCENARIOS[sc])) take(src, k);
+    take("group", n);
+    out.scenario = sc;
     return out;
   }
   // Вопрос с 4 вариантами (для Блица и Выживания), без одного и того же слова подряд
   let last = null;
   function question(pool, dir) {
     const w = pick(pool, 1, last ? [last] : null)[0] || pool[0]; last = w;
-    return {w, dir, opts: shuffle([w, ...distractors(w, pool)])};
+    return {w, dir, opts: shuffle([w, ...distractors(w, pool, 3, {calm: true})])};
   }
 
   // ===== Для синхронизации: свежий ответ (по времени) побеждает, историю «знаю» берём максимальную
@@ -211,5 +247,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem});
+  Object.assign(NH, {SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
 })();
