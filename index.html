@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ニホンゴ</title>
-<link rel="stylesheet" href="common.css?v=1797033776">
+<title>日本語</title>
+<link rel="stylesheet" href="common.css?v=1797034090">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
@@ -53,8 +53,9 @@ input.who{width:130px;color:var(--ink);font-size:16px}
 details{margin-top:28px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"▾";font-size:12px}
-details[open] summary::after{content:"▴"}
+summary .pk{font:700 15px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red)}
+summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);margin-left:4px}
+details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ps{display:grid;grid-template-columns:22px minmax(0,1fr) 74px 40px 44px;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0 6px;border-radius:10px;text-align:left;font-size:14px}
 .ps:hover{background:var(--line)}
 .ps .sic{font:700 17px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red);text-align:center}
@@ -85,7 +86,7 @@ details[open] summary::after{content:"▴"}
 <div class="wrap">
 <div id="top"></div>
 <div class="pw" id="pw" hidden><label id="pwl" for="pwi"></label><form id="pwf"><input id="pwi" type="password" autocomplete="current-password"><button id="pwb"></button></form><div class="msg" id="pwm"></div></div>
-<div class="hero">ニホンゴ</div>
+<div class="hero">日本語</div>
 <a class="main" id="quiz" href="quiz/"></a>
 <div class="dd"><button class="pick" id="pick" aria-expanded="false" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div>
 <div class="sqs" id="sqs"></div>
@@ -93,9 +94,9 @@ details[open] summary::after{content:"▴"}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797033776"></script>
-<script src="words.js?v=1797033776"></script>
-<script src="common.js?v=1797033776"></script>
+<script src="config.js?v=1797034090"></script>
+<script src="words.js?v=1797034090"></script>
+<script src="common.js?v=1797034090"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
@@ -160,7 +161,7 @@ function pickLabel() {
 }
 function menu() {
   $("menu").innerHTML = NH.SETS.map(s => `<div class="row ${NH.st.sets.includes(s.id) ? "on" : ""}" role="menuitemcheckbox" aria-checked="${NH.st.sets.includes(s.id)}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[L()])}<span class="n">${s.words.length}</span></div>`).join("") +
-    `<hr><button class="edit" id="editbtn">✎ ${esc(t("edit"))}</button>`;
+    `<hr><button class="edit" id="editbtn">${esc(t("edit"))}</button>`;
   $("editbtn").onclick = () => { closeMenu(); editor() };
 }
 function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
@@ -213,7 +214,7 @@ $("sqs").addEventListener("mouseout", e => { const el = e.target.closest("[data-
 
 function progress() {
   const all = NH.SETS.reduce((a, s) => a + s.words.length * 5, 0), known = NH.SETS.reduce((a, s) => a + s.words.reduce((b, w) => b + Math.max(0, NH.lvl(w)), 0), 0);
-  $("lprog").textContent = `📈 ${t("progress")} · ${Math.round(known / all * 100)}%`;
+  $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${Math.round(known / all * 100)}%`;
   $("prog").innerHTML = NH.SETS.map(s => {
     const p = NH.pct(s), d = NH.trend(s);
     const row = `<button class="ps" data-id="${esc(s.id)}" aria-expanded="${openSet === s.id}"><span class="sic">${esc(s.ic || "語")}</span><span class="nm">${esc(s.name[L()])}</span><span class="br"><i style="width:${p}%"></i></span><span class="pc">${p}%</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d + "%" : ""}</span></button>`;

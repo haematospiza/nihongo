@@ -94,11 +94,24 @@
   function countOn() { let n = 0; const seen = new Set(); for (const s of SETS) if (st.sets.includes(s.id)) for (const w of s.words) if (!seen.has(w[0]) && !st.off.has(key(s.id, w))) { seen.add(w[0]); n++ } return n }
 
 
-  // Адаптивность: уровень слова 0–5 (система Лейтнера), выученное — с 3
-  let stats = LS.get("stats", {});
+  // Адаптивность: уровень слова 0–5 (система Лейтнера) + интервалы повторения.
+  // Прогресс хранится отдельно для каждого имени, чтобы на общем ноутбуке не смешивался.
+  const SK = () => "stats:" + st.name.toLowerCase(), HK = () => "hist:" + st.name.toLowerCase();
+  if (LS.get("stats", null)) { if (!LS.get(SK(), null)) { LS.set(SK(), LS.get("stats", {})); LS.set(HK(), LS.get("hist", {})) } LS.set("stats", null) }
+  let stats = LS.get(SK(), {});
+  const getHist = () => LS.get(HK(), {}), setHist = h => LS.set(HK(), h);
+  // Через сколько слово «пора повторить» на каждом уровне
+  const INT = [0, 10 * 6e4, 864e5, 3 * 864e5, 7 * 864e5, 21 * 864e5];
   const W8 = [8, 6, 4, 2, 1, .5];
-  const lvl = w => stats[w[0]] ? stats[w[0]].b : -1;
-  const weight = w => { const r = stats[w[0]]; if (!r) return 5; let x = W8[r.b]; if (r.ok === false) x *= 1.5; return x };
+  // Эффективный уровень: если слово давно не попадалось (больше 2 интервалов), оно «подзабылось» на 1 уровень
+  const lvl = w => { const r = stats[w[0]]; if (!r) return -1; return r.b >= 2 && Date.now() - (r.t || 0) > 2 * INT[r.b] ? r.b - 1 : r.b };
+  const weight = w => {
+    const r = stats[w[0]]; if (!r) return 5;
+    let x = W8[r.b];
+    if (r.ok === false) x *= 1.5;
+    if (Date.now() - (r.t || 0) >= INT[r.b]) x *= 3; // пора повторить
+    return x;
+  };
   function pick(pool, n, avoid) {
     const out = [], left = pool.filter(w => !avoid || !avoid.includes(w));
     while (out.length < n && left.length) {
@@ -112,19 +125,19 @@
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") };
   function pct(set) { const k = set.words.reduce((a, w) => a + Math.max(0, lvl(w)), 0); return Math.round(k / (set.words.length * 5) * 100) }
   function snapshot() {
-    const h = LS.get("hist", {}), d = today(); h[d] = {};
+    const h = getHist(), d = today(); h[d] = {};
     for (const s of SETS) h[d][s.id] = pct(s);
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
-    LS.set("hist", h);
+    setHist(h);
   }
   function record(w, ok) {
     const r = stats[w[0]] || {b: 0, c: 0, x: 0};
     if (stats[w[0]]) r.b = ok ? Math.min(5, r.b + 1) : Math.max(0, r.b - 2); else r.b = ok ? 1 : 0;
     ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
-    stats[w[0]] = r; LS.set("stats", stats); snapshot(); if (typeof push === "function") push();
+    stats[w[0]] = r; LS.set(SK(), stats); snapshot(); if (typeof push === "function") push();
   }
   function trend(set) {
-    const h = LS.get("hist", {}), keys = Object.keys(h).sort(), now = pct(set);
+    const h = getHist(), keys = Object.keys(h).sort(), now = pct(set);
     const weekAgo = new Date(Date.now() - 7 * 864e5), wk = weekAgo.getFullYear() + "-" + String(weekAgo.getMonth() + 1).padStart(2, "0") + "-" + String(weekAgo.getDate()).padStart(2, "0");
     const base = keys.filter(k => k <= wk).pop() || keys.find(k => k !== today()) || null;
     const then = base && h[base][set.id] != null ? h[base][set.id] : 0;
@@ -172,10 +185,10 @@
     if (!d) return;
     const cs = d.stats || {};
     for (const k in cs) if (!stats[k] || (cs[k].t || 0) > (stats[k].t || 0)) stats[k] = cs[k];
-    LS.set("stats", stats);
-    const h = LS.get("hist", {}), ch = d.hist || {};
+    LS.set(SK(), stats);
+    const h = getHist(), ch = d.hist || {};
     for (const day in ch) { h[day] = h[day] || {}; for (const id in ch[day]) h[day][id] = Math.max(h[day][id] || 0, ch[day][id]) }
-    LS.set("hist", h);
+    setHist(h);
   }
   async function login() {
     if (!okCfg || !st.name) { st.acct = "unknown"; return st.acct }
@@ -191,7 +204,14 @@
   function push(now) {
     if (!okCfg || !st.name || st.acct === "locked" || st.acct === "unknown" || st.acct === "offline") return;
     clearTimeout(pushT);
-    pushT = setTimeout(() => rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats, hist: LS.get("hist", {})}}).catch(() => {}), now ? 0 : 1500);
+    pushT = setTimeout(async () => {
+      try {
+        const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
+        if (r.status === "locked") { st.acct = "locked"; return }
+        merge(r.data);
+        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats, hist: getHist()}});
+      } catch (e) {}
+    }, now ? 0 : 1500);
   }
   async function setPassword(np) {
     const r = await rpc("set_password", {p_name: st.name, p_old: st.pass, p_new: np});
@@ -249,7 +269,14 @@
   setTimeout(login, 0);
 
   window.NH = {LS, T, st, t, esc, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, lvl, pct, trend, mean, question, header, top, drawBoard, finish, fmt,
-    setName(v) { const n = v.trim().slice(0, 20); if (n !== st.name) { st.name = n; LS.set("name", n); st.pass = ""; LS.set("pass", ""); login() } },
+    setName(v) {
+      const n = v.trim().slice(0, 20); if (n === st.name) return;
+      const fromAnon = !st.name, anon = stats, anonH = getHist();
+      st.name = n; LS.set("name", n); st.pass = ""; LS.set("pass", "");
+      stats = LS.get(SK(), {});
+      if (fromAnon && n && !Object.keys(stats).length) { stats = anon; LS.set(SK(), stats); setHist(anonH) }
+      login();
+    },
     login, setPassword, tryPass,
     setSlow(v) { st.slow = !!v; LS.set("slow", st.slow) }};
 })();
