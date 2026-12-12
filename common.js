@@ -464,6 +464,11 @@
     if (BOARDS) drawBoard(card.querySelector("#board"), mode, 5);
   }
 
+  // Версия сайта мелко внизу каждой страницы — видно, долетело ли обновление
+  const VERSION = "0.0-41";
+  const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
+
   setTimeout(login, 0);
 
   window.NH = {LS, T, st, t, esc, toRomaji, ro, countdown, info, pre, DIFF, setDiff: d => { diff = d || "normal" }, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,

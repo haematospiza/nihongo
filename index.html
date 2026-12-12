@@ -4,23 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語</title>
-<link rel="stylesheet" href="common.css?v=1797074155">
+<link rel="stylesheet" href="common.css?v=1797074420">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
 input.who{width:130px;color:var(--ink);font-size:16px}
-.pw{position:absolute;z-index:15;right:16px;width:260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 34px #0006}
+.pw{position:absolute;z-index:15;width:max-content;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 14px 34px #0006}
 .pw label{display:block;font-size:13px;color:var(--mute);margin-bottom:8px}
 .pw form{display:flex;gap:6px}
 .pw input{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
 .pw button{height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:600}
-.pw form.col{flex-direction:column;gap:8px}
-.pw form.col input{flex:none;width:100%}
-.pw form.col button{width:100%}
-.pw .who2{font-weight:700;margin-bottom:8px}
-.pw .out{margin-top:10px;width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.pw form{flex-wrap:wrap;align-items:center}
+.pw input{flex:1 1 150px;min-width:0;width:170px}
+.pw .out{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.pw form .chu{margin:0 2px}
 .who.bad{color:var(--red);border-color:var(--red)}
-.pw .msg{font-size:13px;margin-top:8px;min-height:18px;color:var(--mute)}
+.pw .msg{font-size:13px;margin-top:8px;color:var(--mute)}
+.pw .msg:empty{display:none}
+.pw .chu{width:22px;height:22px;padding:0;background:transparent;color:var(--red);border:1.5px solid var(--red);border-radius:50%;font-size:11px}
+.pw .chu:hover{background:var(--red);color:#fff}
+.pw input:focus-visible{outline:none;border-color:var(--mute)}
 .pw .msg.bad{color:var(--red)}
 .hero{font:700 44px/1.05 "Hiragino Sans","Noto Sans JP",sans-serif;margin:26px 0 22px}
 .sub{color:var(--mute);margin:0 0 22px}
@@ -56,7 +59,7 @@ details{margin-top:28px}
 .chu{width:22px;height:22px;flex:none;display:inline-grid;place-items:center;padding:0;margin-left:8px;border-radius:50%;border:1.5px solid var(--red);background:transparent;color:var(--red);font:700 12px/1 "Hiragino Sans","Noto Sans JP",sans-serif;vertical-align:middle;cursor:pointer}
 .chu:hover{background:var(--red);color:#fff}
 .chutip{position:absolute;z-index:40;max-width:240px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px}
-#pwf .chu{align-self:flex-end;margin:0}
+
 summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
 summary::-webkit-details-marker{display:none}
 summary .pk{font:700 15px/1 "Hiragino Sans","Noto Sans JP",sans-serif;color:var(--red)}
@@ -103,9 +106,9 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797074155"></script>
-<script src="words.js?v=1797074155"></script>
-<script src="common.js?v=1797074155"></script>
+<script src="config.js?v=1797074420"></script>
+<script src="words.js?v=1797074420"></script>
+<script src="common.js?v=1797074420"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
@@ -123,12 +126,18 @@ function nameChip() {
   b.onclick = e => { e.stopPropagation(); $("pw").hidden ? openPw() : ($("pw").hidden = true) };
   hr.prepend(b);
 }
-function place() { const r = $("top").getBoundingClientRect(); $("pw").style.top = (r.bottom + scrollY + 6) + "px" }
+// Окошко входа — горизонтальная полоска прямо под кнопкой с ником, выровненная по её правому краю
+function place() {
+  const p = $("pw"), r = $("who").getBoundingClientRect();
+  p.style.top = (r.bottom + scrollY + 8) + "px"; p.style.left = "0px";
+  const w = p.offsetWidth, left = Math.min(Math.max(8, r.right + scrollX - w), innerWidth - w - 8);
+  p.style.left = Math.max(8, left) + "px";
+}
 function openPw() {
   const locked = NH.st.acct === "locked";
   if (NH.st.name && !locked) {
     // вошёл: смена пароля и выход
-    $("pw").innerHTML = `<div class="who2">${esc(NH.st.name)}</div><form id="pwf"><input id="p2" type="password" autocomplete="new-password" placeholder="${esc(t("chPass"))}" aria-label="${esc(t("chPass"))}"><button>${esc(t("ok"))}</button></form><div class="msg" id="pwm"></div><button class="out" id="out">${esc(t("logout"))}</button>`;
+    $("pw").innerHTML = `<form id="pwf"><input id="p2" type="password" autocomplete="new-password" placeholder="${esc(t("chPass"))}" aria-label="${esc(t("chPass"))}"><button>${esc(t("ok"))}</button><button type="button" class="out" id="out">${esc(t("logout"))}</button></form><div class="msg" id="pwm"></div>`;
     $("pwf").onsubmit = async e => {
       e.preventDefault(); const v = $("p2").value, m = $("pwm");
       if (v.length < 3) { m.textContent = t("passShort"); m.className = "msg bad"; return }
@@ -137,7 +146,7 @@ function openPw() {
     $("out").onclick = () => { NH.signOut(); $("pw").hidden = true };
   } else {
     // не вошёл (или пароль на этом устройстве неверный): имя + пароль сразу
-    $("pw").innerHTML = `<form id="pwf" class="col"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(NH.st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${locked ? esc(t("enterPass")) : ""}</div>`;
+    $("pw").innerHTML = `<form id="pwf"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(NH.st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${locked ? esc(t("enterPass")) : ""}</div>`;
     if (!locked) NH.info($("pwf"), "signHint");
     $("pwf").onsubmit = async e => {
       e.preventDefault(); const m = $("pwm");
@@ -147,7 +156,7 @@ function openPw() {
       m.textContent = r === "short" ? t("passShort") : r === "wrong" ? t("wrongPass") : r === "name" ? t("name") : t("offline"); m.className = "msg bad";
     };
   }
-  place(); $("pw").hidden = false;
+  $("pw").hidden = false; place();
   const f = $("pw").querySelector("input"); if (f) f.focus();
 }
 $("pw").addEventListener("click", e => e.stopPropagation());

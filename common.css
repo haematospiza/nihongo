@@ -85,3 +85,4 @@ svg.i{width:20px;height:20px}
 .btn.nx{background:transparent;color:var(--ink);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
 .btn.nx:not(:disabled){background:var(--red);border-color:var(--red);color:#fff;cursor:pointer}
 .btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}
+#ver{text-align:center;font-size:11px;color:var(--mute);opacity:.6;padding:18px 0 14px;font-variant-numeric:tabular-nums}
