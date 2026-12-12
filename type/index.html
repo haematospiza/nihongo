@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797078027">
+<link rel="stylesheet" href="../common.css?v=1797078485">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -35,11 +35,12 @@ form{position:relative;margin-top:24px}
 <div class="bar"><i id="prog"></i></div>
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=1797078027"></script>
-<script src="../words.js?v=1797078027"></script>
-<script src="../common.js?v=1797078027"></script>
-<script src="../romaji.js?v=1797078027"></script>
+<script src="../config.js?v=1797078485"></script>
+<script src="../words.js?v=1797078485"></script>
+<script src="../common.js?v=1797078485"></script>
+<script src="../romaji.js?v=1797078485"></script>
 <script>
 {
 const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
@@ -51,11 +52,20 @@ let mode = qm === "dict" || qm === "type" ? qm : NH.LS.get("tmode", "type");
 let t0 = 0, queue = [], cur = null, done = 0, total = 0, roundN = 0, miss = new Set(), answered = false, timer = null;
 
 function labels() {
-  $("next").textContent = t("next");
+  $("next").textContent = t("next"); finLabel();
 }
-function start(words) { queue = words ? shuffle(words) : NH.pick(W, Math.min(NH.st.round, W.length)); total = roundN = queue.length; done = 0; miss = new Set(); next() }
+// ∞: раунд без конца, слова подкидываются по весам, пока не нажмёшь «Завершить»
+let inf = false, seen = new Set(), recent = [];
+const finLabel = () => { $("fin").textContent = t("finish") + (done ? " (" + done + ")" : "") };
+function refill() { while (queue.length < 3) { const add = NH.pick(W, 1, [...recent, ...queue]); if (!add.length) break; queue.push(add[0]) } }
+function start(words) {
+  inf = !words && NH.st.round === 0; seen = new Set(); recent = [];
+  queue = words ? shuffle(words) : NH.pick(W, inf ? Math.min(3, W.length) : Math.min(NH.st.round, W.length));
+  total = roundN = queue.length; done = 0; miss = new Set();
+  $("fin").hidden = !inf; document.querySelector(".bar").style.visibility = inf ? "hidden" : ""; next();
+}
 function next() {
-  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; cur = queue.shift() || null; answered = false;
+  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; if (inf) refill(); cur = queue.shift() || null; answered = false; if (cur) { seen.add(cur); recent = [cur, ...recent].slice(0, Math.min(4, W.length - 1)) } finLabel();
   if (!cur) { end(); return }
   render(); t0 = performance.now(); if (mode === "dict") NH.say(cur, true);
 }
@@ -80,12 +90,12 @@ function check() {
   const wasNew = !miss.has(cur), ms = performance.now() - t0;
   const undo = wasNew ? NH.record(cur, ok, {mode: "type", ms, picked}) : null;
   if (!ok) {
-    miss.add(cur); queue.push(cur); total++;
+    miss.add(cur); if (inf) queue.splice(2, 0, cur); else queue.push(cur); total++;
     // «Я был прав»: опечатка или другой верный вариант — отменить ошибку и засчитать как верный
     const b = document.createElement("button"); b.className = "right"; b.textContent = t("iWasRight");
     b.onclick = () => {
       if (undo) { undo(); NH.record(cur, true, {mode: "type", ms}) }
-      miss.delete(cur); queue.splice(queue.lastIndexOf(cur), 1); total--;
+      miss.delete(cur); { const qi = queue.lastIndexOf(cur); if (qi >= 0) queue.splice(qi, 1) } total--;
       $("prog").style.width = (done / total * 100) + "%";
       $("in").classList.replace("bad", "ok"); $("res").querySelector(".big2").classList.replace("bad", "ok"); b.remove();
     };
@@ -95,6 +105,7 @@ function check() {
   if (ok && NH.st.auto) timer = setTimeout(next, 1000); $("next").disabled = false;
 }
 function end() {
+  if (inf) roundN = seen.size; $("fin").hidden = true;
   cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
   const m = [...miss];
   $("card").innerHTML = `<div class="big">${esc(t("done"))}</div><div class="mute" style="margin-top:6px">${esc(t("err"))}: ${m.length} ${esc(t("of"))} ${roundN}</div>` +
@@ -107,6 +118,7 @@ $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 $("card").addEventListener("input", e => { if (e.target.id === "in") $("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });
 $("card").addEventListener("click", e => { if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) NH.say(cur, true) });
 $("next").onclick = next;
+$("fin").onclick = () => { clearTimeout(timer); end() };
 document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) { e.preventDefault(); next() } });
 NH.header($("top"), mode, true);
 window.onRestart = () => start();
