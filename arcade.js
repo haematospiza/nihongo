@@ -7,8 +7,8 @@ window.arcade = function (opts) {
   function ask() {
     q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
     const jp = q.dir === "jp";
-    $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${esc(jp ? q.w[0] : mean(q.w))}</div>
-      <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${esc(jp ? mean(o) : o[0])}</button>`).join("")}</div>`;
+    $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${jp ? esc(q.w[0]) + NH.ro(q.w[0]) : esc(mean(q.w))}</div>
+      <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${jp ? esc(mean(o)) : esc(o[0]) + NH.ro(o[0])}</button>`).join("")}</div>`;
     if (jp) NH.say(q.w);
     t0 = performance.now();
     opts.onAsk && opts.onAsk(run);

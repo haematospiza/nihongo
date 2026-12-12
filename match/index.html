@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairs · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797064746">
+<link rel="stylesheet" href="../common.css?v=1797067822">
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .tl{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;padding:8px;line-height:1.25;transition:opacity .25s,transform .1s}
@@ -22,9 +22,9 @@
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
-<script src="../config.js?v=1797064746"></script>
-<script src="../words.js?v=1797064746"></script>
-<script src="../common.js?v=1797064746"></script>
+<script src="../config.js?v=1797067822"></script>
+<script src="../words.js?v=1797067822"></script>
+<script src="../common.js?v=1797067822"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
@@ -38,7 +38,7 @@ function start() {
   const pick = NH.pick(NH.words(), 6);
   left = N = pick.length;
   tiles = shuffle(pick.flatMap((w, i) => [{k: i, jp: true, w}, {k: i, jp: false, w}]));
-  $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${esc(x.jp ? x.w[0] : mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
+  $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${x.jp ? esc(x.w[0]) + NH.ro(x.w[0]) : esc(mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
   show(); paint();
 }
 function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${N - left} / ${N}` }
@@ -67,6 +67,7 @@ function win() {
 }
 $("game").addEventListener("click", e => { const b = e.target.closest(".tl"); if (b) click(+b.dataset.i) });
 NH.header($("top"), "match", true);
+window.onSettings = () => document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (x.jp) b.innerHTML = esc(x.w[0]) + NH.ro(x.w[0]) });
 window.onLang = () => { paint(); if (left && !t0) start(); else document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (!x.jp) b.textContent = mean(x.w) }) };
 start();
 }

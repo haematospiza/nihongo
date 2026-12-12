@@ -6,7 +6,7 @@
   };
 
   const T = {
-    en: {type: "Typing", typeD: "See the meaning, type the word (romaji works)", dict: "Dictation", dictD: "Hear the word, type it", where: "Where?", whereD: "Location words with pictures", check: "Check", typeHere: "type here…", answer: "Answer", catQ: "ねこは どこに いますか？", pass: "Password", setPass: "Set a password for this name", chPass: "New password", enterPass: "This name is protected. Password:", wrongPass: "Wrong password", passSet: "Password saved", passShort: "At least 3 characters", ok: "OK", lockedMsg: "Name is protected: enter the password on the home page", synced: "Progress synced", progress: "Progress", known: "known", week: "this week", round: "Round", lvl: "Level", custom: "Some words are switched off, scores aren't ranked", words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
+    en: {thinkFirst: "Think before options", showOpts: "Show options", theme: "Theme", thAuto: "Auto", thLight: "Light", thDark: "Dark", settings: "Settings", autoNext: "Next automatically", slowAudio: "Slow audio", romajiOpt: "Romaji hints", roundLen: "Round length", login: "Log in", logout: "Log out", needName: "Log in to track your progress", signHint: "New name? It will be created with this password.", go2: "Go", memHint: "Known = 3 dots or more. Dots fade if you don't review", type: "Typing", typeD: "See the meaning, type the word (romaji works)", dict: "Dictation", dictD: "Hear the word, type it", where: "Where?", whereD: "Location words with pictures", check: "Check", typeHere: "type here…", answer: "Answer", catQ: "ねこは どこに いますか？", pass: "Password", setPass: "Set a password for this name", chPass: "New password", enterPass: "This name is protected. Password:", wrongPass: "Wrong password", passSet: "Password saved", passShort: "At least 3 characters", ok: "OK", lockedMsg: "Name is protected: enter the password on the home page", synced: "Progress synced", progress: "Progress", known: "known", week: "this week", round: "Round", lvl: "Level", custom: "Some words are switched off, scores aren't ranked", words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
       quiz: "Quiz", quizD: "Learn: 4 options, with audio", match: "Pairs", matchD: "Match 6 pairs as fast as you can",
       blitz: "Blitz 60", blitzD: "Max points in 60 s, streaks multiply", survival: "Survival", survivalD: "3 lives, it keeps getting faster", setD: "Pick which words to practise in every mode",
       leaders: "Leaderboard", empty: "No scores yet, be the first", offline: "Leaderboard unavailable right now",
@@ -16,7 +16,7 @@
       ear: "Listening", tapStart: "Tap a tile, the timer starts", penalty: "Wrong pair: +1 s", over: "Game over", go: "Start",
       nov: "No Japanese voice found: add Japanese in your device's speech settings.", nos: "This browser can't speak, open it in Chrome or Safari.",
       son: "Sound on", soff: "Sound off", sec: "s"},
-    ru: {type: "Набор", typeD: "Видишь значение, пишешь слово (можно ромадзи)", dict: "Диктант", dictD: "Слышишь слово, пишешь его", where: "Где кошка?", whereD: "Слова места с картинками", check: "Проверить", typeHere: "пиши тут…", answer: "Ответ", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Поставь пароль на это имя", chPass: "Новый пароль", enterPass: "Имя защищено. Пароль:", wrongPass: "Неверный пароль", passSet: "Пароль сохранён", passShort: "Минимум 3 символа", ok: "ОК", lockedMsg: "Имя защищено: введи пароль на главной", synced: "Прогресс синхронизирован", progress: "Прогресс", known: "знаю", week: "за неделю", round: "Раунд", lvl: "Уровень", custom: "Часть слов выключена, результат не идёт в таблицу", words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
+    ru: {thinkFirst: "Сначала подумай", showOpts: "Показать варианты", theme: "Тема", thAuto: "Авто", thLight: "Светлая", thDark: "Тёмная", settings: "Настройки", autoNext: "Дальше автоматически", slowAudio: "Медленная озвучка", romajiOpt: "Подсказки ромадзи", roundLen: "Длина раунда", login: "Войти", logout: "Выйти", needName: "Войди, чтобы отслеживать прогресс", signHint: "Новое имя? Создадим его с этим паролем.", go2: "Дальше", memHint: "Знаю = 3 точки и больше. Без повторов точки гаснут", type: "Набор", typeD: "Видишь значение, пишешь слово (можно ромадзи)", dict: "Диктант", dictD: "Слышишь слово, пишешь его", where: "Где кошка?", whereD: "Слова места с картинками", check: "Проверить", typeHere: "пиши тут…", answer: "Ответ", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Поставь пароль на это имя", chPass: "Новый пароль", enterPass: "Имя защищено. Пароль:", wrongPass: "Неверный пароль", passSet: "Пароль сохранён", passShort: "Минимум 3 символа", ok: "ОК", lockedMsg: "Имя защищено: введи пароль на главной", synced: "Прогресс синхронизирован", progress: "Прогресс", known: "знаю", week: "за неделю", round: "Раунд", lvl: "Уровень", custom: "Часть слов выключена, результат не идёт в таблицу", words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
       quiz: "Квиз", quizD: "Учить: 4 варианта, со звуком", match: "Пары", matchD: "Собери 6 пар на скорость",
       blitz: "Блиц 60", blitzD: "Максимум очков за 60 секунд, серии умножают", survival: "Выживание", survivalD: "3 жизни, всё быстрее и быстрее", setD: "Какие слова гонять во всех режимах",
       leaders: "Таблица лидеров", empty: "Пока пусто, будь первым", offline: "Таблица сейчас недоступна",
@@ -26,7 +26,7 @@
       ear: "На слух", tapStart: "Нажми плитку, пошёл таймер", penalty: "Не та пара: +1 с", over: "Игра окончена", go: "Старт",
       nov: "Японский голос не найден: добавь японский в настройках озвучки.", nos: "Браузер не умеет озвучивать, открой в Chrome или Safari.",
       son: "Звук включён", soff: "Звук выключен", sec: "с"},
-    uk: {type: "Набір", typeD: "Бачиш значення, пишеш слово (можна ромадзі)", dict: "Диктант", dictD: "Чуєш слово, пишеш його", where: "Де?", whereD: "Слова місця з картинками", check: "Перевірити", typeHere: "пиши тут…", answer: "Відповідь", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Постав пароль на це імʼя", chPass: "Новий пароль", enterPass: "Імʼя захищене. Пароль:", wrongPass: "Невірний пароль", passSet: "Пароль збережено", passShort: "Щонайменше 3 символи", ok: "ОК", lockedMsg: "Імʼя захищене: введи пароль на головній", synced: "Прогрес синхронізовано", progress: "Прогрес", known: "знаю", week: "за тиждень", round: "Раунд", lvl: "Рівень", custom: "Частину слів вимкнено, результат не йде в таблицю", words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
+    uk: {thinkFirst: "Спершу подумай", showOpts: "Показати варіанти", theme: "Тема", thAuto: "Авто", thLight: "Світла", thDark: "Темна", settings: "Налаштування", autoNext: "Далі автоматично", slowAudio: "Повільна озвучка", romajiOpt: "Підказки ромадзі", roundLen: "Довжина раунду", login: "Увійти", logout: "Вийти", needName: "Увійди, щоб відстежувати прогрес", signHint: "Нове імʼя? Створимо його з цим паролем.", go2: "Далі", memHint: "Знаю = 3 крапки й більше. Без повторів крапки гаснуть", type: "Набір", typeD: "Бачиш значення, пишеш слово (можна ромадзі)", dict: "Диктант", dictD: "Чуєш слово, пишеш його", where: "Де?", whereD: "Слова місця з картинками", check: "Перевірити", typeHere: "пиши тут…", answer: "Відповідь", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Постав пароль на це імʼя", chPass: "Новий пароль", enterPass: "Імʼя захищене. Пароль:", wrongPass: "Невірний пароль", passSet: "Пароль збережено", passShort: "Щонайменше 3 символи", ok: "ОК", lockedMsg: "Імʼя захищене: введи пароль на головній", synced: "Прогрес синхронізовано", progress: "Прогрес", known: "знаю", week: "за тиждень", round: "Раунд", lvl: "Рівень", custom: "Частину слів вимкнено, результат не йде в таблицю", words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
       quiz: "Квіз", quizD: "Вчити: 4 варіанти, зі звуком", match: "Пари", matchD: "Збери 6 пар на швидкість",
       blitz: "Бліц 60", blitzD: "Максимум очок за 60 секунд, серії множать", survival: "Виживання", survivalD: "3 життя, дедалі швидше", setD: "Які слова ганяти в усіх режимах",
       leaders: "Таблиця лідерів", empty: "Поки порожньо, будь першим", offline: "Таблиця зараз недоступна",
@@ -38,7 +38,11 @@
       son: "Звук увімкнено", soff: "Звук вимкнено", sec: "с"}
   };
 
-  const st = {lang: LS.get("lang", "en"), sound: LS.get("sound", false), slow: LS.get("slow", false), name: LS.get("name", "")};
+  const st = {lang: LS.get("lang", "en"), sound: LS.get("sound", false), slow: LS.get("slow", false), name: LS.get("name", ""),
+    auto: LS.get("auto", true), romaji: LS.get("romaji", false), round: LS.get("round", 10), think: LS.get("think", false), theme: LS.get("theme", "auto")};
+  // Тема: по умолчанию как в браузере, можно выбрать светлую или тёмную
+  const applyTheme = () => { const r = document.documentElement; if (st.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", st.theme) };
+  applyTheme();
   const LANGS = ["en", "uk"];
   if (!LANGS.includes(st.lang)) st.lang = "en";
   const t = k => T[st.lang][k];
@@ -47,6 +51,31 @@
 
   const SPK = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
   const MUTE = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+
+  // Кана → ромадзи (Хэпберн, долгие гласные с чертой: ō, ū)
+  const RO = {"あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go",
+    "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+    "だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+    "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ま":"ma","み":"mi","む":"mu","め":"me","も":"mo",
+    "や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","を":"o","ん":"n"};
+  const SMALL = {"ゃ":"a","ゅ":"u","ょ":"o"}, MAC = {a: "ā", i: "ī", u: "ū", e: "ē", o: "ō"};
+  function toRomaji(text) {
+    if (/^(こんにちは|こんばんは)$/.test(text)) return toRomaji(text.slice(0, -1)) + "wa";
+    const h = String(text).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    let out = "";
+    for (let i = 0; i < h.length; i++) {
+      const c = h[i], n = h[i + 1];
+      if (c === "っ") { const nx = RO[n] || ""; out += nx.startsWith("ch") ? "t" : nx[0] || ""; continue }
+      if (c === "ー") { const v = out.slice(-1); if (MAC[v]) out = out.slice(0, -1) + MAC[v]; continue }
+      if (SMALL[n] && RO[c]) { const b = RO[c]; out += (/^(shi|chi|ji)$/.test(b) ? b.slice(0, -1) : b.slice(0, -1) + "y") + SMALL[n]; i++; continue }
+      if (c === "ん" && n && /^[aiueoy]/.test(RO[n] || "")) { out += "n'"; continue }
+      if ((c === "う" && /[ou]$/.test(out)) || (c === "お" && /o$/.test(out))) { out = out.slice(0, -1) + MAC[out.slice(-1)]; continue }
+      out += RO[c] != null ? RO[c] : c;
+    }
+    return out;
+  }
+  // Подсказка ромадзи под японским текстом (только если включена в настройках и текст — кана)
+  const ro = (text, cls = "ro") => st.romaji && /^[\u3040-\u30ff ー]+$/.test(text) ? `<span class="${cls}">${esc(toRomaji(text))}</span>` : "";
 
   // Голос
   let voice = null;
@@ -96,24 +125,72 @@
 
   // Адаптивность: уровень слова 0–5 (система Лейтнера) + интервалы повторения.
   // Прогресс хранится отдельно для каждого имени, чтобы на общем ноутбуке не смешивался.
-  const SK = () => "stats:" + st.name.toLowerCase(), HK = () => "hist:" + st.name.toLowerCase();
-  if (LS.get("stats", null)) { if (!LS.get(SK(), null)) { LS.set(SK(), LS.get("stats", {})); LS.set(HK(), LS.get("hist", {})) } LS.set("stats", null) }
+  const SK = () => "stats:" + st.name.toLowerCase(), HK = () => "hist2:" + st.name.toLowerCase();
+  if (LS.get("stats", null)) { if (!LS.get(SK(), null)) { LS.set(SK(), LS.get("stats", {})) } LS.set("stats", null) }
   let stats = LS.get(SK(), {});
   const getHist = () => LS.get(HK(), {}), setHist = h => LS.set(HK(), h);
-  // Модель памяти в духе FSRS (как в новом Anki):
-  //   S — стабильность: за сколько дней вероятность вспомнить падает до 90%
-  //   D — сложность слова лично для тебя (1–10)
-  //   R — извлекаемость: вероятность вспомнить прямо сейчас, падает со временем
   const DAY = 864e5;
-  const migrate = r => { if (r && r.S == null && r.b != null) { r.S = [.2, .5, 1, 3, 7, 21][r.b]; r.D = 5 } return r };
-  if (Object.values(stats).some(r => r.S == null && r.b != null)) { for (const k in stats) migrate(stats[k]); LS.set(SK(), stats) }
-  // После ошибки слово считается «не вспомненным» (не выше 40%), пока не ответишь на него верно:
-  // так оно и вернётся в ближайших вопросах, и в прогрессе не покажется выученным
-  const recall = w => { const r = stats[w[0]]; if (!r || !r.S) return null; const days = (Date.now() - (r.t || 0)) / DAY; const R = Math.pow(1 + days / (9 * r.S), -1); return r.ok === false ? Math.min(R, .4) : R };
-  // «Уровень» 0–5 из стабильности — нужен для сложности вариантов ответа
-  const lvl = w => { const r = stats[w[0]]; if (!r || !r.S) return -1; const S = r.S; return S < .5 ? 0 : S < 1.5 ? 1 : S < 4 ? 2 : S < 10 ? 3 : S < 25 ? 4 : 5 };
-  // Чаще спрашиваем то, что вот-вот забудется: вес растёт по мере падения R
-  const weight = w => { const R = recall(w); return R === null ? 4 : .3 + 12 * (1 - R) };
+
+  // ===== Модель памяти. Сейчас Лейтнер: на ~100 словах он не хуже и понятнее.
+  // FSRS (как в новом Anki) оставлен ниже: когда слов станет много, поменять "leitner" на "fsrs".
+  const MODEL = "leitner";
+
+  const SLOW = {mc: 7000, type: 20000}, FAST = {mc: 2500, type: 6000};
+
+  // --- Лейтнер: уровень 0–5, у каждого уровня свой интервал повторения
+  const INT = [0, 10 * 6e4, DAY, 3 * DAY, 7 * DAY, 21 * DAY];
+  const W8 = [8, 6, 4, 2, 1, .5];
+  const MC_CAP = 3; // выбором из вариантов — максимум уровень 3, выше только если написал сам
+  const leitner = {
+    migrate(r) { if (r && r.b == null && r.S != null) { const S = r.S; r.b = S < .5 ? 0 : S < 1.5 ? 1 : S < 4 ? 2 : S < 10 ? 3 : S < 25 ? 4 : 5 } return r },
+    // Давно не повторял (больше двух интервалов) — уровень гаснет на 1; после ошибки — не выше 1, пока не ответишь верно
+    lvl(r) { if (!r || r.b == null) return -1; let b = r.b; if (b >= 2 && Date.now() - (r.t || 0) > 2 * INT[b]) b--; if (r.ok === false) b = Math.min(b, 1); return b },
+    weight(r) {
+      if (!r || r.b == null) return 5;
+      let x = W8[r.b];
+      if (r.ok === false) x *= 1.5;
+      if (Date.now() - (r.t || 0) >= INT[r.b]) x *= 3; // пора повторить
+      return x;
+    },
+    update(r, ok, info) {
+      const mode = info.mode || "mc", fresh = r.b == null;
+      if (!ok) r.b = fresh ? 0 : Math.max(0, r.b - 2);
+      else if (fresh) r.b = 1;
+      else if (!(info.ms > SLOW[mode]) && r.b < (mode === "type" ? 5 : MC_CAP)) r.b++; // медленный ответ уровень не поднимает
+    }
+  };
+
+  // --- FSRS: стабильность S (дни), сложность D, вероятность вспомнить R падает со временем
+  const fsrs = {
+    migrate(r) { if (r && r.S == null && r.b != null) { r.S = [.2, .5, 1, 3, 7, 21][r.b]; r.D = 5 } return r },
+    R(r, ahead = 0) { if (!r || !r.S) return null; const d = (Date.now() - (r.t || 0)) / DAY + ahead; const R = Math.pow(1 + d / (9 * r.S), -1); return r.ok === false ? Math.min(R, .4) : R },
+    lvl(r) { if (!r || !r.S) return -1; const S = r.S * Math.min(1, (fsrs.R(r) || 0) / .9); return S < .5 ? 0 : S < 1.5 ? 1 : S < 4 ? 2 : S < 10 ? 3 : S < 25 ? 4 : 5 },
+    weight(r) { const R = fsrs.R(r); return R === null ? 4 : .3 + 12 * (1 - R) },
+    update(r, ok, info) {
+      const mode = info.mode || "mc", now = Date.now(), R = fsrs.R(r), days = r.t ? (now - r.t) / DAY : 0;
+      const g = !ok ? 1 : info.ms > SLOW[mode] ? 2 : mode === "type" && info.ms && info.ms < FAST.type ? 4 : 3;
+      if (!r.S) { r.S = [0, .1, .3, mode === "type" ? 1 : .5, 1.5][g]; r.D = [0, 7, 6, 5, 4][g]; return }
+      if (g === 1) {
+        const S2 = 2.18 * Math.pow(r.D, -.05) * (Math.pow(r.S + 1, .34) - 1) * Math.exp(1.26 * (1 - (R ?? 1)));
+        r.S = Math.max(.05, Math.min(r.S, S2, days < .5 ? r.S * .5 : Infinity)); r.D = Math.min(10, r.D + 1.5); return;
+      }
+      const prev = r.S;
+      let inc = Math.exp(1.49) * (11 - r.D) * Math.pow(r.S, -.14) * (Math.exp(.94 * (1 - (R ?? 1))) - 1);
+      if (days < .5) inc = Math.max(inc, g === 2 ? 0 : g === 4 ? .5 : .2);
+      if (g === 2) inc *= .3; if (g === 4) inc *= 1.6; if (mode === "mc") inc *= .6;
+      r.S = prev * (1 + inc); if (mode === "mc") r.S = Math.min(r.S, Math.max(prev, 7));
+      r.D = Math.max(1, Math.min(10, r.D + (g === 2 ? .3 : g === 4 ? -.5 : -.1)));
+    }
+  };
+
+  const M = MODEL === "fsrs" ? fsrs : leitner;
+  const migrate = r => M.migrate(r);
+  if (Object.values(stats).some(r => (MODEL === "fsrs" ? r.S == null : r.b == null) && (r.S != null || r.b != null))) { for (const k in stats) migrate(stats[k]); LS.set(SK(), stats) }
+  // Уровень 0–5 (точки в прогрессе, сложность вариантов ответа); -1 — слово ещё не встречалось
+  const lvl = w => M.lvl(stats[w[0]]);
+  const weight = w => M.weight(stats[w[0]]);
+  const recall = w => MODEL === "fsrs" ? fsrs.R(stats[w[0]]) : null;
+
   function pick(pool, n, avoid) {
     const out = [], left = pool.filter(w => !avoid || !avoid.includes(w));
     while (out.length < n && left.length) {
@@ -125,45 +202,20 @@
     return out;
   }
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") };
-  // Прогресс набора: средняя вероятность вспомнить слова прямо сейчас (новые = 0)
-  function pct(set) { const k = set.words.reduce((a, w) => a + (recall(w) || 0), 0); return Math.round(k / set.words.length * 100) }
+  // «Знаю» = уровень 3 и выше
+  const known = set => set.words.filter(w => lvl(w) >= 3).length;
   function snapshot() {
     const h = getHist(), d = today(); h[d] = {};
-    for (const s of SETS) h[d][s.id] = pct(s);
+    for (const s of SETS) h[d][s.id] = known(s);
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
     setHist(h);
   }
   // Запись ответа. info: {mode: "mc" | "type", ms: время ответа, picked: какое слово выбрал вместо верного, shown: показанные варианты}
-  // Оценка ответа: 1 — ошибка, 2 — верно, но медленно, 3 — верно, 4 — быстро написал сам.
-  // Выбор из вариантов (mc) растит стабильность слабее и не выше 7 дней: «узнать» ≠ «вспомнить».
   // Ошибки запоминаются как личные путаницы пары слов, верные ответы их постепенно гасят.
-  const SLOW = {mc: 7000, type: 20000}, FAST = {mc: 2500, type: 6000}, MC_MAX_S = 7;
   function record(w, ok, info = {}) {
-    const mode = info.mode || "mc", now = Date.now();
     const r = migrate(stats[w[0]] || {c: 0, x: 0});
-    const R = recall(w), days = r.t ? (now - r.t) / DAY : 0;
-    const g = !ok ? 1 : info.ms > SLOW[mode] ? 2 : mode === "type" && info.ms && info.ms < FAST.type ? 4 : 3;
-    if (!r.S) {
-      // первая встреча
-      r.S = [0, .1, .3, mode === "type" ? 1 : .5, 1.5][g]; r.D = [0, 7, 6, 5, 4][g];
-    } else if (g === 1) {
-      // забыл: стабильность падает (формула забывания FSRS)
-      const S2 = 2.18 * Math.pow(r.D, -.05) * (Math.pow(r.S + 1, .34) - 1) * Math.exp(1.26 * (1 - (R ?? 1)));
-      r.S = Math.max(.05, Math.min(r.S, S2, days < .5 ? r.S * .5 : Infinity));
-      r.D = Math.min(10, r.D + 1.5);
-    } else {
-      // вспомнил: рост тем больше, чем сильнее успел подзабыть (формула FSRS)
-      const prev = r.S;
-      let inc = Math.exp(1.49) * (11 - r.D) * Math.pow(r.S, -.14) * (Math.exp(.94 * (1 - (R ?? 1))) - 1);
-      if (days < .5) inc = Math.max(inc, g === 2 ? 0 : g === 4 ? .5 : .2); // в тот же день растёт понемногу
-      if (g === 2) inc *= .3;
-      if (g === 4) inc *= 1.6;
-      if (mode === "mc") inc *= .6;
-      r.S = prev * (1 + inc);
-      if (mode === "mc") r.S = Math.min(r.S, Math.max(prev, MC_MAX_S));
-      r.D = Math.max(1, Math.min(10, r.D + (g === 2 ? .3 : g === 4 ? -.5 : -.1)));
-    }
-    ok ? r.c++ : r.x++; r.ok = ok; r.t = now; delete r.b;
+    M.update(r, ok, info);
+    ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
     if (!ok && info.picked && info.picked[0] !== w[0]) {
       const p = info.picked[0], pr = stats[p] || (stats[p] = {c: 0, x: 0});
       r.conf = r.conf || {}; r.conf[p] = (r.conf[p] || 0) + 1;
@@ -173,7 +225,7 @@
     stats[w[0]] = r; LS.set(SK(), stats); snapshot(); if (typeof push === "function") push();
   }
   function trend(set) {
-    const h = getHist(), keys = Object.keys(h).sort(), now = pct(set);
+    const h = getHist(), keys = Object.keys(h).sort(), now = known(set);
     const weekAgo = new Date(Date.now() - 7 * 864e5), wk = weekAgo.getFullYear() + "-" + String(weekAgo.getMonth() + 1).padStart(2, "0") + "-" + String(weekAgo.getDate()).padStart(2, "0");
     const base = keys.filter(k => k <= wk).pop() || keys.find(k => k !== today()) || null;
     const then = base && h[base][set.id] != null ? h[base][set.id] : 0;
@@ -224,7 +276,28 @@
   function header(el, titleKey, back) {
     el.className = "top";
     el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
-      <div class="hr"><button id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
+      <div class="hr">${true ? `<button id="cfg" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>` : ""}<button id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
+    {
+      const pop = document.createElement("div"); pop.className = "cfgp"; pop.id = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
+      const tg = (k, label) => `<button class="tg" data-k="${k}" role="switch" aria-checked="${!!st[k]}"><span>${esc(t(label))}</span><i></i></button>`;
+      const draw = () => {
+        pop.innerHTML = `<div class="ttl">${esc(t("settings"))}</div>${tg("auto", "autoNext")}${tg("think", "thinkFirst")}${tg("slow", "slowAudio")}${tg("romaji", "romajiOpt")}
+          <div class="rl"><span>${esc(t("roundLen"))}</span><div class="seg2">${[10, 20].map(n => `<button data-r="${n}" aria-pressed="${st.round === n}">${n}</button>`).join("")}</div></div>
+          <div class="rl"><span>${esc(t("theme"))}</span><div class="seg2 th">${[["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(([v, k]) => `<button data-th="${v}" aria-pressed="${st.theme === v}">${esc(t(k))}</button>`).join("")}</div></div>`;
+      };
+      const btn = el.querySelector("#cfg");
+      btn.setAttribute("aria-label", t("settings"));
+      btn.onclick = e => { e.stopPropagation(); if (pop.hidden) { draw(); const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + scrollY + 6) + "px"; pop.style.right = Math.max(8, innerWidth - r.right) + "px"; pop.hidden = false } else pop.hidden = true };
+      pop.addEventListener("click", e => {
+        e.stopPropagation();
+        const b = e.target.closest(".tg"), r = e.target.closest("[data-r]"), th = e.target.closest("[data-th]");
+        if (b) { const k = b.dataset.k; st[k] = !st[k]; LS.set(k, st[k]); draw() }
+        if (r) { st.round = +r.dataset.r; LS.set("round", st.round); draw() }
+        if (th) { st.theme = th.dataset.th; LS.set("theme", st.theme); applyTheme(); draw() }
+        if ((b || r) && window.onSettings) window.onSettings();
+      });
+      document.addEventListener("click", () => { pop.hidden = true });
+    }
     const paint = () => {
       document.documentElement.lang = st.lang;
       el.querySelector("#ttl").textContent = titleKey ? t(titleKey) : "";
@@ -255,7 +328,7 @@
     for (const k in cs) if (!stats[k] || (cs[k].t || 0) > (stats[k].t || 0)) stats[k] = cs[k];
     for (const k in stats) migrate(stats[k]);
     LS.set(SK(), stats);
-    const h = getHist(), ch = d.hist || {};
+    const h = getHist(), ch = d.hist2 || {};
     for (const day in ch) { h[day] = h[day] || {}; for (const id in ch[day]) h[day][id] = Math.max(h[day][id] || 0, ch[day][id]) }
     setHist(h);
   }
@@ -278,7 +351,7 @@
         const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
         if (r.status === "locked") { st.acct = "locked"; return }
         merge(r.data);
-        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats, hist: getHist()}});
+        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats, hist2: getHist()}});
       } catch (e) {}
     }, now ? 0 : 1500);
   }
@@ -337,7 +410,31 @@
 
   setTimeout(login, 0);
 
-  window.NH = {LS, T, st, t, esc, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, pct, trend, mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {LS, T, st, t, esc, toRomaji, ro, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,
+    // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем, занятое — только с верным паролем.
+    async signIn(name, pass) {
+      name = name.trim().slice(0, 20);
+      if (!name) return "name";
+      if (pass.length < 3) return "short";
+      if (!okCfg) return "offline";
+      try {
+        const r = await rpc("load_progress", {p_name: name, p_pass: pass});
+        if (r.status === "locked") return "wrong";
+        if (r.status === "free" || r.status === "open") { if ((await rpc("set_password", {p_name: name, p_old: "", p_new: pass})) !== "ok") return "wrong" }
+        const fromAnon = !st.name, anon = stats, anonH = getHist();
+        st.name = name; LS.set("name", name); st.pass = pass; LS.set("pass", pass);
+        stats = LS.get(SK(), {});
+        if (fromAnon && !Object.keys(stats).length && Object.keys(anon).length) { stats = anon; LS.set(SK(), stats); setHist(anonH) }
+        st.acct = "ok"; merge(r.data); push(true);
+        document.dispatchEvent(new Event("nh-sync"));
+        return "ok";
+      } catch (e) { return "offline" }
+    },
+    signOut() {
+      st.name = ""; LS.set("name", ""); st.pass = ""; LS.set("pass", ""); st.acct = "unknown";
+      stats = LS.get(SK(), {});
+      document.dispatchEvent(new Event("nh-sync"));
+    },
     setName(v) {
       const n = v.trim().slice(0, 20); if (n === st.name) return;
       const fromAnon = !st.name, anon = stats, anonH = getHist();

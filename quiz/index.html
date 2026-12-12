@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797064746">
+<link rel="stylesheet" href="../common.css?v=1797067822">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -28,45 +28,42 @@
 <div class="seg" id="modes"><button data-m="jp"></button><button data-m="tr"></button><button data-m="ear"></button></div>
 <div class="card" id="card"></div>
 <button class="btn" id="next" hidden></button>
-<div class="opts">
-<label><input type="checkbox" id="slow"> <span id="lslow"></span></label>
-<label><input type="checkbox" id="auto"> <span id="lauto"></span></label>
 </div>
-</div>
-<script src="../config.js?v=1797064746"></script>
-<script src="../words.js?v=1797064746"></script>
-<script src="../common.js?v=1797064746"></script>
+<script src="../config.js?v=1797067822"></script>
+<script src="../words.js?v=1797067822"></script>
+<script src="../common.js?v=1797067822"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
 const W = NH.words();
 let mode = NH.LS.get("qmode", "jp"), queue = [], cur = null, done = 0, total = 0, miss = new Set(), answered = false, timer = null;
-$("slow").checked = NH.st.slow; $("auto").checked = NH.LS.get("auto", true);
 
 function labels() {
   const L = NH.st.lang.toUpperCase();
   for (const b of $("modes").children) { b.textContent = b.dataset.m === "jp" ? `JP → ${L}` : b.dataset.m === "tr" ? `${L} → JP` : t("ear"); b.setAttribute("aria-pressed", b.dataset.m === mode) }
-  $("next").textContent = t("next"); $("lslow").textContent = t("slow"); $("lauto").textContent = t("auto");
+  $("next").textContent = t("next");
 }
 let roundN = 0, t0 = 0;
-function start(words) { queue = words ? shuffle(words) : NH.pick(W, Math.min(10, W.length)); total = roundN = queue.length; done = 0; miss = new Set(); next() }
+function start(words) { queue = words ? shuffle(words) : NH.pick(W, Math.min(NH.st.round, W.length)); total = roundN = queue.length; done = 0; miss = new Set(); next() }
 function next() {
   clearTimeout(timer); $("next").hidden = true; cur = queue.shift() || null; answered = false;
   if (!cur) { end(); return }
-  cur.opts = shuffle([cur, ...NH.distractors(cur, W)]); render(); t0 = performance.now();
+  cur.opts = shuffle([cur, ...NH.distractors(cur, W)]); cur.shown = false; render(); t0 = performance.now();
   if (mode !== "tr") NH.say(cur);
 }
 function render() {
   $("prog").style.width = (done / total * 100) + "%";
   let h = `<button class="say" id="say" aria-label="Play" ${mode === "tr" && !answered ? "hidden" : ""}>${SPK}</button>`;
-  if (mode === "jp") h += `<div class="q jp">${esc(cur[0])}</div>`;
+  if (mode === "jp") h += `<div class="q jp">${esc(cur[0])}${NH.ro(cur[0])}</div>`;
   else if (mode === "tr") h += `<div class="q tr">${esc(mean(cur))}</div>`;
   else h += `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
-  h += `<div class="chs">` + cur.opts.map((o, i) => `<button class="ch ${mode === "jp" ? "" : "jp"}" data-i="${i}">${esc(mode === "jp" ? mean(o) : o[0])}</button>`).join("") + `</div><div class="ex jp" id="ex"></div>`;
+  const hide = NH.st.think && !cur.shown;
+  h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
+  h += cur.opts.map((o, i) => `<button class="ch ${mode === "jp" ? "" : "jp"}" data-i="${i}">${mode === "jp" ? esc(mean(o)) : esc(o[0]) + NH.ro(o[0])}</button>`).join("") + `</div><div class="ex jp" id="ex"></div>`;
   $("card").innerHTML = h;
 }
 function answer(i) {
-  if (answered || !cur) return; answered = true; const ok = cur.opts[i] === cur;
+  if (answered || !cur || (NH.st.think && !cur.shown)) return; answered = true; const ok = cur.opts[i] === cur;
   document.querySelectorAll(".ch").forEach((b, j) => { if (cur.opts[j] === cur) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
   $("ex").textContent = cur[2] || "";
   const s = $("say"); if (s) s.hidden = false;
@@ -74,7 +71,7 @@ function answer(i) {
   if (!miss.has(cur)) NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : cur.opts[i], shown: cur.opts});
   if (!ok) { miss.add(cur); queue.push(cur); total++ }
   done++; $("prog").style.width = (done / total * 100) + "%";
-  if (ok && $("auto").checked) timer = setTimeout(next, 1100); else $("next").hidden = false;
+  if (ok && NH.st.auto) timer = setTimeout(next, 1100); else $("next").hidden = false;
 }
 function end() {
   cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
@@ -87,19 +84,19 @@ function end() {
 }
 
 $("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal") && cur) { cur.shown = true; render(); t0 = performance.now(); return }
   const c = e.target.closest(".ch"); if (c) { answer(+c.dataset.i); return }
   if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) NH.say(cur, true);
 });
 $("next").onclick = next;
-$("slow").onchange = e => NH.setSlow(e.target.checked);
-$("auto").onchange = e => NH.LS.set("auto", e.target.checked);
 $("modes").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.m === mode) return;
   mode = b.dataset.m; NH.LS.set("qmode", mode); labels();
   if (cur && !answered) { render(); if (mode !== "tr") NH.say(cur) }
 });
-document.addEventListener("keydown", e => { if (e.target.closest("select,input")) return; if (/^[1-4]$/.test(e.key) && cur) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden) next() });
+document.addEventListener("keydown", e => { if (e.target.closest("select,input")) return; if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click(); return } if (/^[1-4]$/.test(e.key) && cur) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden) next() });
 NH.header($("top"), "quiz", true);
+window.onSettings = () => { if (cur && !answered) render() };
 window.onLang = () => { labels(); if (cur && !answered) render(); else if (!cur) end() };
 labels(); start();
 }
