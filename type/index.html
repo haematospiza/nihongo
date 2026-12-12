@@ -4,30 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797078666">
-<style>
-.seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
-.seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
-.card{min-height:300px}
-.ear{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;display:inline-grid;place-items:center}
-.ear svg{width:34px;height:34px}
-form{position:relative;margin-top:24px}
-#in{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 60px 0 16px;font-size:20px}
-#in:focus-visible{outline:none;border-color:var(--mute)}
-#in.ok{border-color:var(--ok)}#in.bad{border-color:var(--red)}
-#go{position:absolute;right:7px;top:7px;width:42px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;padding:0}
-#go svg{width:20px;height:20px}
-#go:disabled{background:var(--line);color:var(--mute)}
-.kana{min-height:30px;margin-top:10px;font-size:22px;color:var(--mute)}
-.res{margin-top:12px;min-height:56px}
-.res .big2{font-size:30px;font-weight:700}
-.res .ok{color:var(--ok)}.res .bad{color:var(--red)}
-.list{text-align:left;margin-top:14px}
-.list div{padding:6px 0;border-bottom:1px solid var(--line)}
-.right{margin-top:10px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
-.right:hover{color:var(--ink);border-color:var(--ink)}
-</style>
+<link rel="stylesheet" href="../css/site.css?v=0.0-53">
 </head>
 <body>
 <div class="wrap">
@@ -37,93 +14,66 @@ form{position:relative;margin-top:24px}
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=1797078666"></script>
-<script src="../words.js?v=1797078666"></script>
-<script src="../common.js?v=1797078666"></script>
-<script src="../romaji.js?v=1797078666"></script>
+<script src="../config.js?v=0.0-53"></script>
+<script src="../data/words.js?v=0.0-53"></script>
+<script src="../js/strings.js?v=0.0-53"></script>
+<script src="../js/core.js?v=0.0-53"></script>
+<script src="../js/memory.js?v=0.0-53"></script>
+<script src="../js/sync.js?v=0.0-53"></script>
+<script src="../js/ui.js?v=0.0-53"></script>
+<script src="../js/round.js?v=0.0-53"></script>
+<script src="../js/romaji.js?v=0.0-53"></script>
 <script>
 {
-const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
+// Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
+const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const kanaOnly = s => /^[぀-ヿー\s]+$/.test(s);
 const target = w => w[3] || w[0];
 const W = NH.words().filter(w => kanaOnly(target(w)));
-const qm = new URLSearchParams(location.search).get("m");
-let mode = qm === "dict" || qm === "type" ? qm : NH.LS.get("tmode", "type");
-let t0 = 0, queue = [], cur = null, done = 0, total = 0, roundN = 0, miss = new Set(), answered = false, timer = null;
+const mode = new URLSearchParams(location.search).get("m") === "dict" ? "dict" : "type";
 
-function labels() {
-  $("next").textContent = t("next"); finLabel();
-}
-// ∞: раунд без конца, слова подкидываются по весам, пока не нажмёшь «Завершить»
-let inf = false, seen = new Set(), recent = [];
-const finLabel = () => { $("fin").textContent = t("finish") + (done ? " (" + done + ")" : "") };
-function refill() { while (queue.length < 3) { const add = NH.pick(W, 1, [...recent, ...queue]); if (!add.length) break; queue.push(add[0]) } }
-function start(words) {
-  inf = !words && NH.st.round === 0; seen = new Set(); recent = [];
-  queue = words ? shuffle(words) : NH.pick(W, inf ? Math.min(3, W.length) : Math.min(NH.st.round, W.length));
-  total = roundN = queue.length; done = 0; miss = new Set();
-  $("fin").hidden = !inf; document.querySelector(".bar").style.visibility = inf ? "hidden" : ""; next();
-}
-function next() {
-  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; if (inf) refill(); cur = queue.shift() || null; answered = false; if (cur) { seen.add(cur); recent = [cur, ...recent].slice(0, Math.min(4, W.length - 1)) } finLabel();
-  if (!cur) { end(); return }
-  render(); t0 = performance.now(); if (mode === "dict") NH.say(cur, true);
-}
+const R = NH.round({
+  pool: W, autoMs: 1000,
+  ask(w) { render(); if (mode === "dict") NH.say(w, true) },
+  item: w => `<span class="jp">${esc(target(w))}</span> <span class="mute">${esc(mean(w))}</span>`
+});
+
 function render() {
-  $("prog").style.width = (done / total * 100) + "%";
   const prompt = mode === "type"
-    ? `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(cur))}</div>`
+    ? `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(R.cur))}</div>`
     : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
-  $("card").innerHTML = prompt + `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${esc(t("typeHere"))}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(t("answer"))}"><button id="go" aria-label="${esc(t("check"))}" title="${esc(t("check"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form><div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
+  $("card").innerHTML = prompt + NH.answerBox(t("typeHere"));
   $("in").focus();
 }
 function check() {
-  if (answered || !cur) return;
-  const v = $("in").value.trim(); if (!v) return;
-  answered = true; const ok = romaji.same(v, target(cur));
+  const w = R.cur, v = $("in").value.trim();
+  if (!v || !R.lock()) return;
+  const ok = romaji.same(v, target(w)), ms = performance.now() - R.t0;
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
-  $("res").innerHTML = ok ? `<div class="big2 ok">${esc(target(cur))}${NH.ro(target(cur))}</div>` : `<div class="big2 bad">${esc(target(cur))}${NH.ro(target(cur))}</div><div class="mute">${esc(mean(cur))}</div>`;
-  const s = $("say"); if (s) s.hidden = false;
-  if (!(ok && !NH.st.rep && mode === "dict")) NH.say(cur);
-  // Если написал другое существующее слово, это путаница пары
-  const picked = ok ? null : NH.words().find(x => x !== cur && kanaOnly(target(x)) && romaji.same(v, target(x)));
-  const wasNew = !miss.has(cur), ms = performance.now() - t0;
-  const undo = wasNew ? NH.record(cur, ok, {mode: "type", ms, picked}) : null;
+  $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(target(w))}${NH.ro(target(w))}</div>` + (ok ? "" : `<div class="mute">${esc(mean(w))}</div>`);
+  if ($("say")) $("say").hidden = false;
+  if (!(ok && !st.rep && mode === "dict")) NH.say(w);
+  // Написал другое существующее слово: это путаница пары
+  const picked = ok ? null : NH.words().find(x => x !== w && kanaOnly(target(x)) && romaji.same(v, target(x)));
+  const undo = R.first() ? NH.record(w, ok, {mode: "type", ms, picked}) : null;
+  R.answer(ok);
+  // «Засчитать как верный»: опечатка или другой правильный вариант
   if (!ok) {
-    miss.add(cur); if (inf) queue.splice(2, 0, cur); else queue.push(cur); total++;
-    // «Я был прав»: опечатка или другой верный вариант — отменить ошибку и засчитать как верный
     const b = document.createElement("button"); b.className = "right"; b.textContent = t("iWasRight");
     b.onclick = () => {
-      if (undo) { undo(); NH.record(cur, true, {mode: "type", ms}) }
-      miss.delete(cur); { const qi = queue.lastIndexOf(cur); if (qi >= 0) queue.splice(qi, 1) } total--;
-      $("prog").style.width = (done / total * 100) + "%";
-      $("in").classList.replace("bad", "ok"); $("res").querySelector(".big2").classList.replace("bad", "ok"); b.remove();
+      if (undo) { undo(); NH.record(w, true, {mode: "type", ms}) }
+      R.forgive(); $("in").classList.replace("bad", "ok"); $("res").querySelector(".big2").classList.replace("bad", "ok"); b.remove();
     };
     $("res").appendChild(b);
   }
-  done++; $("prog").style.width = (done / total * 100) + "%";
-  if (ok && NH.st.auto) timer = setTimeout(next, 1000); $("next").disabled = false;
 }
-function end() {
-  if (inf) roundN = seen.size; $("fin").hidden = true;
-  cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
-  const m = [...miss];
-  $("card").innerHTML = `<div class="big">${esc(t("done"))}</div><div class="mute" style="margin-top:6px">${esc(t("err"))}: ${m.length} ${esc(t("of"))} ${roundN}</div>` +
-    (m.length ? `<div class="list">${m.map(w => `<div><span class="jp">${esc(target(w))}</span> <span class="mute">${esc(mean(w))}</span></div>`).join("")}</div><button class="btn red" id="retry">${esc(t("retry"))} (${m.length})</button>` : "") +
-    `<button class="btn ${m.length ? "alt" : ""}" id="again">${esc(t("again"))}</button>`;
-  if (m.length) $("retry").onclick = () => start(m);
-  $("again").onclick = () => start();
-}
+
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });
-$("card").addEventListener("input", e => { if (e.target.id === "in") $("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });
-$("card").addEventListener("click", e => { if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) NH.say(cur, true) });
-$("next").onclick = next;
-$("fin").onclick = () => { clearTimeout(timer); end() };
-document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) { e.preventDefault(); next() } });
+$("card").addEventListener("click", e => { if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true) });
+NH.liveKana($("card"));
 NH.header($("top"), mode, true);
-window.onRestart = () => start();
-window.onLang = () => { labels(); if (cur && !answered) render(); else if (!cur) end() };
-labels(); start();
+window.onLang = () => { R.labels(); if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+R.start();
 }
 </script>
 </body>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where's the cat? · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797078666">
+<link rel="stylesheet" href="../css/site.css?v=0.0-53">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -25,12 +25,17 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797078666"></script>
-<script src="../words.js?v=1797078666"></script>
-<script src="../common.js?v=1797078666"></script>
+<script src="../config.js?v=0.0-53"></script>
+<script src="../data/words.js?v=0.0-53"></script>
+<script src="../js/strings.js?v=0.0-53"></script>
+<script src="../js/core.js?v=0.0-53"></script>
+<script src="../js/memory.js?v=0.0-53"></script>
+<script src="../js/sync.js?v=0.0-53"></script>
+<script src="../js/ui.js?v=0.0-53"></script>
 <script>
 {
-const {t, esc, mean, shuffle} = NH, $ = id => document.getElementById(id);
+// Где кошка? Картинка с кошкой и предметом, выбери слово места. 10 вопросов.
+const {t, esc, shuffle} = NH, $ = id => document.getElementById(id);
 // Слова места берём из набора от препода, чтобы прогресс шёл в те же слова
 const SRC = NH.SETS.find(s => s.id === "new10").words;
 const W = ["うえ", "した", "まえ", "うしろ", "となり", "なか"].map(k => SRC.find(w => w[0] === k));
@@ -60,10 +65,10 @@ const SCENES = {
 };
 const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-label="${esc(k)}">${ground}${SCENES[k].svg()}</svg>`;
 
-let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false;
+let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false, timer = null;
 function start() { order = NH.pick(W, 6).concat(NH.pick(W, 4)); i = 0; score = 0; ask() }
 function ask() {
-  answered = false; $("next").hidden = false; $("next").disabled = true;
+  clearTimeout(timer); answered = false; $("next").hidden = false; $("next").disabled = true;
   if (i >= order.length) { end(); return }
   cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
   opts = shuffle([cur, ...NH.distractors(cur, W).filter(x => W.includes(x)).concat(shuffle(W.filter(w => w !== cur))).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3)]);
@@ -82,11 +87,11 @@ function answer(j) {
   $("sent").textContent = sent; NH.speak(sent);
   NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : opts[j], shown: opts}); if (ok) score++; $("score").textContent = score;
   i++; $("next").disabled = false;
-  if (ok && NH.st.auto) setTimeout(() => { if (answered && !$("next").disabled) ask() }, 1600);
+  if (ok && NH.st.auto) timer = setTimeout(ask, 1600);
 }
 function end() {
   $("next").hidden = true;
-  $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a>`;
+  $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="${NH.href("../")}">${esc(t("home"))}</a>`;
   $("again").onclick = start;
 }
 $("card").addEventListener("click", e => { if (e.target.closest("#reveal")) { shown = true; render(); t0 = performance.now(); return } const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });

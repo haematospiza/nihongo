@@ -1,0 +1,72 @@
+// 日本語 · аккаунт и облако (Supabase). Имя + пароль, прогресс хранится в базе.
+// Нет связи: всё работает локально, при следующем входе прогресс сольётся.
+(function () {
+  const {LS, st, mem} = NH;
+  const CFG = window.NIHONGO_CONFIG || {};
+  const ready = !!(CFG.supabaseUrl && CFG.supabaseKey && !/ВСТАВЬ/.test(CFG.supabaseKey));
+  const headers = () => { const h = {apikey: CFG.supabaseKey, "Content-Type": "application/json"}; if (/^eyJ/.test(CFG.supabaseKey)) h.Authorization = "Bearer " + CFG.supabaseKey; return h };
+  async function rpc(fn, body) {
+    const r = await fetch(`${CFG.supabaseUrl}/rest/v1/rpc/${fn}`, {method: "POST", headers: headers(), body: JSON.stringify(body)});
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+  const synced = () => document.dispatchEvent(new Event("nh-sync"));
+
+  // acct: unknown (не вошёл), ok, open/free (имя без пароля), locked (пароль на устройстве не подходит), offline
+  st.pass = LS.get("pass", ""); st.acct = "unknown";
+  const setUser = (name, pass) => { st.name = name; LS.set("name", name); st.pass = pass; LS.set("pass", pass) };
+
+  async function login() {
+    if (!ready || !st.name) { st.acct = "unknown"; return st.acct }
+    try {
+      const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
+      st.acct = r.status;
+      if (r.status !== "locked") { mem.merge(r.data); push(true) }
+    } catch (e) { st.acct = "offline" }
+    synced();
+    return st.acct;
+  }
+
+  // Сохранение: сначала забираем то, что в облаке (могли играть с другого устройства), сливаем, потом пишем
+  let timer = null;
+  function push(now) {
+    if (!ready || !st.name || ["locked", "unknown", "offline"].includes(st.acct)) return;
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
+        if (r.status === "locked") { st.acct = "locked"; return }
+        mem.merge(r.data);
+        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats: mem.stats(), hist2: mem.hist()}});
+      } catch (e) {}
+    }, now ? 0 : 1500);
+  }
+
+  // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем, занятое открывается только верным паролем.
+  async function signIn(name, pass) {
+    name = name.trim().slice(0, 20);
+    if (!name) return "name";
+    if (pass.length < 3) return "short";
+    if (!ready) return "offline";
+    try {
+      const r = await rpc("load_progress", {p_name: name, p_pass: pass});
+      if (r.status === "locked") return "wrong";
+      if (r.status === "free" || r.status === "open") { if ((await rpc("set_password", {p_name: name, p_old: "", p_new: pass})) !== "ok") return "wrong" }
+      const fromAnon = !st.name, anon = mem.stats(), anonHist = mem.hist();
+      setUser(name, pass); mem.reload();
+      if (fromAnon) mem.adopt(anon, anonHist);
+      st.acct = "ok"; mem.merge(r.data); push(true);
+      synced();
+      return "ok";
+    } catch (e) { return "offline" }
+  }
+  function signOut() { setUser("", ""); st.acct = "unknown"; mem.reload(); synced() }
+  async function setPassword(np) {
+    const r = await rpc("set_password", {p_name: st.name, p_old: st.pass, p_new: np});
+    if (r === "ok") { st.pass = np; LS.set("pass", np); st.acct = "ok" }
+    return r;
+  }
+
+  Object.assign(NH, {push, signIn, signOut, setPassword});
+  setTimeout(login, 0);
+})();

@@ -1,0 +1,123 @@
+// 日本語 · общий интерфейс: шапка с настройками, кнопка 注, экран перед игрой, экран конца игры.
+(function () {
+  const {LS, st, t, T, esc, ICON, ACCENTS, applyTheme, href} = NH;
+
+  // 注: маленькая кнопка «примечание» вместо текстовых пояснений (так помечают сноски в японских текстах)
+  let tip = null;
+  function info(host, key, before) {
+    if (!tip) {
+      tip = document.createElement("div"); tip.className = "chutip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip); document.addEventListener("click", () => { tip.hidden = true });
+    }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chu"; b.textContent = "注"; b.setAttribute("aria-label", t(key));
+    b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (!tip.hidden && tip.dataset.k === key) { tip.hidden = true; return }
+      tip.textContent = t(key); tip.dataset.k = key; const r = b.getBoundingClientRect();
+      tip.style.top = (r.bottom + scrollY + 6) + "px"; tip.style.left = Math.max(8, Math.min(r.left + scrollX - 10, innerWidth - 248)) + "px"; tip.hidden = false;
+    };
+    before ? host.prepend(b) : host.appendChild(b);
+    return b;
+  }
+
+  // Настройки: всплывающее окно под кнопкой. 注 в углу показывает короткие пояснения под строками.
+  function settings(btn) {
+    const pop = document.createElement("div"); pop.className = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
+    let help = false;
+    const hd = key => help ? `<div class="hd">${esc(t(key + "H"))}</div>` : "";
+    const toggle = (k, label) => `<button class="tg" data-k="${k}" role="switch" aria-checked="${!!st[k]}" title="${esc(t(label + "H"))}"><span>${esc(t(label))}</span><i></i></button>${hd(label)}`;
+    const row = (key, ctrl, withHelp) => `<div class="rl" ${withHelp ? `title="${esc(t(key + "H"))}"` : ""}><span>${esc(t(key))}</span>${ctrl}</div>${withHelp ? hd(key) : ""}`;
+    const seg = (attr, items, cur, cls = "") => `<div class="seg2 ${cls}">${items.map(([v, l]) => `<button data-${attr}="${v}" aria-pressed="${cur === v}">${esc(l)}</button>`).join("")}</div>`;
+    function draw() {
+      const voices = NH.voices(), voice = NH.voice();
+      pop.innerHTML = `<div class="ttl">${esc(t("settings"))}<button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
+        toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("slow", "slowAudio") + toggle("rep", "repVoice") + toggle("romaji", "romajiOpt") +
+        row("roundLen", seg("r", [[10, "10"], [20, "20"], [0, "∞"]], st.round), true) +
+        (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select>`) : "") +
+        row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
+        row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th"));
+    }
+    const set = (k, v) => { st[k] = v; LS.set(k, v) };
+    btn.setAttribute("aria-label", t("settings"));
+    btn.onclick = e => {
+      e.stopPropagation();
+      if (!pop.hidden) { pop.hidden = true; return }
+      draw(); const r = btn.getBoundingClientRect();
+      pop.style.top = (r.bottom + scrollY + 6) + "px"; pop.style.right = Math.max(8, innerWidth - r.right) + "px"; pop.hidden = false;
+    };
+    pop.addEventListener("click", e => {
+      e.stopPropagation();
+      const q = s => e.target.closest(s);
+      if (q("#cfgh")) help = !help;
+      else if (q("[data-ac]")) { set("accent", q("[data-ac]").dataset.ac); applyTheme() }
+      else if (q("[data-th]")) { set("theme", q("[data-th]").dataset.th); applyTheme() }
+      else if (q(".tg")) { const k = q(".tg").dataset.k; set(k, !st[k]) }
+      else if (q("[data-r]")) set("round", +q("[data-r]").dataset.r);
+      else return;
+      draw();
+      if ((q(".tg") || q("[data-r]")) && window.onSettings) window.onSettings();
+    });
+    pop.addEventListener("change", e => { if (e.target.id === "vsel") { NH.setVoice(e.target.value); NH.speak("こんにちは、ラーメンを ください", true) } });
+    document.addEventListener("click", () => { pop.hidden = true });
+  }
+
+  // Шапка: ← назад, название с 注, ↻ заново, настройки, звук, язык.
+  // Страница может задать window.onRestart, onSettings, onLang.
+  function header(el, titleKey, back) {
+    el.className = "top";
+    el.innerHTML = `<div class="l">${back ? `<a class="back" href="${href("../")}" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
+      <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
+    const $ = s => el.querySelector(s);
+    settings($("#cfg"));
+    const paint = () => {
+      document.documentElement.lang = st.lang;
+      $("#ttl").textContent = titleKey ? t(titleKey) : "";
+      if (titleKey && T.en[titleKey + "D"]) info($("#ttl"), titleKey + "D");
+      $("#lang").value = st.lang;
+      const s = $("#snd"); s.innerHTML = st.sound ? ICON.speaker : ICON.mute; s.classList.toggle("off", !st.sound);
+      s.title = t(st.sound ? "son" : "soff"); s.setAttribute("aria-label", s.title);
+      const r = $("#rst"); if (r) { r.title = t("restart"); r.setAttribute("aria-label", r.title) }
+    };
+    if ($("#rst")) $("#rst").onclick = () => window.onRestart && window.onRestart();
+    $("#snd").onclick = () => { st.sound = !st.sound; LS.set("sound", st.sound); if (!st.sound) NH.hush(); paint() };
+    $("#lang").onchange = e => { st.lang = e.target.value; LS.set("lang", st.lang); paint(); if (window.onLang) window.onLang() };
+    paint();
+  }
+
+  // Экран перед игрой: пара коротких настроек (запоминаются) и «Старт».
+  // rows: [{key, label, opts: [[value, label], ...], def}]
+  function pre(el, mode, rows, onStart) {
+    const k = r => "opt-" + mode + "-" + r.key;
+    const val = r => { const v = LS.get(k(r), r.def); return r.opts.some(o => o[0] === v) ? v : r.def };
+    const draw = () => {
+      el.innerHTML = `<div class="pre">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="seg2 big">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${val(r) === v}">${esc(l)}</button>`).join("")}</div></div>`).join("")}
+        <button class="btn red" id="startbtn">${esc(t("go"))}</button></div>`;
+      el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
+    };
+    el.onclick = e => {
+      const b = e.target.closest("[data-v]"); if (!b || !el.querySelector(".pre")) return;
+      const r = rows.find(x => x.key === b.dataset.k); LS.set(k(r), r.opts.find(o => String(o[0]) === b.dataset.v)[0]); draw();
+    };
+    draw();
+  }
+
+  // Экран конца игры: счёт, личный рекорд, «Ещё раз» / «Изменить настройки» / «На главную».
+  // lower: меньше = лучше (время в Парах). variant: настройка игры, у каждой свой рекорд.
+  const secs = ms => (ms / 1000).toFixed(1) + " " + t("sec");
+  function finish(card, {mode, score, label, again, change, variant, lower}) {
+    const bk = "best-" + mode + (variant ? "-" + variant : "") + ":" + (NH.setsKey() || "custom"), best = LS.get(bk, null);
+    const better = best === null || (lower ? score < best : score > best);
+    if (better) LS.set(bk, score);
+    const show = v => lower ? secs(v) : String(v);
+    card.innerHTML = `<div class="mute">${esc(t("over"))}</div><div class="big">${esc(label || show(score))}</div>
+      <div class="mute" style="margin-top:4px">${esc(t("best"))}: ${esc(show(better ? score : best))}</div>
+      <button class="btn red" id="again">${esc(t("again"))}</button>
+      ${change ? `<button class="btn alt" id="change">${esc(t("change"))}</button>` : ""}
+      <a class="btn alt" href="${href("../")}">${esc(t("home"))}</a>`;
+    card.querySelector("#again").onclick = again;
+    if (change) card.querySelector("#change").onclick = change;
+  }
+
+  Object.assign(NH, {info, header, pre, finish, secs});
+})();

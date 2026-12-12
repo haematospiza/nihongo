@@ -1,9 +1,10 @@
-// Общий движок для Блица и Выживания: вопрос с 4 вариантами, быстрый темп.
+// 日本語 · общий движок Блица и Выживания: вопрос с 4 вариантами, быстрый темп.
+// Перед игрой экран настроек, после «Старт» 3 секунды «−3, −2, −1» (ответ раньше: старт сразу).
+// opts: {mode, row (настройка на экране перед игрой), init(cfg) → run, onAsk, onAnswer(run, ok), onEarly, paint(run), stop}
 window.arcade = function (opts) {
-  const {t, esc, mean, speak} = NH, $ = id => document.getElementById(id);
-  const W = NH.words();
+  const {esc, mean} = NH, $ = id => document.getElementById(id);
+  const W = NH.words(), LEAD = 3000;
   let q = null, locked = false, run = null, t0 = 0, cfg = null;
-  const LEAD = 3000; // 3 секунды «−3, −2, −1» перед стартом; клик раньше — старт сразу
 
   function ask() {
     q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
@@ -12,11 +13,12 @@ window.arcade = function (opts) {
       <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${jp ? esc(mean(o)) : esc(o[0]) + NH.ro(o[0])}</button>`).join("")}</div>`;
     if (jp) NH.say(q.w);
     t0 = Math.max(performance.now(), run.start);
-    opts.onAsk && opts.onAsk(run);
+    if (opts.onAsk) opts.onAsk(run);
   }
+  // i = -1: время вышло
   function answer(i) {
     if (locked || !run || run.over) return; locked = true;
-    if (performance.now() < run.start) { run.start = performance.now(); t0 = run.start; opts.onEarly && opts.onEarly(run) }
+    if (performance.now() < run.start) { run.start = t0 = performance.now(); if (opts.onEarly) opts.onEarly(run) }
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
     if (q.dir === "tr" || !ok) NH.say(q.w);
@@ -25,26 +27,24 @@ window.arcade = function (opts) {
     if (run.over) return;
     const r = run; setTimeout(() => { if (run === r && !r.over) ask() }, ok ? 280 : 900);
   }
-  // Экран перед игрой: сложность + настройка режима, потом «Старт»
+  function stop() { if (run) run.over = true; if (opts.stop) opts.stop() }
   function preScreen() {
-    if (run) run.over = true;
-    run = null; opts.stop && opts.stop(); opts.paint(null);
+    stop(); run = null; opts.paint(null);
     NH.pre($("card"), opts.mode, [opts.row], c => { cfg = c; begin() });
   }
   function begin() {
-    if (run) run.over = true;
-    opts.stop && opts.stop(); NH.setDiff("normal");
-    run = opts.init(cfg); run.start = performance.now() + LEAD; opts.paint(run); ask();
+    stop(); run = opts.init(cfg); run.start = performance.now() + LEAD; opts.paint(run); ask();
   }
   function end() {
     run.over = true;
-    NH.finish($("card"), opts.mode, run.score, String(run.score), begin, preScreen, String(cfg[opts.row.key]));
+    NH.finish($("card"), {mode: opts.mode, score: run.score, again: begin, change: preScreen, variant: String(cfg[opts.row.key])});
   }
+
   $("card").addEventListener("click", e => { const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
-  document.addEventListener("keydown", e => { if (!e.target.closest("select,input") && /^[1-4]$/.test(e.key)) answer(+e.key - 1) });
+  document.addEventListener("keydown", e => { if (!e.target.closest("select, input") && /^[1-4]$/.test(e.key)) answer(+e.key - 1) });
   NH.header($("top"), opts.mode, true);
-  window.onLang = () => { opts.paint(run) };
+  window.onLang = () => opts.paint(run);
   window.onRestart = () => cfg ? begin() : preScreen();
-  opts.paint(null); preScreen();
+  preScreen();
   return {end, timeout: () => answer(-1), get run() { return run }};
 };
