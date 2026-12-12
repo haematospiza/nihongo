@@ -305,13 +305,13 @@
       let help = false;
       const hd = key => help ? `<div class="hd">${esc(t(key + "H"))}</div>` : "";
       const tg = (k, label) => `<button class="tg" data-k="${k}" role="switch" aria-checked="${!!st[k]}" title="${esc(t(label + "H"))}"><span>${esc(t(label))}</span><i></i></button>${hd(label)}`;
-      const rl = (key, ctrl) => `<div class="rl" title="${esc(t(key + "H"))}"><span>${esc(t(key))}</span>${ctrl}</div>${hd(key)}`;
+      const rl = (key, ctrl, plain) => plain ? `<div class="rl"><span>${esc(t(key))}</span>${ctrl}</div>` : `<div class="rl" title="${esc(t(key + "H"))}"><span>${esc(t(key))}</span>${ctrl}</div>${hd(key)}`;
       const draw = () => {
         pop.innerHTML = `<div class="ttl">${esc(t("settings"))}<button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>${tg("auto", "autoNext")}${tg("think", "thinkFirst")}${tg("slow", "slowAudio")}${tg("rep", "repVoice")}${tg("romaji", "romajiOpt")}
           ${rl("roundLen", `<div class="seg2">${[10, 20].map(n => `<button data-r="${n}" aria-pressed="${st.round === n}">${n}</button>`).join("")}</div>`)}
-          ${voices.length > 1 ? rl("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select>`) : ""}
-          ${rl("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`)}
-          ${rl("theme", `<div class="seg2 th">${[["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(([v, k]) => `<button data-th="${v}" aria-pressed="${st.theme === v}">${esc(t(k))}</button>`).join("")}</div>`)}`;
+          ${voices.length > 1 ? rl("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select>`, 1) : ""}
+          ${rl("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`, 1)}
+          ${rl("theme", `<div class="seg2 th">${[["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(([v, k]) => `<button data-th="${v}" aria-pressed="${st.theme === v}">${esc(t(k))}</button>`).join("")}</div>`, 1)}`;
       };
       const btn = el.querySelector("#cfg");
       btn.setAttribute("aria-label", t("settings"));
@@ -485,7 +485,7 @@
   }
 
   // Версия сайта мелко внизу каждой страницы — видно, долетело ли обновление
-  const VERSION = "0.0-48";
+  const VERSION = "0.0-49";
   const ver = () => { if (document.getElementById("ver")) return; const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v) };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
