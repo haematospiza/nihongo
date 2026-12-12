@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where's the cat? · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073765">
+<link rel="stylesheet" href="../common.css?v=1797074155">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -23,11 +23,11 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div id="top"></div>
 <div class="stats"><span><span id="lscore"></span> <b id="score">0</b></span><span><b id="n">0</b> / 10</span></div>
 <div class="card" id="card"></div>
-<button class="btn" id="next" hidden></button>
+<button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797073765"></script>
-<script src="../words.js?v=1797073765"></script>
-<script src="../common.js?v=1797073765"></script>
+<script src="../config.js?v=1797074155"></script>
+<script src="../words.js?v=1797074155"></script>
+<script src="../common.js?v=1797074155"></script>
 <script>
 {
 const {t, esc, mean, shuffle} = NH, $ = id => document.getElementById(id);
@@ -63,7 +63,7 @@ const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-lab
 let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false;
 function start() { order = NH.pick(W, 6).concat(NH.pick(W, 4)); i = 0; score = 0; ask() }
 function ask() {
-  answered = false; $("next").hidden = true;
+  answered = false; $("next").hidden = false; $("next").disabled = true;
   if (i >= order.length) { end(); return }
   cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
   opts = shuffle([cur, ...NH.distractors(cur, W).filter(x => W.includes(x)).concat(shuffle(W.filter(w => w !== cur))).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3)]);
@@ -81,16 +81,17 @@ function answer(j) {
   const sc = SCENES[cur[0]], sent = `ねこは ${sc.obj}の ${cur[0]}に います`;
   $("sent").textContent = sent; NH.speak(sent);
   NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : opts[j], shown: opts}); if (ok) score++; $("score").textContent = score;
-  i++; $("next").hidden = false;
-  if (ok && NH.st.auto) setTimeout(() => { if (answered && $("next").hidden === false) ask() }, 1600);
+  i++; $("next").disabled = false;
+  if (ok && NH.st.auto) setTimeout(() => { if (answered && !$("next").disabled) ask() }, 1600);
 }
 function end() {
+  $("next").hidden = true;
   $("card").innerHTML = `<div class="big">${score} / ${order.length}</div><button class="btn red" id="again">${esc(t("again"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a>`;
   $("again").onclick = start;
 }
 $("card").addEventListener("click", e => { if (e.target.closest("#reveal")) { shown = true; render(); t0 = performance.now(); return } const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
 $("next").onclick = ask;
-document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden) ask() });
+document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) ask() });
 function labels() { $("lscore").textContent = t("score"); $("next").textContent = t("next") }
 NH.header($("top"), "where", true);
 window.onLang = labels;

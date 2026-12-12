@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairs · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073765">
+<link rel="stylesheet" href="../common.css?v=1797074155">
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.grid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.c4 .tl{min-height:74px;font-size:15px}
+.grid.c4 .tl.jp{font-size:19px}
 .tl{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;padding:8px;line-height:1.25;transition:opacity .25s,transform .1s}
 .tl.jp{font-size:22px}
 .tl.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -23,31 +26,38 @@
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
-<script src="../config.js?v=1797073765"></script>
-<script src="../words.js?v=1797073765"></script>
-<script src="../common.js?v=1797073765"></script>
+<script src="../config.js?v=1797074155"></script>
+<script src="../words.js?v=1797074155"></script>
+<script src="../common.js?v=1797074155"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
-let N = 6, tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
+let cfg = null, N = 6, tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
 
 const now = () => t0 ? performance.now() - t0 + pen : 0;
-const live = () => t0 && performance.now() >= t0;
-const show = () => { const v = now() / 1000; $("clock").textContent = (v < 0 ? "−" + Math.abs(v).toFixed(1) : v.toFixed(1)); $("clock").classList.toggle("neg", v < 0) };
+const CAP = 300000; // 5 минут: дольше — раунд проигран, чтобы таймер не шёл вечно
+const show = () => { if (t0 && now() >= CAP && left) { timeUp(); return } const v = now() / 1000; $("clock").textContent = (v < 0 ? "−" + Math.abs(v).toFixed(1) : v.toFixed(1)); $("clock").classList.toggle("neg", v < 0) };
 
+// Экран перед игрой: сколько пар
+function preScreen() {
+  clearInterval(tick); t0 = 0; left = 0; $("ltime").textContent = t("time"); $("clock").textContent = "–"; $("clock").classList.remove("neg"); $("pairs").textContent = "";
+  $("game").innerHTML = `<div class="card" id="precard"></div>`;
+  NH.pre($("precard"), "match", [{key: "n", label: "nPairs", opts: [[4, "4"], [6, "6"], [8, "8"]], def: 6}], c => { cfg = c; start() });
+}
 function start() {
   clearInterval(tick); t0 = 0; pen = 0; sel = null; busy = false;
-  const pick = NH.pick(NH.words(), 6);
+  const pick = NH.pick(NH.words(), cfg.n);
   left = N = pick.length;
   tiles = shuffle(pick.flatMap((w, i) => [{k: i, jp: true, w}, {k: i, jp: false, w}]));
-  $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${x.jp ? esc(x.w[0]) + NH.ro(x.w[0]) : esc(mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
-  // Отсчёт прямо в часах: −5.0 … 0.0, дальше идёт время игры. До нуля плитки не нажимаются.
-  t0 = performance.now() + 5000; tick = setInterval(show, 100);
+  $("game").innerHTML = `<div class="grid c${tiles.length > 12 || tiles.length === 8 ? 4 : 3}">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${x.jp ? esc(x.w[0]) + NH.ro(x.w[0]) : esc(mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
+  // Часы стартуют с −3.0 и идут к нулю, дальше время игры. Нажал плитку раньше — время сразу становится 0.
+  t0 = performance.now() + 3000; tick = setInterval(show, 100);
   show(); paint();
 }
 function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${N - left} / ${N}` }
 function click(i) {
-  if (busy || !live()) return;
+  if (busy || !t0) return;
+  if (performance.now() < t0) t0 = performance.now();
   const x = tiles[i], b = document.querySelector(`.tl[data-i="${i}"]`);
   if (x.jp) NH.say(x.w);
   if (!sel) { sel = {i, x, b}; b.classList.add("sel"); return }
@@ -58,22 +68,27 @@ function click(i) {
   } else if (sel.x.jp === x.jp) {
     sel.b.classList.remove("sel"); sel = {i, x, b}; b.classList.add("sel");
   } else {
-    NH.record(x.jp ? x.w : sel.x.w, false, {mode: "mc", picked: x.jp ? sel.x.w : x.w}); busy = true; pen += 1000; $("hint").textContent = t("penalty");
+    NH.record(x.jp ? x.w : sel.x.w, false, {mode: "mc", picked: x.jp ? sel.x.w : x.w}); busy = true; pen += 5000; $("hint").textContent = t("penalty");
     const a = sel.b; a.classList.remove("sel"); a.classList.add("bad"); b.classList.add("bad"); sel = null;
     setTimeout(() => { a.classList.remove("bad"); b.classList.remove("bad"); busy = false; $("hint").textContent = "" }, 450);
   }
 }
+function timeUp() {
+  clearInterval(tick); left = 0;
+  $("game").innerHTML = `<div class="card"><div class="big">${esc(t("timeUp"))}</div><button class="btn red" id="again2">${esc(t("again"))}</button><button class="btn alt" id="change2">${esc(t("change"))}</button><a class="btn alt" href="../">${esc(t("home"))}</a></div>`;
+  $("again2").onclick = start; $("change2").onclick = preScreen;
+}
 function win() {
   clearInterval(tick); const ms = Math.round(now()); show();
   $("game").innerHTML = `<div class="card" id="end"></div>`;
-  NH.finish($("end"), "match", ms, NH.fmt("match", ms), start);
+  NH.finish($("end"), "match", ms, NH.fmt("match", ms), start, preScreen, String(cfg.n));
 }
 $("game").addEventListener("click", e => { const b = e.target.closest(".tl"); if (b) click(+b.dataset.i) });
 NH.header($("top"), "match", true);
 window.onSettings = () => document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (x.jp) b.innerHTML = esc(x.w[0]) + NH.ro(x.w[0]) });
-window.onRestart = start;
+window.onRestart = () => cfg ? start() : preScreen();
 window.onLang = () => { paint(); document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (!x.jp) b.textContent = mean(x.w) }) };
-start();
+preScreen();
 }
 </script>
 </body>

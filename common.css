@@ -76,3 +76,12 @@ svg.i{width:20px;height:20px}
 .top h1{display:flex;align-items:center}
 .cfgp select{max-width:130px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px}
 .cnt{font-size:72px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;line-height:1}
+.pre{display:flex;flex-direction:column;gap:14px;padding:6px 0}
+.prr{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}
+.prr > span{font-size:14px;color:var(--mute)}
+.seg2.big{width:100%}
+.seg2.big button{flex:1;width:auto;height:40px;font-size:15px}
+.neg{color:var(--red)}
+.btn.nx{background:transparent;color:var(--ink);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
+.btn.nx:not(:disabled){background:var(--red);border-color:var(--red);color:#fff;cursor:pointer}
+.btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}

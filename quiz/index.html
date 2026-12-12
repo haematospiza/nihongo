@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073765">
+<link rel="stylesheet" href="../common.css?v=1797074155">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -27,11 +27,11 @@
 <div class="bar"><i id="prog"></i></div>
 <div class="seg" id="modes"><button data-m="jp"></button><button data-m="tr"></button><button data-m="ear"></button></div>
 <div class="card" id="card"></div>
-<button class="btn" id="next" hidden></button>
+<button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797073765"></script>
-<script src="../words.js?v=1797073765"></script>
-<script src="../common.js?v=1797073765"></script>
+<script src="../config.js?v=1797074155"></script>
+<script src="../words.js?v=1797074155"></script>
+<script src="../common.js?v=1797074155"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak, SPK} = NH, $ = id => document.getElementById(id);
@@ -46,7 +46,7 @@ function labels() {
 let roundN = 0, t0 = 0;
 function start(words) { queue = words ? shuffle(words) : NH.pick(W, Math.min(NH.st.round, W.length)); total = roundN = queue.length; done = 0; miss = new Set(); next() }
 function next() {
-  clearTimeout(timer); $("next").hidden = true; cur = queue.shift() || null; answered = false;
+  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; cur = queue.shift() || null; answered = false;
   if (!cur) { end(); return }
   cur.opts = shuffle([cur, ...NH.distractors(cur, W)]); cur.shown = false; render(); t0 = performance.now();
   if (mode !== "tr") NH.say(cur);
@@ -71,7 +71,7 @@ function answer(i) {
   if (!miss.has(cur)) NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : cur.opts[i], shown: cur.opts});
   if (!ok) { miss.add(cur); queue.push(cur); total++ }
   done++; $("prog").style.width = (done / total * 100) + "%";
-  if (ok && NH.st.auto) timer = setTimeout(next, 1100); else $("next").hidden = false;
+  if (ok && NH.st.auto) timer = setTimeout(next, 1100); $("next").disabled = false;
 }
 function end() {
   cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
@@ -94,7 +94,7 @@ $("modes").addEventListener("click", e => {
   mode = b.dataset.m; NH.LS.set("qmode", mode); labels();
   if (cur && !answered) { render(); if (mode !== "tr") NH.say(cur) }
 });
-document.addEventListener("keydown", e => { if (e.target.closest("select,input")) return; if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click(); return } if (/^[1-4]$/.test(e.key) && cur) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden) next() });
+document.addEventListener("keydown", e => { if (e.target.closest("select,input")) return; if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click(); return } if (/^[1-4]$/.test(e.key) && cur) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) next() });
 NH.header($("top"), "quiz", true);
 window.onRestart = () => start();
 window.onSettings = () => { if (cur && !answered) render() };

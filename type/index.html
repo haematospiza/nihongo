@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073765">
+<link rel="stylesheet" href="../common.css?v=1797074155">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -12,10 +12,13 @@
 .card{min-height:300px}
 .ear{width:84px;height:84px;border-radius:50%;border:0;background:var(--red);color:#fff;display:inline-grid;place-items:center}
 .ear svg{width:34px;height:34px}
-form{display:flex;gap:8px;margin-top:24px}
-#in{flex:1;height:54px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:20px}
+form{position:relative;margin-top:24px}
+#in{width:100%;height:56px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 60px 0 16px;font-size:20px}
+#in:focus-visible{outline:none;border-color:var(--mute)}
 #in.ok{border-color:var(--ok)}#in.bad{border-color:var(--red)}
-#go{height:54px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+#go{position:absolute;right:7px;top:7px;width:42px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;padding:0}
+#go svg{width:20px;height:20px}
+#go:disabled{background:var(--line);color:var(--mute)}
 .kana{min-height:30px;margin-top:10px;font-size:22px;color:var(--mute)}
 .res{margin-top:12px;min-height:56px}
 .res .big2{font-size:30px;font-weight:700}
@@ -32,12 +35,12 @@ form{display:flex;gap:8px;margin-top:24px}
 <div class="bar"><i id="prog"></i></div>
 <div class="seg" id="modes"><button data-m="type"></button><button data-m="dict"></button></div>
 <div class="card" id="card"></div>
-<button class="btn" id="next" hidden></button>
+<button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=1797073765"></script>
-<script src="../words.js?v=1797073765"></script>
-<script src="../common.js?v=1797073765"></script>
-<script src="../romaji.js?v=1797073765"></script>
+<script src="../config.js?v=1797074155"></script>
+<script src="../words.js?v=1797074155"></script>
+<script src="../common.js?v=1797074155"></script>
+<script src="../romaji.js?v=1797074155"></script>
 <script>
 {
 const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
@@ -54,7 +57,7 @@ function labels() {
 }
 function start(words) { queue = words ? shuffle(words) : NH.pick(W, Math.min(NH.st.round, W.length)); total = roundN = queue.length; done = 0; miss = new Set(); next() }
 function next() {
-  clearTimeout(timer); $("next").hidden = true; cur = queue.shift() || null; answered = false;
+  clearTimeout(timer); $("next").hidden = false; $("next").disabled = true; cur = queue.shift() || null; answered = false;
   if (!cur) { end(); return }
   render(); t0 = performance.now(); if (mode === "dict") NH.say(cur, true);
 }
@@ -63,7 +66,7 @@ function render() {
   const prompt = mode === "type"
     ? `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(cur))}</div>`
     : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
-  $("card").innerHTML = prompt + `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${esc(t("typeHere"))}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(t("answer"))}"><button id="go">${esc(t("check"))}</button></form><div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
+  $("card").innerHTML = prompt + `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${esc(t("typeHere"))}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${esc(t("answer"))}"><button id="go" aria-label="${esc(t("check"))}" title="${esc(t("check"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></form><div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
   $("in").focus();
 }
 function check() {
@@ -91,7 +94,7 @@ function check() {
     $("res").appendChild(b);
   }
   done++; $("prog").style.width = (done / total * 100) + "%";
-  if (ok && NH.st.auto) timer = setTimeout(next, 1000); else { $("next").hidden = false; $("next").focus() }
+  if (ok && NH.st.auto) timer = setTimeout(next, 1000); $("next").disabled = false;
 }
 function end() {
   cur = null; $("prog").style.width = "100%"; $("next").hidden = true;
@@ -106,7 +109,7 @@ $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 $("card").addEventListener("input", e => { if (e.target.id === "in") $("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });
 $("card").addEventListener("click", e => { if ((e.target.closest("#say") || e.target.closest("#ear")) && cur) NH.say(cur, true) });
 $("next").onclick = next;
-document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next").hidden) { e.preventDefault(); next() } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) { e.preventDefault(); next() } });
 $("modes").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.dataset.m === mode) return;
   mode = b.dataset.m; NH.LS.set("tmode", mode); labels();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survival · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073765">
+<link rel="stylesheet" href="../common.css?v=1797074155">
 <style>.card{min-height:300px}#hearts{display:inline-flex;gap:3px;vertical-align:-3px}</style>
 </head>
 <body>
@@ -14,10 +14,10 @@
 <div class="bar"><i id="prog" style="width:100%"></i></div>
 <div class="card" id="card"></div>
 </div>
-<script src="../config.js?v=1797073765"></script>
-<script src="../words.js?v=1797073765"></script>
-<script src="../common.js?v=1797073765"></script>
-<script src="../arcade.js?v=1797073765"></script>
+<script src="../config.js?v=1797074155"></script>
+<script src="../words.js?v=1797074155"></script>
+<script src="../common.js?v=1797074155"></script>
+<script src="../arcade.js?v=1797074155"></script>
 <script>
 {
 const $ = id => document.getElementById(id), {t} = NH;
@@ -25,15 +25,22 @@ let tick = null;
 const limit = s => Math.max(3000, 8000 - s * 250);
 const g = arcade({
   mode: "survival",
-  init() { return {score: 0, lives: 3, over: false} },
+  row: {key: "lives", label: "lives", opts: [[5, "5"], [3, "3"], [1, "1"]], def: 3},
+  init(cfg) { return {score: 0, lives: cfg.lives, max: cfg.lives, over: false} },
   stop() { clearInterval(tick) },
   onAsk(r) {
-    clearInterval(tick); const t0 = performance.now(), L = limit(r.score);
+    clearInterval(tick); const L = limit(r.score);
     tick = setInterval(() => {
-      const left = Math.max(0, L - (performance.now() - t0)); $("prog").style.width = (left / L * 100) + "%";
+      const now = performance.now();
+      // до старта: «−3, −2, −1» вместо очков, таймер вопроса не идёт
+      if (now < r.start) { $("score").textContent = "−" + Math.ceil((r.start - now) / 1000); $("score").classList.add("neg"); $("prog").style.width = "100%"; return }
+      if ($("score").classList.contains("neg")) { $("score").classList.remove("neg"); $("score").textContent = r.score }
+      const left = Math.max(0, L - (now - Math.max(r.start, r.qs || 0))); $("prog").style.width = (left / L * 100) + "%";
       if (!left) { clearInterval(tick); g.timeout() }
     }, 50);
+    r.qs = performance.now();
   },
+  onEarly(r) { $("score").classList.remove("neg"); $("score").textContent = r.score },
   onAnswer(r, ok) {
     clearInterval(tick);
     if (ok) r.score++; else r.lives--;
@@ -45,7 +52,7 @@ const g = arcade({
     $("llives").textContent = t("lives"); $("lscore").textContent = t("score");
     // Жизни рисуем SVG, а не символом ♥ — иначе на телефонах он превращается в эмодзи
     const H = f => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2.1 0 3.6 1.2 4.5 2.6C11.9 6.2 13.4 5 15.5 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z" fill="${f ? "var(--red)" : "none"}" stroke="var(--red)" stroke-width="2"/></svg>`;
-    const lv = r ? r.lives : 3; $("hearts").innerHTML = H(1).repeat(lv) + H(0).repeat(3 - lv); $("hearts").setAttribute("aria-label", lv + " / 3");
+    const lv = r ? r.lives : 0, mx = r ? r.max : 0; $("hearts").innerHTML = H(1).repeat(lv) + H(0).repeat(mx - lv); $("hearts").setAttribute("aria-label", lv + " / " + mx);
     $("score").textContent = r ? r.score : 0;
     if (!r) $("prog").style.width = "100%";
   }
