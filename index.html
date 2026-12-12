@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>日本語</title>
-<link rel="stylesheet" href="common.css?v=1797073010">
+<link rel="stylesheet" href="common.css?v=1797073765">
 <style>
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who.set{color:var(--ink);font-weight:600}
@@ -100,31 +100,18 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <div class="dd"><button class="pick" id="pick" aria-expanded="false" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div>
 <div class="sqs" id="sqs"></div>
 <div id="tip" role="tooltip"></div>
-<div id="chutip" class="chutip" role="tooltip" hidden></div>
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=1797073010"></script>
-<script src="words.js?v=1797073010"></script>
-<script src="common.js?v=1797073010"></script>
+<script src="config.js?v=1797073765"></script>
+<script src="words.js?v=1797073765"></script>
+<script src="common.js?v=1797073765"></script>
 <script>
 {
 const {t, esc, mean} = NH, $ = id => document.getElementById(id);
 const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"]];
 let openSet = null;
 const L = () => NH.st.lang;
-
-// 注 — маленькая кнопка «пояснение» (注 ちゅう — «примечание», так помечают сноски в японских текстах)
-function infoBtn(host, key, inside) {
-  const old = host.querySelector(":scope > .chu"); if (old) old.remove();
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "chu"; b.textContent = "注"; b.setAttribute("aria-label", t(key)); b.dataset.k = key;
-  b.onclick = e => { e.preventDefault(); e.stopPropagation(); const tip = $("chutip"); if (!tip.hidden && tip.dataset.k === key) { tip.hidden = true; return }
-    tip.textContent = t(key); tip.dataset.k = key; const r = b.getBoundingClientRect();
-    tip.style.top = (r.bottom + scrollY + 6) + "px"; tip.style.left = Math.max(8, Math.min(r.left + scrollX - 10, innerWidth - 248)) + "px"; tip.hidden = false };
-  if (inside) host.appendChild(b); else host.appendChild(b);
-}
-document.addEventListener("click", () => { const tip = $("chutip"); if (tip) tip.hidden = true });
 
 // Вход: кнопка с именем справа сверху. Не вошёл — «Log in», вошёл — имя.
 function nameChip() {
@@ -151,7 +138,7 @@ function openPw() {
   } else {
     // не вошёл (или пароль на этом устройстве неверный): имя + пароль сразу
     $("pw").innerHTML = `<form id="pwf" class="col"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(NH.st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${locked ? esc(t("enterPass")) : ""}</div>`;
-    if (!locked) infoBtn($("pwf"), "signHint", true);
+    if (!locked) NH.info($("pwf"), "signHint");
     $("pwf").onsubmit = async e => {
       e.preventDefault(); const m = $("pwm");
       m.textContent = "…"; m.className = "msg";
@@ -229,7 +216,7 @@ function progress() {
   const uniq = new Map(); for (const s of NH.SETS) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
   const total = uniq.size, kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
   $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${total}`;
-  infoBtn($("lprog"), "memHint");
+  NH.info($("lprog"), "memHint");
   $("prog").innerHTML = NH.SETS.map(s => {
     const k = NH.known(s), n = s.words.length, d = NH.trend(s);
     const row = `<button class="ps" data-id="${esc(s.id)}" aria-expanded="${openSet === s.id}"><span class="sic">${esc(s.ic || "語")}</span><span class="nm">${esc(s.name[L()])}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button>`;

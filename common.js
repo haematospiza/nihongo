@@ -6,34 +6,34 @@
   };
 
   const T = {
-    en: {restart: "Restart round", thinkFirst: "Think before options", showOpts: "Show options", theme: "Theme", thAuto: "Auto", thLight: "Light", thDark: "Dark", settings: "Settings", autoNext: "Next automatically", slowAudio: "Slow audio", romajiOpt: "Romaji hints", roundLen: "Round length", login: "Log in", logout: "Log out", needName: "Log in to track your progress", signHint: "New name? It will be created with this password.", go2: "Go", memHint: "Known = 3 dots or more. Dots fade if you don't review", type: "Typing", typeD: "See the meaning, type the word (romaji works)", dict: "Dictation", dictD: "Hear the word, type it", where: "Where?", whereD: "Location words with pictures", check: "Check", typeHere: "type here…", answer: "Answer", catQ: "ねこは どこに いますか？", pass: "Password", setPass: "Set a password for this name", chPass: "New password", enterPass: "This name is protected. Password:", wrongPass: "Wrong password", passSet: "Password saved", passShort: "At least 3 characters", ok: "OK", lockedMsg: "Name is protected: enter the password on the home page", synced: "Progress synced", progress: "Progress", known: "known", week: "this week", round: "Round", lvl: "Level", custom: "Some words are switched off, scores aren't ranked", words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
-      quiz: "Quiz", quizD: "Learn: 4 options, with audio", match: "Pairs", matchD: "Match 6 pairs as fast as you can",
-      blitz: "Blitz 60", blitzD: "Max points in 60 s, streaks multiply", survival: "Survival", survivalD: "3 lives, it keeps getting faster", setD: "Pick which words to practise in every mode",
+    en: {voice: "Voice", iWasRight: "Count as correct", restart: "Restart round", thinkFirst: "Hide options until I think", showOpts: "Show options", theme: "Theme", thAuto: "Auto", thLight: "Light", thDark: "Dark", settings: "Settings", autoNext: "Next automatically", slowAudio: "Slow audio", romajiOpt: "Romaji hints", roundLen: "Round length", login: "Log in", logout: "Log out", needName: "Log in to track your progress", signHint: "New name: pick a password and your account is created. Existing name: enter its password.", go2: "Go", memHint: "Every word has up to 5 dots. A right answer adds one (a slow one, over 7 s, doesn't), a mistake takes two away. Choosing from options gets a word to 3 dots at most; for 4 and 5 you have to type it. Dots fade if you don't review. Known = 3 dots or more.", type: "Typing", typeD: "You see the meaning, you type the Japanese word. Romaji turns into kana by itself: kyou → きょう.", dict: "Dictation", dictD: "You hear the word, you type it. Tap the speaker to hear it again.", where: "Where?", whereD: "Where is the cat? Pick the location word that matches the picture.", check: "Check", typeHere: "type here…", answer: "Answer", catQ: "ねこは どこに いますか？", pass: "Password", setPass: "Set a password for this name", chPass: "New password", enterPass: "Enter the password for this name", wrongPass: "Wrong password", passSet: "Password saved", passShort: "At least 3 characters", ok: "OK", lockedMsg: "Name is protected: enter the password on the home page", synced: "Progress synced", progress: "Progress", known: "known", week: "this week", round: "Round", lvl: "Level", custom: "Some words are switched off, scores aren't ranked", words: "Words", edit: "Edit words", minNote: "At least 4 words must stay on", all: "All", close: "Close", oneSet: "At least one set must stay on", sub: "Japanese study tools", name: "Your name", namePh: "for the leaderboard", set: "Word set", modes: "Modes",
+      quiz: "Quiz", quizD: "Short rounds with the words you need to practise most. Pick the right answer out of 4.", match: "Pairs", matchD: "Match each Japanese word with its meaning. Your time counts; a wrong pair adds 1 second.",
+      blitz: "Blitz 60", blitzD: "60 seconds, as many right answers as you can. Every 3 in a row raise the multiplier (up to ×4); a mistake resets it.", survival: "Survival", survivalD: "3 lives. The timer for each question gets shorter with every right answer (from 8 to 3 seconds). A wrong or late answer costs a life.", setD: "Which words all modes use. You can pick several sets and switch off single words.",
       leaders: "Leaderboard", empty: "No scores yet, be the first", offline: "Leaderboard unavailable right now",
       time: "Time", score: "Score", lives: "Lives", streak: "Streak", again: "Play again", home: "Home",
       noname: "Enter your name on the home page to get on the leaderboard", saved: "Saved to the leaderboard", best: "Your best",
       retry: "Retry mistakes", next: "Next", slow: "Slow", auto: "Auto-next if correct", done: "Done", err: "Mistakes", of: "of",
-      ear: "Listening", tapStart: "Tap a tile, the timer starts", penalty: "Wrong pair: +1 s", over: "Game over", go: "Start",
+      ear: "Listening", tapStart: "Tap a tile, the timer starts", penalty: "+1 s", over: "Game over", go: "Start",
       nov: "No Japanese voice found: add Japanese in your device's speech settings.", nos: "This browser can't speak, open it in Chrome or Safari.",
       son: "Sound on", soff: "Sound off", sec: "s"},
-    ru: {restart: "Перезапустить раунд", thinkFirst: "Сначала подумай", showOpts: "Показать варианты", theme: "Тема", thAuto: "Авто", thLight: "Светлая", thDark: "Тёмная", settings: "Настройки", autoNext: "Дальше автоматически", slowAudio: "Медленная озвучка", romajiOpt: "Подсказки ромадзи", roundLen: "Длина раунда", login: "Войти", logout: "Выйти", needName: "Войди, чтобы отслеживать прогресс", signHint: "Новое имя? Создадим его с этим паролем.", go2: "Дальше", memHint: "Знаю = 3 точки и больше. Без повторов точки гаснут", type: "Набор", typeD: "Видишь значение, пишешь слово (можно ромадзи)", dict: "Диктант", dictD: "Слышишь слово, пишешь его", where: "Где кошка?", whereD: "Слова места с картинками", check: "Проверить", typeHere: "пиши тут…", answer: "Ответ", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Поставь пароль на это имя", chPass: "Новый пароль", enterPass: "Имя защищено. Пароль:", wrongPass: "Неверный пароль", passSet: "Пароль сохранён", passShort: "Минимум 3 символа", ok: "ОК", lockedMsg: "Имя защищено: введи пароль на главной", synced: "Прогресс синхронизирован", progress: "Прогресс", known: "знаю", week: "за неделю", round: "Раунд", lvl: "Уровень", custom: "Часть слов выключена, результат не идёт в таблицу", words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
+    ru: {voice: "Голос", iWasRight: "Я был прав", restart: "Перезапустить раунд", thinkFirst: "Сначала подумай", showOpts: "Показать варианты", theme: "Тема", thAuto: "Авто", thLight: "Светлая", thDark: "Тёмная", settings: "Настройки", autoNext: "Дальше автоматически", slowAudio: "Медленная озвучка", romajiOpt: "Подсказки ромадзи", roundLen: "Длина раунда", login: "Войти", logout: "Выйти", needName: "Войди, чтобы отслеживать прогресс", signHint: "Новое имя? Создадим его с этим паролем.", go2: "Дальше", memHint: "Знаю = 3 точки и больше. Без повторов точки гаснут", type: "Набор", typeD: "Видишь значение, пишешь слово (можно ромадзи)", dict: "Диктант", dictD: "Слышишь слово, пишешь его", where: "Где кошка?", whereD: "Слова места с картинками", check: "Проверить", typeHere: "пиши тут…", answer: "Ответ", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Поставь пароль на это имя", chPass: "Новый пароль", enterPass: "Имя защищено. Пароль:", wrongPass: "Неверный пароль", passSet: "Пароль сохранён", passShort: "Минимум 3 символа", ok: "ОК", lockedMsg: "Имя защищено: введи пароль на главной", synced: "Прогресс синхронизирован", progress: "Прогресс", known: "знаю", week: "за неделю", round: "Раунд", lvl: "Уровень", custom: "Часть слов выключена, результат не идёт в таблицу", words: "Слова", edit: "Редактировать слова", minNote: "Должно остаться минимум 4 слова", all: "Все", close: "Закрыть", oneSet: "Хотя бы один набор должен остаться", sub: "Тулзы для японского", name: "Твоё имя", namePh: "для таблицы лидеров", set: "Набор слов", modes: "Режимы",
       quiz: "Квиз", quizD: "Учить: 4 варианта, со звуком", match: "Пары", matchD: "Собери 6 пар на скорость",
       blitz: "Блиц 60", blitzD: "Максимум очков за 60 секунд, серии умножают", survival: "Выживание", survivalD: "3 жизни, всё быстрее и быстрее", setD: "Какие слова гонять во всех режимах",
       leaders: "Таблица лидеров", empty: "Пока пусто, будь первым", offline: "Таблица сейчас недоступна",
       time: "Время", score: "Очки", lives: "Жизни", streak: "Серия", again: "Ещё раз", home: "На главную",
       noname: "Впиши имя на главной, чтобы попасть в таблицу", saved: "Записано в таблицу", best: "Твой рекорд",
       retry: "Прогнать ошибки", next: "Дальше", slow: "Медленно", auto: "Сразу дальше, если верно", done: "Готово", err: "Ошибок", of: "из",
-      ear: "На слух", tapStart: "Нажми плитку, пошёл таймер", penalty: "Не та пара: +1 с", over: "Игра окончена", go: "Старт",
+      ear: "На слух", tapStart: "Нажми плитку, пошёл таймер", penalty: "+1 с", over: "Игра окончена", go: "Старт",
       nov: "Японский голос не найден: добавь японский в настройках озвучки.", nos: "Браузер не умеет озвучивать, открой в Chrome или Safari.",
       son: "Звук включён", soff: "Звук выключен", sec: "с"},
-    uk: {restart: "Перезапустити раунд", thinkFirst: "Спершу подумай", showOpts: "Показати варіанти", theme: "Тема", thAuto: "Авто", thLight: "Світла", thDark: "Темна", settings: "Налаштування", autoNext: "Далі автоматично", slowAudio: "Повільна озвучка", romajiOpt: "Підказки ромадзі", roundLen: "Довжина раунду", login: "Увійти", logout: "Вийти", needName: "Увійди, щоб відстежувати прогрес", signHint: "Нове імʼя? Створимо його з цим паролем.", go2: "Далі", memHint: "Знаю = 3 крапки й більше. Без повторів крапки гаснуть", type: "Набір", typeD: "Бачиш значення, пишеш слово (можна ромадзі)", dict: "Диктант", dictD: "Чуєш слово, пишеш його", where: "Де?", whereD: "Слова місця з картинками", check: "Перевірити", typeHere: "пиши тут…", answer: "Відповідь", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Постав пароль на це імʼя", chPass: "Новий пароль", enterPass: "Імʼя захищене. Пароль:", wrongPass: "Невірний пароль", passSet: "Пароль збережено", passShort: "Щонайменше 3 символи", ok: "ОК", lockedMsg: "Імʼя захищене: введи пароль на головній", synced: "Прогрес синхронізовано", progress: "Прогрес", known: "знаю", week: "за тиждень", round: "Раунд", lvl: "Рівень", custom: "Частину слів вимкнено, результат не йде в таблицю", words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
-      quiz: "Квіз", quizD: "Вчити: 4 варіанти, зі звуком", match: "Пари", matchD: "Збери 6 пар на швидкість",
-      blitz: "Бліц 60", blitzD: "Максимум очок за 60 секунд, серії множать", survival: "Виживання", survivalD: "3 життя, дедалі швидше", setD: "Які слова ганяти в усіх режимах",
+    uk: {voice: "Голос", iWasRight: "Зарахувати як правильно", restart: "Перезапустити раунд", thinkFirst: "Ховати варіанти, поки думаю", showOpts: "Показати варіанти", theme: "Тема", thAuto: "Авто", thLight: "Світла", thDark: "Темна", settings: "Налаштування", autoNext: "Далі автоматично", slowAudio: "Повільна озвучка", romajiOpt: "Підказки ромадзі", roundLen: "Довжина раунду", login: "Увійти", logout: "Вийти", needName: "Увійди, щоб відстежувати прогрес", signHint: "Нове імʼя: придумай пароль, і акаунт створиться. Існуюче імʼя: введи його пароль.", go2: "Далі", memHint: "У кожного слова до 5 крапок. Правильна відповідь додає одну (повільна, понад 7 с, не додає), помилка забирає дві. Вибором із варіантів слово доходить максимум до 3 крапок, для 4 і 5 його треба написати. Без повторів крапки гаснуть. Знаю = 3 крапки й більше.", type: "Набір", typeD: "Бачиш значення, пишеш японське слово. Ромадзі сам перетворюється на кану: kyou → きょう.", dict: "Диктант", dictD: "Чуєш слово, пишеш його. Натисни на динамік, щоб послухати ще раз.", where: "Де?", whereD: "Де кіт? Обери слово місця, яке відповідає малюнку.", check: "Перевірити", typeHere: "пиши тут…", answer: "Відповідь", catQ: "ねこは どこに いますか？", pass: "Пароль", setPass: "Постав пароль на це імʼя", chPass: "Новий пароль", enterPass: "Введи пароль для цього імені", wrongPass: "Невірний пароль", passSet: "Пароль збережено", passShort: "Щонайменше 3 символи", ok: "ОК", lockedMsg: "Імʼя захищене: введи пароль на головній", synced: "Прогрес синхронізовано", progress: "Прогрес", known: "знаю", week: "за тиждень", round: "Раунд", lvl: "Рівень", custom: "Частину слів вимкнено, результат не йде в таблицю", words: "Слова", edit: "Редагувати слова", minNote: "Має лишитися щонайменше 4 слова", all: "Усі", close: "Закрити", oneSet: "Хоча б один набір має лишитися", sub: "Інструменти для японської", name: "Твоє імʼя", namePh: "для таблиці лідерів", set: "Набір слів", modes: "Режими",
+      quiz: "Квіз", quizD: "Короткі раунди зі словами, які тобі найважливіше повторити. Обери правильну відповідь із 4.", match: "Пари", matchD: "Поєднай кожне японське слово з перекладом. Рахується час, хибна пара додає 1 секунду.",
+      blitz: "Бліц 60", blitzD: "60 секунд, якомога більше правильних відповідей. Кожні 3 поспіль піднімають множник (до ×4), помилка його скидає.", survival: "Виживання", survivalD: "3 життя. Таймер на кожне питання коротшає з кожною правильною відповіддю (з 8 до 3 секунд). Помилка або запізнення коштує життя.", setD: "Які слова використовують усі режими. Можна обрати кілька наборів і вимкнути окремі слова.",
       leaders: "Таблиця лідерів", empty: "Поки порожньо, будь першим", offline: "Таблиця зараз недоступна",
       time: "Час", score: "Очки", lives: "Життя", streak: "Серія", again: "Ще раз", home: "На головну",
       noname: "Впиши імʼя на головній, щоб потрапити в таблицю", saved: "Записано в таблицю", best: "Твій рекорд",
       retry: "Повторити помилки", next: "Далі", slow: "Повільно", auto: "Одразу далі, якщо правильно", done: "Готово", err: "Помилок", of: "з",
-      ear: "На слух", tapStart: "Натисни плитку, пішов таймер", penalty: "Не та пара: +1 с", over: "Гру завершено", go: "Старт",
+      ear: "На слух", tapStart: "Натисни плитку, пішов таймер", penalty: "+1 с", over: "Гру завершено", go: "Старт",
       nov: "Японський голос не знайдено: додай японську в налаштуваннях озвучення.", nos: "Браузер не вміє озвучувати, відкрий у Chrome або Safari.",
       son: "Звук увімкнено", soff: "Звук вимкнено", sec: "с"}
   };
@@ -79,12 +79,15 @@
 
   // Голос
   let voice = null;
-  const pickVoice = () => { if (!("speechSynthesis" in window)) return; const v = speechSynthesis.getVoices().filter(x => /^ja/i.test(x.lang)); voice = v.find(x => /google|natural|neural|premium|enhanced|kyoko|otoya|nanami/i.test(x.name)) || v[0] || null };
+  // Голос: лучшие японские голоса устройства по очкам (как в старой колоде), можно выбрать вручную в настройках
+  let voices = [];
+  const vScore = v => { const n = v.name; let s = 0; if (/natural|neural|online/i.test(n)) s += 50; if (/premium|enhanced|улучш|высок/i.test(n)) s += 40; if (/google/i.test(n)) s += 30; if (/nanami|keita|aoi|daichi|mayu|naoki|shiori/i.test(n)) s += 20; if (/kyoko|otoya|o-ren|hattori/i.test(n)) s += 10; if (/haruka|ayumi|ichiro|sayaka|desktop|compact/i.test(n)) s -= 20; if (v.localService === false) s += 5; return s };
+  const pickVoice = () => { if (!("speechSynthesis" in window)) return; voices = speechSynthesis.getVoices().filter(x => /^ja/i.test(x.lang)).sort((a, b) => vScore(b) - vScore(a)); const want = LS.get("voice", ""); voice = voices.find(v => v.voiceURI === want) || voices[0] || null };
   if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice }
   function speak(s, force) {
     if (!st.sound && !force) return;
     if (!("speechSynthesis" in window)) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .3 : 1; speechSynthesis.speak(u) } catch (e) {}
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow ? .5 : .9; speechSynthesis.speak(u) } catch (e) {}
   }
 
   const say = (w, force) => speak(w[3] || w[0], force);
@@ -213,6 +216,9 @@
   // Запись ответа. info: {mode: "mc" | "type", ms: время ответа, picked: какое слово выбрал вместо верного, shown: показанные варианты}
   // Ошибки запоминаются как личные путаницы пары слов, верные ответы их постепенно гасят.
   function record(w, ok, info = {}) {
+    const keys = [w[0], info.picked && info.picked[0]].filter(Boolean), prev = {};
+    for (const k of keys) prev[k] = stats[k] ? JSON.stringify(stats[k]) : null;
+    const undo = () => { for (const k of keys) { if (prev[k] === null) delete stats[k]; else stats[k] = JSON.parse(prev[k]) } LS.set(SK(), stats) };
     const r = migrate(stats[w[0]] || {c: 0, x: 0});
     M.update(r, ok, info);
     ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
@@ -223,6 +229,7 @@
     }
     if (ok && r.conf && info.shown) for (const x of info.shown) if (r.conf[x[0]]) { r.conf[x[0]] -= 1; if (r.conf[x[0]] <= 0) delete r.conf[x[0]] }
     stats[w[0]] = r; LS.set(SK(), stats); snapshot(); if (typeof push === "function") push();
+    return undo;
   }
   function trend(set) {
     const h = getHist(), keys = Object.keys(h).sort(), now = known(set);
@@ -236,7 +243,7 @@
   // (глагол к глаголу, число к числу), похожие звуки и длина. Иначе ответ угадывается без знания слова.
   const SET_OF = {};
   for (const set of SETS) for (const w of set.words) if (!SET_OF[w[0]]) SET_OF[w[0]] = set.id;
-  const kind = w => /^to /.test(w[1].en) ? "verb" : /^[\d ]+$/.test(w[1].en) ? "num" : SET_OF[w[0]] === "kanji" ? "kanji" : SET_OF[w[0]] === "phrases" ? "phrase" : SET_OF[w[0]] === "days" ? "day" : "noun";
+  const kind = w => /^to /.test(w[1].en) ? "verb" : SET_OF[w[0]] === "numbers" ? "num" : SET_OF[w[0]] === "kanji" ? "kanji" : SET_OF[w[0]] === "phrases" ? "phrase" : SET_OF[w[0]] === "days" ? "day" : "noun";
   // Созвучие: совпадающие слоги на тех же местах (с начала и с конца) + общие слоги
   function soundSim(a, b) {
     const A = [...a], B = [...b]; let s = 0;
@@ -257,7 +264,7 @@
     // 2. Созвучные: сложность растёт с уровнем слова (новое — без подлянок, выученное — злые варианты)
     const r = Math.random();
     const wantSound = out.length + (lv <= 1 ? 0 : lv >= 4 ? (r < .5 ? 1 : 2) : (r < .25 ? 0 : r < .75 ? 1 : 2));
-    const sounds = cand.map(x => [soundSim(w[0], x[0]) + (pool.includes(x) ? 1 : 0) + Math.random(), x]).filter(([v]) => v >= 3).sort((a, b) => b[0] - a[0]).map(p => p[1]);
+    const sounds = cand.map(x => [soundSim(w[0], x[0]) + (pool.includes(x) ? 1 : 0) + (kind(x) === k ? 2 : -3) + Math.random(), x]).filter(([v]) => v >= 3).sort((a, b) => b[0] - a[0]).map(p => p[1]);
     for (const x of sounds) { if (out.length >= Math.min(n, wantSound)) break; add(x) }
     // 3. Остальное из темы: тот же тип слова, выбранные наборы, тот же набор
     const topic = x => (kind(x) === k ? 6 : 0) + (pool.includes(x) ? 5 : 0) + (SET_OF[x[0]] === SET_OF[w[0]] ? 3 : 0) + Math.random() * 2.5;
@@ -283,6 +290,7 @@
       const draw = () => {
         pop.innerHTML = `<div class="ttl">${esc(t("settings"))}</div>${tg("auto", "autoNext")}${tg("think", "thinkFirst")}${tg("slow", "slowAudio")}${tg("romaji", "romajiOpt")}
           <div class="rl"><span>${esc(t("roundLen"))}</span><div class="seg2">${[10, 20].map(n => `<button data-r="${n}" aria-pressed="${st.round === n}">${n}</button>`).join("")}</div></div>
+          ${voices.length > 1 ? `<div class="rl"><span>${esc(t("voice"))}</span><select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select></div>` : ""}
           <div class="rl"><span>${esc(t("theme"))}</span><div class="seg2 th">${[["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(([v, k]) => `<button data-th="${v}" aria-pressed="${st.theme === v}">${esc(t(k))}</button>`).join("")}</div></div>`;
       };
       const btn = el.querySelector("#cfg");
@@ -296,11 +304,13 @@
         if (th) { st.theme = th.dataset.th; LS.set("theme", st.theme); applyTheme(); draw() }
         if ((b || r) && window.onSettings) window.onSettings();
       });
+      pop.addEventListener("change", e => { if (e.target.id === "vsel") { voice = voices.find(v => v.voiceURI === e.target.value) || voice; LS.set("voice", e.target.value); speak("こんにちは、ラーメンを ください", true) } });
       document.addEventListener("click", () => { pop.hidden = true });
     }
     const paint = () => {
       document.documentElement.lang = st.lang;
       el.querySelector("#ttl").textContent = titleKey ? t(titleKey) : "";
+      if (titleKey && T.en[titleKey + "D"]) info(el.querySelector("#ttl"), titleKey + "D");
       el.querySelector("#lang").value = st.lang;
       const b = el.querySelector("#snd"); b.innerHTML = st.sound ? SPK : MUTE; b.classList.toggle("off", !st.sound); b.title = st.sound ? t("son") : t("soff"); b.setAttribute("aria-label", b.title);
     };
@@ -312,16 +322,29 @@
   }
 
   // Обратный отсчёт 5 секунд перед игрой. Возвращает функцию отмены (для «перезапустить раунд»).
-  function countdown(done) {
-    const ov = document.createElement("div"); ov.className = "cd"; document.body.appendChild(ov);
+  // Обратный отсчёт 5 секунд перед игрой, без затемнения: onTick(n) показывает число там, где удобно странице.
+  // Возвращает функцию отмены (для «перезапустить раунд»).
+  function countdown(done, onTick) {
     let n = 5, stopped = false;
-    const step = () => {
-      if (stopped) return;
-      if (n === 0) { ov.innerHTML = `<b class="jp">はじめ</b>`; setTimeout(() => { if (stopped) return; ov.remove(); done() }, 450); return }
-      ov.innerHTML = `<b>${n}</b>`; n--; setTimeout(step, 1000);
-    };
+    const step = () => { if (stopped) return; if (n === 0) { done(); return } onTick && onTick(n); n--; setTimeout(step, 1000) };
     step();
-    return () => { stopped = true; ov.remove() };
+    return () => { stopped = true };
+  }
+
+  // 注 — маленькая кнопка «примечание» вместо текстовых пояснений (так помечают сноски в японских текстах)
+  let chuTip = null;
+  function info(host, key, before) {
+    if (!chuTip) { chuTip = document.createElement("div"); chuTip.className = "chutip"; chuTip.hidden = true; chuTip.setAttribute("role", "tooltip"); document.body.appendChild(chuTip); document.addEventListener("click", () => { chuTip.hidden = true }) }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chu"; b.textContent = "注"; b.setAttribute("aria-label", t(key));
+    b.onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (!chuTip.hidden && chuTip.dataset.k === key) { chuTip.hidden = true; return }
+      chuTip.textContent = t(key); chuTip.dataset.k = key; const r = b.getBoundingClientRect();
+      chuTip.style.top = (r.bottom + scrollY + 6) + "px"; chuTip.style.left = Math.max(8, Math.min(r.left + scrollX - 10, innerWidth - 248)) + "px"; chuTip.hidden = false;
+    };
+    before ? host.prepend(b) : host.appendChild(b);
+    return b;
   }
 
   // Таблица лидеров (Supabase REST)
@@ -425,7 +448,7 @@
 
   setTimeout(login, 0);
 
-  window.NH = {LS, T, st, t, esc, toRomaji, ro, countdown, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,
+  window.NH = {LS, T, st, t, esc, toRomaji, ro, countdown, info, shuffle, speak, say, SPK, SETS, MIN, words, toggleSet, setWord, countOn, isOff: (id, w) => st.off.has(key(id, w)), boardKey, pick, record, distractors, recall, lvl, known, trend, mean, question, header, top, drawBoard, finish, fmt,
     // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем, занятое — только с верным паролем.
     async signIn(name, pass) {
       name = name.trim().slice(0, 20);

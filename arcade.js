@@ -27,9 +27,8 @@ window.arcade = function (opts) {
   function startScreen() {
     if (run) run.over = true;
     run = null; opts.stop && opts.stop(); opts.paint(null);
-    $("card").innerHTML = `<div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div>`;
     if (cancel) cancel();
-    cancel = NH.countdown(() => { cancel = null; begin() });
+    cancel = NH.countdown(() => { cancel = null; begin() }, n => { $("card").innerHTML = `<div class="cnt" style="margin:60px 0">${n}</div>` });
   }
   function begin() { run = opts.init(); opts.paint(run); ask() }
   function end() {

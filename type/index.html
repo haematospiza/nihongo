@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073010">
+<link rel="stylesheet" href="../common.css?v=1797073765">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -22,6 +22,8 @@ form{display:flex;gap:8px;margin-top:24px}
 .res .ok{color:var(--ok)}.res .bad{color:var(--red)}
 .list{text-align:left;margin-top:14px}
 .list div{padding:6px 0;border-bottom:1px solid var(--line)}
+.right{margin-top:10px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px}
+.right:hover{color:var(--ink);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -32,10 +34,10 @@ form{display:flex;gap:8px;margin-top:24px}
 <div class="card" id="card"></div>
 <button class="btn" id="next" hidden></button>
 </div>
-<script src="../config.js?v=1797073010"></script>
-<script src="../words.js?v=1797073010"></script>
-<script src="../common.js?v=1797073010"></script>
-<script src="../romaji.js?v=1797073010"></script>
+<script src="../config.js?v=1797073765"></script>
+<script src="../words.js?v=1797073765"></script>
+<script src="../common.js?v=1797073765"></script>
+<script src="../romaji.js?v=1797073765"></script>
 <script>
 {
 const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
@@ -74,8 +76,20 @@ function check() {
   NH.say(cur);
   // Если написал другое существующее слово, это путаница пары
   const picked = ok ? null : NH.words().find(x => x !== cur && kanaOnly(target(x)) && romaji.same(v, target(x)));
-  if (!miss.has(cur)) NH.record(cur, ok, {mode: "type", ms: performance.now() - t0, picked});
-  if (!ok) { miss.add(cur); queue.push(cur); total++ }
+  const wasNew = !miss.has(cur), ms = performance.now() - t0;
+  const undo = wasNew ? NH.record(cur, ok, {mode: "type", ms, picked}) : null;
+  if (!ok) {
+    miss.add(cur); queue.push(cur); total++;
+    // «Я был прав»: опечатка или другой верный вариант — отменить ошибку и засчитать как верный
+    const b = document.createElement("button"); b.className = "right"; b.textContent = t("iWasRight");
+    b.onclick = () => {
+      if (undo) { undo(); NH.record(cur, true, {mode: "type", ms}) }
+      miss.delete(cur); queue.splice(queue.lastIndexOf(cur), 1); total--;
+      $("prog").style.width = (done / total * 100) + "%";
+      $("in").classList.replace("bad", "ok"); $("res").querySelector(".big2").classList.replace("bad", "ok"); b.remove();
+    };
+    $("res").appendChild(b);
+  }
   done++; $("prog").style.width = (done / total * 100) + "%";
   if (ok && NH.st.auto) timer = setTimeout(next, 1000); else { $("next").hidden = false; $("next").focus() }
 }

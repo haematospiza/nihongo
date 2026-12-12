@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survival · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797073010">
-<style>.card{min-height:300px}#hearts{color:var(--red);letter-spacing:2px;font-size:20px}</style>
+<link rel="stylesheet" href="../common.css?v=1797073765">
+<style>.card{min-height:300px}#hearts{display:inline-flex;gap:3px;vertical-align:-3px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -14,10 +14,10 @@
 <div class="bar"><i id="prog" style="width:100%"></i></div>
 <div class="card" id="card"></div>
 </div>
-<script src="../config.js?v=1797073010"></script>
-<script src="../words.js?v=1797073010"></script>
-<script src="../common.js?v=1797073010"></script>
-<script src="../arcade.js?v=1797073010"></script>
+<script src="../config.js?v=1797073765"></script>
+<script src="../words.js?v=1797073765"></script>
+<script src="../common.js?v=1797073765"></script>
+<script src="../arcade.js?v=1797073765"></script>
 <script>
 {
 const $ = id => document.getElementById(id), {t} = NH;
@@ -43,7 +43,9 @@ const g = arcade({
   },
   paint(r) {
     $("llives").textContent = t("lives"); $("lscore").textContent = t("score");
-    $("hearts").textContent = "♥".repeat(r ? r.lives : 3) + "♡".repeat(3 - (r ? r.lives : 3));
+    // Жизни рисуем SVG, а не символом ♥ — иначе на телефонах он превращается в эмодзи
+    const H = f => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2.1 0 3.6 1.2 4.5 2.6C11.9 6.2 13.4 5 15.5 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z" fill="${f ? "var(--red)" : "none"}" stroke="var(--red)" stroke-width="2"/></svg>`;
+    const lv = r ? r.lives : 3; $("hearts").innerHTML = H(1).repeat(lv) + H(0).repeat(3 - lv); $("hearts").setAttribute("aria-label", lv + " / 3");
     $("score").textContent = r ? r.score : 0;
     if (!r) $("prog").style.width = "100%";
   }
