@@ -132,8 +132,7 @@ svg.i{width:20px;height:20px}
 .pre{display:flex;flex-direction:column;gap:14px;padding:6px 0}
 .prr{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}
 .prr > span{font-size:14px;color:var(--mute)}
-/* Скрытая кнопка сценариев и подпись сценария */
-#dbgb{position:fixed;right:0;bottom:0;width:40px;height:40px;opacity:0;border:0;background:none;padding:0;cursor:default}
+/* Подпись сценария ловушек (режим проверки) */
 .dbg{position:absolute;left:12px;bottom:8px;font-size:11px;color:var(--mute);opacity:.7;font-family:ui-monospace,monospace}
 /* Плитки действий в конце раунда и игры */
 .acts{display:grid;gap:8px;margin-top:20px}

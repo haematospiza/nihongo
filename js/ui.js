@@ -3,7 +3,7 @@
   const {LS, st, t, T, esc, ICON, ACCENTS, applyTheme} = NH;
 
   // 注: маленькая кнопка «примечание» вместо текстовых пояснений (так помечают сноски в японских текстах)
-  let tip = null;
+  let tip = null, taps = 0, tapT = null;
   function info(host, key, before) {
     if (!tip) {
       tip = document.createElement("div"); tip.className = "chutip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
@@ -13,8 +13,12 @@
     b.type = "button"; b.className = "chu"; b.textContent = "注"; b.setAttribute("aria-label", t(key));
     b.onclick = e => {
       e.preventDefault(); e.stopPropagation();
-      if (!tip.hidden && tip.dataset.k === key) { tip.hidden = true; return }
-      tip.textContent = t(key); tip.dataset.k = key; const r = b.getBoundingClientRect();
+      // 5 кликов подряд по 注: режим проверки (подпись сценария ловушек под вопросом)
+      clearTimeout(tapT); tapT = setTimeout(() => { taps = 0 }, 1500);
+      let text = t(key);
+      if (++taps >= 5) { taps = 0; st.debug = !st.debug; LS.set("debug", st.debug); text = "debug " + (st.debug ? "on" : "off"); if (window.onSettings) window.onSettings() }
+      else if (!tip.hidden && tip.dataset.k === key && taps < 2) { tip.hidden = true; return }
+      tip.textContent = text; tip.dataset.k = key; const r = b.getBoundingClientRect();
       tip.style.top = (r.bottom + scrollY + 6) + "px"; tip.style.left = Math.max(8, Math.min(r.left + scrollX - 10, innerWidth - 248)) + "px"; tip.hidden = false;
     };
     before ? host.prepend(b) : host.appendChild(b);

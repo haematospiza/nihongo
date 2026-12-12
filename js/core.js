@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-60";
+  const VERSION = "0.0-61";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -119,14 +119,11 @@
   const hush = () => { if (canSpeak) speechSynthesis.cancel() };
 
   // Версия сайта мелко внизу каждой страницы: видно, долетело ли обновление
-  // Справа внизу невидимая кнопка: показывает под вопросом, какой сценарий ловушек выпал (для проверки)
+  // Режим проверки: под вопросом видно, какой сценарий ловушек выпал. Включается 5 кликами по 注 (см. ui.js)
   st.debug = LS.get("debug", false);
   const ver = () => {
     if (document.getElementById("ver")) return;
     const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v);
-    const d = document.createElement("button"); d.id = "dbgb"; d.setAttribute("aria-hidden", "true"); d.tabIndex = -1;
-    d.onclick = e => { e.stopPropagation(); st.debug = !st.debug; LS.set("debug", st.debug); if (window.onSettings) window.onSettings() };
-    document.body.appendChild(d);
   };
   const tag = opts => st.debug && opts && opts.scenario ? `<div class="dbg">${opts.scenario}</div>` : "";
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
