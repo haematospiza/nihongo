@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survival · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797067822">
+<link rel="stylesheet" href="../common.css?v=1797073010">
 <style>.card{min-height:300px}#hearts{color:var(--red);letter-spacing:2px;font-size:20px}</style>
 </head>
 <body>
@@ -14,10 +14,10 @@
 <div class="bar"><i id="prog" style="width:100%"></i></div>
 <div class="card" id="card"></div>
 </div>
-<script src="../config.js?v=1797067822"></script>
-<script src="../words.js?v=1797067822"></script>
-<script src="../common.js?v=1797067822"></script>
-<script src="../arcade.js?v=1797067822"></script>
+<script src="../config.js?v=1797073010"></script>
+<script src="../words.js?v=1797073010"></script>
+<script src="../common.js?v=1797073010"></script>
+<script src="../arcade.js?v=1797073010"></script>
 <script>
 {
 const $ = id => document.getElementById(id), {t} = NH;
@@ -26,6 +26,7 @@ const limit = s => Math.max(3000, 8000 - s * 250);
 const g = arcade({
   mode: "survival",
   init() { return {score: 0, lives: 3, over: false} },
+  stop() { clearInterval(tick) },
   onAsk(r) {
     clearInterval(tick); const t0 = performance.now(), L = limit(r.score);
     tick = setInterval(() => {
@@ -37,7 +38,7 @@ const g = arcade({
     clearInterval(tick);
     if (ok) r.score++; else r.lives--;
     this.paint(r);
-    if (r.lives <= 0) setTimeout(() => g.end(), 900);
+    if (r.lives <= 0) setTimeout(() => { if (g.run === r) g.end() }, 900);
     if (r.lives <= 0) r.over = true;
   },
   paint(r) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797067822">
+<link rel="stylesheet" href="../common.css?v=1797073010">
 <style>
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;border:0;background:transparent;border-radius:8px;height:36px;font-size:14px;color:var(--mute)}
@@ -32,10 +32,10 @@ form{display:flex;gap:8px;margin-top:24px}
 <div class="card" id="card"></div>
 <button class="btn" id="next" hidden></button>
 </div>
-<script src="../config.js?v=1797067822"></script>
-<script src="../words.js?v=1797067822"></script>
-<script src="../common.js?v=1797067822"></script>
-<script src="../romaji.js?v=1797067822"></script>
+<script src="../config.js?v=1797073010"></script>
+<script src="../words.js?v=1797073010"></script>
+<script src="../common.js?v=1797073010"></script>
+<script src="../romaji.js?v=1797073010"></script>
 <script>
 {
 const {t, esc, mean, shuffle, SPK} = NH, $ = id => document.getElementById(id);
@@ -99,6 +99,7 @@ $("modes").addEventListener("click", e => {
   if (cur && !answered) { render(); if (mode === "dict") NH.say(cur, true) }
 });
 NH.header($("top"), mode, true);
+window.onRestart = () => start();
 window.onLang = () => { labels(); if (cur && !answered) render(); else if (!cur) end() };
 labels(); start();
 }

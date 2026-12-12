@@ -64,3 +64,9 @@ svg.i{width:20px;height:20px}
 .seg2.th button{width:auto;padding:0 8px;font-size:13px}
 .reveal{display:block;width:100%;margin-top:22px;min-height:58px;border-radius:12px;border:1px dashed var(--mute);background:transparent;color:var(--mute);font-size:16px;font-weight:600}
 .reveal:hover{color:var(--ink);border-color:var(--ink)}
+#rst{height:36px;width:36px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mute)}
+#rst svg{width:18px;height:18px}
+.cd{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent);pointer-events:none}
+.cd b{font-size:120px;line-height:1;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;animation:cdpop .9s ease-out}
+.cd b.jp{font-size:64px}
+@keyframes cdpop{from{transform:scale(1.4);opacity:.2}to{transform:scale(1);opacity:1}}

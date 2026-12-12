@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pairs · 日本語</title>
-<link rel="stylesheet" href="../common.css?v=1797067822">
+<link rel="stylesheet" href="../common.css?v=1797073010">
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .tl{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px;font-weight:600;padding:8px;line-height:1.25;transition:opacity .25s,transform .1s}
@@ -12,6 +12,7 @@
 .tl.sel{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .tl.bad{background:var(--red);border-color:var(--red);color:#fff}
 .tl.gone{opacity:0;pointer-events:none}
+.grid.wait .tl{filter:blur(6px);pointer-events:none}
 .hint{text-align:center;color:var(--mute);font-size:14px;margin-top:12px;min-height:22px}
 .setn{color:var(--mute);font-size:14px;margin-top:6px}
 </style>
@@ -22,13 +23,13 @@
 <div class="stats"><span><span id="ltime"></span> <b id="clock">0.0</b></span><span id="pairs"></span></div>
 <div id="game"></div>
 </div>
-<script src="../config.js?v=1797067822"></script>
-<script src="../words.js?v=1797067822"></script>
-<script src="../common.js?v=1797067822"></script>
+<script src="../config.js?v=1797073010"></script>
+<script src="../words.js?v=1797073010"></script>
+<script src="../common.js?v=1797073010"></script>
 <script>
 {
 const {t, esc, mean, shuffle, speak} = NH, $ = id => document.getElementById(id);
-let N = 6, tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
+let cancel = null, N = 6, tiles = [], sel = null, left = 0, t0 = 0, pen = 0, tick = null, busy = false;
 
 const now = () => t0 ? performance.now() - t0 + pen : 0;
 const show = () => { $("clock").textContent = (now() / 1000).toFixed(1) };
@@ -38,14 +39,15 @@ function start() {
   const pick = NH.pick(NH.words(), 6);
   left = N = pick.length;
   tiles = shuffle(pick.flatMap((w, i) => [{k: i, jp: true, w}, {k: i, jp: false, w}]));
-  $("game").innerHTML = `<div class="grid">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${x.jp ? esc(x.w[0]) + NH.ro(x.w[0]) : esc(mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
+  $("game").innerHTML = `<div class="grid wait">${tiles.map((x, i) => `<button class="tl ${x.jp ? "jp" : ""}" data-i="${i}">${x.jp ? esc(x.w[0]) + NH.ro(x.w[0]) : esc(mean(x.w))}</button>`).join("")}</div><div class="hint" id="hint"></div>`;
   show(); paint();
+  if (cancel) cancel();
+  cancel = NH.countdown(() => { cancel = null; document.querySelector(".grid").classList.remove("wait"); t0 = performance.now(); tick = setInterval(show, 100) });
 }
 function paint() { $("ltime").textContent = t("time"); $("pairs").textContent = `${N - left} / ${N}` }
 function click(i) {
-  if (busy) return;
+  if (busy || !t0) return;
   const x = tiles[i], b = document.querySelector(`.tl[data-i="${i}"]`);
-  if (!t0) { t0 = performance.now(); tick = setInterval(show, 100); $("hint").textContent = "" }
   if (x.jp) NH.say(x.w);
   if (!sel) { sel = {i, x, b}; b.classList.add("sel"); return }
   if (sel.i === i) { b.classList.remove("sel"); sel = null; return }
@@ -68,7 +70,8 @@ function win() {
 $("game").addEventListener("click", e => { const b = e.target.closest(".tl"); if (b) click(+b.dataset.i) });
 NH.header($("top"), "match", true);
 window.onSettings = () => document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (x.jp) b.innerHTML = esc(x.w[0]) + NH.ro(x.w[0]) });
-window.onLang = () => { paint(); if (left && !t0) start(); else document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (!x.jp) b.textContent = mean(x.w) }) };
+window.onRestart = start;
+window.onLang = () => { paint(); document.querySelectorAll(".tl").forEach(b => { const x = tiles[+b.dataset.i]; if (!x.jp) b.textContent = mean(x.w) }) };
 start();
 }
 </script>

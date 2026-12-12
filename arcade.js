@@ -21,22 +21,26 @@ window.arcade = function (opts) {
     NH.record(q.w, ok, {mode: "mc", ms: performance.now() - t0, picked: i >= 0 && !ok ? q.opts[i] : null, shown: q.opts});
     opts.onAnswer(run, ok);
     if (run.over) return;
-    setTimeout(() => { if (!run.over) ask() }, ok ? 280 : 900);
+    const r = run; setTimeout(() => { if (run === r && !r.over) ask() }, ok ? 280 : 900);
   }
+  let cancel = null;
   function startScreen() {
-    run = null;
-    $("card").innerHTML = `<div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div><button class="btn red" id="go">${esc(t("go"))}</button>`;
-    $("go").onclick = begin;
+    if (run) run.over = true;
+    run = null; opts.stop && opts.stop(); opts.paint(null);
+    $("card").innerHTML = `<div class="big" style="margin:14px 0">${esc(t(opts.mode))}</div><div class="mute">${esc(t(opts.mode + "D"))}</div>`;
+    if (cancel) cancel();
+    cancel = NH.countdown(() => { cancel = null; begin() });
   }
   function begin() { run = opts.init(); opts.paint(run); ask() }
   function end() {
     run.over = true;
-    NH.finish($("card"), opts.mode, run.score, String(run.score), begin);
+    NH.finish($("card"), opts.mode, run.score, String(run.score), startScreen);
   }
   $("card").addEventListener("click", e => { const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
   document.addEventListener("keydown", e => { if (!e.target.closest("select,input") && /^[1-4]$/.test(e.key)) answer(+e.key - 1) });
   NH.header($("top"), opts.mode, true);
-  window.onLang = () => { opts.paint(run); if (!run) startScreen() };
+  window.onLang = () => { opts.paint(run) };
+  window.onRestart = startScreen;
   opts.paint(null); startScreen();
   return {end, timeout: () => answer(-1), get run() { return run }};
 };
