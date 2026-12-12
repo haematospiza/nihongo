@@ -1,0 +1,22 @@
+# Будит Supabase раз в 3 дня, чтобы бесплатный проект не ушёл в паузу (пауза — после недели без активности).
+# Делает один безобидный запрос: «прочитать прогресс» несуществующего игрока. Ничего не пишет.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # каждые 3 дня в 06:17 UTC
+  workflow_dispatch:          # можно запустить руками: Actions → Keep Supabase awake → Run workflow
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' config.js | head -1)
+          KEY=$(grep -oE '(sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9._-]+)' config.js | head -1)
+          curl -fsS -X POST "$URL/rest/v1/rpc/load_progress" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" \
+            -d '{"p_name":"__keepalive__","p_pass":""}'
+          echo
