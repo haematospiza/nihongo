@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-67";
+  const VERSION = "0.0-71";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -140,6 +140,11 @@
   };
   const tag = opts => st.debug && opts && opts.scenario ? `<div class="dbg">${opts.scenario}</div>` : "";
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
+
+  // Сайт хранит свои файлы на устройстве (sw.js в корне): открывается при плохой связи и без интернета
+  try { sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  const root = (document.currentScript && document.currentScript.src || "").replace(/js\/core\.js.*$/, "");
+  if ("serviceWorker" in navigator && root && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register(root + "sw.js").catch(() => {});
 
   window.NH = {VERSION, LS, st, T, t, mean, esc, shuffle, plural, tag, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
     speak, say, hush, setVoice, voices: () => voices, voice: () => voice};

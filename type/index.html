@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing · 日本語</title>
-<link rel="stylesheet" href="../css/site.css?v=0.0-67">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-title" content="日本語">
+<link rel="stylesheet" href="../css/site.css?v=0.0-71">
 </head>
 <body>
 <div class="wrap">
@@ -14,15 +20,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-67"></script>
-<script src="../data/words.js?v=0.0-67"></script>
-<script src="../js/strings.js?v=0.0-67"></script>
-<script src="../js/core.js?v=0.0-67"></script>
-<script src="../js/memory.js?v=0.0-67"></script>
-<script src="../js/sync.js?v=0.0-67"></script>
-<script src="../js/ui.js?v=0.0-67"></script>
-<script src="../js/round.js?v=0.0-67"></script>
-<script src="../js/romaji.js?v=0.0-67"></script>
+<script src="../config.js?v=0.0-71"></script>
+<script src="../data/words.js?v=0.0-71"></script>
+<script src="../js/strings.js?v=0.0-71"></script>
+<script src="../js/core.js?v=0.0-71"></script>
+<script src="../js/memory.js?v=0.0-71"></script>
+<script src="../js/sync.js?v=0.0-71"></script>
+<script src="../js/ui.js?v=0.0-71"></script>
+<script src="../js/round.js?v=0.0-71"></script>
+<script src="../js/romaji.js?v=0.0-71"></script>
 <script>
 {
 // Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
@@ -75,6 +81,13 @@ NH.header($("top"), mode, true);
 window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 R.labels(); R.pre();
 }
+</script>
+<script>
+// Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
+window.NH || (function () {
+  try { if (!sessionStorage.getItem("nh-reloaded")) { sessionStorage.setItem("nh-reloaded", "1"); return location.reload() } sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  document.body.insertAdjacentHTML("afterbegin", '<div class="wrap" style="text-align:center;padding-top:30vh"><p style="color:#a59c8e">No connection</p><a class="btn red" href="" style="max-width:220px;margin:12px auto">Reload</a></div>');
+})();
 </script>
 </body>
 </html>

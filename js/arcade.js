@@ -22,7 +22,7 @@ window.arcade = function (opts) {
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
     if (q.dir === "tr" || !ok) NH.say(q.w);
-    NH.record(q.w, ok, {mode: "mc", ms: performance.now() - t0, picked: i >= 0 && !ok ? q.opts[i] : null, shown: q.opts});
+    NH.record(q.w, ok, {mode: "mc", dir: q.dir, ms: performance.now() - t0, picked: i >= 0 && !ok ? q.opts[i] : null, shown: q.opts});
     opts.onAnswer(run, ok);
     if (run.over) return;
     const r = run; setTimeout(() => { if (run === r && !r.over) ask() }, ok ? 280 : 900);

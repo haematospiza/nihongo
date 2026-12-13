@@ -51,7 +51,7 @@ window.NH_STRINGS = (() => {
     progress: ["Progress", "Прогрес"],
     week: ["this week", "за тиждень"],
     lvl: ["Level", "Рівень"],
-    memHint: ["Every word has up to 5 dots. A right answer adds one (a slow one, over 7 s, doesn't), a mistake takes two away. Choosing from options gets a word to 3 dots at most; for 4 and 5 you have to type it. Dots fade if you don't review. Known = 3 dots or more.", "У кожного слова до 5 крапок. Правильна відповідь додає одну (повільна, понад 7 с, не додає), помилка забирає дві. Вибором із варіантів слово доходить максимум до 3 крапок, для 4 і 5 його треба написати. Без повторів крапки гаснуть. Знаю = 3 крапки й більше."],
+    memHint: ["Every word has up to 5 dots. A right answer adds one (a slow one, over 7 s, doesn't), a mistake takes two away. How far an answer can take a word: picking the meaning of a Japanese word up to 2, picking the Japanese word up to 3, by ear up to 4, typing it yourself up to 5. Dots fade if you don't review. Known = 3 dots or more.", "У кожного слова до 5 крапок. Правильна відповідь додає одну (повільна, довше 7 с, не додає), помилка забирає дві. Наскільки далеко веде відповідь: вибрав переклад японського слова до 2, вибрав японське слово до 3, на слух до 4, написав сам до 5. Крапки згасають, якщо не повторювати. Знаю = 3 крапки і більше."],
     needName: ["Log in to track your progress", "Увійди, щоб відстежувати прогрес"],
     allSets: ["All sets", "Усі набори"],
     nSets: ["{n} sets", "{n} {набір|набори|наборів}"],

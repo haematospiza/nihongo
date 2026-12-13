@@ -15,7 +15,7 @@
 NH.round = function (o) {
   const {t, esc, st} = NH, $ = id => document.getElementById(id);
   const pool = () => typeof o.pool === "function" ? o.pool() : o.pool;
-  let queue = [], miss = new Set(), again = new Map(), seen = new Set(), recent = [], done = 0, total = 0, size = 0, timer = null, endless = false, cfg = null;
+  let queue = [], miss = new Set(), again = new Map(), tries = new Map(), seen = new Set(), recent = [], done = 0, total = 0, size = 0, timer = null, endless = false, cfg = null;
   const R = {cur: null, answered: false, t0: 0};
 
   const bar = () => { $("prog").style.width = (total ? done / total * 100 : 0) + "%" };
@@ -54,7 +54,7 @@ NH.round = function (o) {
     if (check) return s;
     clearTimeout(timer);
     cfg = s.cfg; if (o.setup) o.setup(cfg);
-    queue = q; miss = new Set(get(s.miss)); seen = new Set(get(s.seen)); recent = [];
+    queue = q; miss = new Set(get(s.miss)); again = new Map(); tries = new Map(); seen = new Set(get(s.seen)); recent = [];
     done = s.done || 0; total = Math.max(s.total || 0, done + queue.length); size = s.size || total; endless = !!s.endless;
     $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
@@ -70,7 +70,7 @@ NH.round = function (o) {
     endless = !words && cfg.n === 0;
     const W = pool();
     queue = words ? NH.shuffle(words) : NH.pick(W, Math.min(endless ? 3 : cfg.n, W.length));
-    total = size = queue.length; done = 0; miss = new Set(); again = new Map(); seen = new Set(); recent = [];
+    total = size = queue.length; done = 0; miss = new Set(); again = new Map(); tries = new Map(); seen = new Set(); recent = [];
     $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
   };
@@ -90,11 +90,14 @@ NH.round = function (o) {
   // Повтор ошибки с растущим зазором (как в Anki при обучении): ошибся, и слово вернётся через 3–4 карточки,
   // ответил на повторе верно, и оно придёт ещё раз через 8–12 для закрепления. Снова ошибся: опять 3–4.
   // Если до конца раунда меньше карточек, слово встаёт в конец.
-  const later = (w, a, b) => { queue.splice(Math.min(queue.length, a + Math.floor(Math.random() * (b - a + 1))), 0, w); total++ };
+  // Не душим: за раунд слово возвращается не больше 2 раз. Дальше оно просто попадает в список ошибок,
+  // а по весам придёт снова в следующих раундах. Закрепление (второй повтор) только если есть зазор.
+  const later = (w, a, b) => { tries.set(w, (tries.get(w) || 0) + 1); queue.splice(Math.min(queue.length, a + Math.floor(Math.random() * (b - a + 1))), 0, w); total++ };
+  const canRetry = w => (tries.get(w) || 0) < 2;
   R.answer = ok => {
     const w = R.cur, step = again.get(w) || 0;
-    if (!ok) { miss.add(w); again.set(w, 1); later(w, 3, 4) }
-    else if (step === 1) { again.set(w, 2); later(w, 8, 12) }
+    if (!ok) { miss.add(w); if (canRetry(w)) { again.set(w, 1); later(w, 3, 4) } else again.delete(w) }
+    else if (step === 1 && canRetry(w) && (endless || queue.length >= 3)) { again.set(w, 2); later(w, 8, 12) }
     else again.delete(w);
     done++; bar(); labels(); save();
     if (ok && st.auto) timer = setTimeout(next, o.autoMs || 1100);
