@@ -27,14 +27,14 @@ NH.round = function (o) {
   function preScreen() {
     clearTimeout(timer); R.cur = null; cfg = null; total = 0; buttons(false); bar();
     document.querySelector(".bar").style.visibility = "";
-    NH.pre($("card"), o.mode, [...(o.rows ? o.rows() : []), lenRow()], c => { cfg = c; if (o.setup) o.setup(c); R.start() });
-    // Незаконченный раунд: плитка «Продолжить» над настройками
+    // Незаконченный раунд: плитка «Продолжить» над настройками (только если в нём уже был хоть один ответ)
     const saved = keep && restore(true);
-    if (saved) {
+    const tile = saved && saved.done > 0 ? pre => {
       const box = document.createElement("div");
       NH.actions(box, [{ic: "続", label: "aResume", sub: saved.endless ? String(saved.done) : saved.done + " / " + saved.total, go: () => restore()}]);
-      $("card").querySelector(".pre").prepend(box.firstChild);
-    }
+      pre.prepend(box.firstChild);
+    } : null;
+    NH.pre($("card"), o.mode, [...(o.rows ? o.rows() : []), lenRow()], c => { cfg = c; if (o.setup) o.setup(c); R.start() }, tile);
   }
 
   // ===== Сохранение раунда: слова по ключам (w[0]), чтобы пережить перезагрузку и другое устройство

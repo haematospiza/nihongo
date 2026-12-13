@@ -89,13 +89,15 @@
 
   // Экран перед игрой: пара коротких настроек (запоминаются) и «Старт».
   // rows: [{key, label, opts: [[value, label], ...], def}]
-  function pre(el, mode, rows, onStart) {
+  // top(box): дорисовать что-то над настройками (плитка «Продолжить»); вызывается после каждой перерисовки
+  function pre(el, mode, rows, onStart, top) {
     const k = r => "opt-" + mode + "-" + r.key;
     const val = r => { const v = LS.get(k(r), r.def); return r.opts.some(o => o[0] === v) ? v : r.def };
     const draw = () => {
       el.innerHTML = `<div class="pre">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="seg2 big">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${val(r) === v}">${esc(l)}</button>`).join("")}</div></div>`).join("")}
         <button class="btn red" id="startbtn">${esc(t("go"))}</button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
+      if (top) top(el.querySelector(".pre"));
     };
     el.onclick = e => {
       const b = e.target.closest("[data-v]"); if (!b || !el.querySelector(".pre")) return;
