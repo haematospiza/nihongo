@@ -90,8 +90,7 @@ window.NH_STRINGS = (() => {
     kHira: ["Hiragana", "Хірагана"],
     kKata: ["Katakana", "Катакана"],
     kBoth: ["Both", "Обидві"],
-    kMarks: ["Characters", "Знаки"],
-    kBasic: ["Basic", "Основні"],
+    kRows: ["Rows", "Рядки"],
     kRomaji: ["romaji", "ромадзі"],
     // Плитки в конце раунда и игры
     aRetry: ["Mistakes", "Помилки"],

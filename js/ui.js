@@ -92,16 +92,25 @@
   // top(box): дорисовать что-то над настройками (плитка «Продолжить»); вызывается после каждой перерисовки
   function pre(el, mode, rows, onStart, top) {
     const k = r => "opt-" + mode + "-" + r.key;
-    const val = r => { const v = LS.get(k(r), r.def); return r.opts.some(o => o[0] === v) ? v : r.def };
+    // multi: можно выбрать несколько вариантов (значение массив, хотя бы один)
+    const val = r => {
+      const v = LS.get(k(r), r.def);
+      if (r.multi) { const a = (Array.isArray(v) ? v : []).filter(x => r.opts.some(o => o[0] === x)); return a.length ? a : r.def }
+      return r.opts.some(o => o[0] === v) ? v : r.def;
+    };
+    const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const draw = () => {
-      el.innerHTML = `<div class="pre">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="seg2 big">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${val(r) === v}">${esc(l)}</button>`).join("")}</div></div>`).join("")}
+      el.innerHTML = `<div class="pre">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="${r.multi ? "chips" : "seg2 big"}">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}
         <button class="btn red" id="startbtn">${esc(t("go"))}</button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
       if (top) top(el.querySelector(".pre"));
     };
     el.onclick = e => {
       const b = e.target.closest("[data-v]"); if (!b || !el.querySelector(".pre")) return;
-      const r = rows.find(x => x.key === b.dataset.k); LS.set(k(r), r.opts.find(o => String(o[0]) === b.dataset.v)[0]); draw();
+      const r = rows.find(x => x.key === b.dataset.k), v = r.opts.find(o => String(o[0]) === b.dataset.v)[0];
+      if (r.multi) { const a = val(r), next = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; if (!next.length) return; LS.set(k(r), next) }
+      else LS.set(k(r), v);
+      draw();
     };
     draw();
   }

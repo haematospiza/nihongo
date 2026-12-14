@@ -150,3 +150,7 @@ svg.i{width:20px;height:20px}
 /* «Не знаю»: тихая кнопка под вариантами или полем ввода */
 .idk{display:block;margin:12px auto 0;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
 .idk:hover{color:var(--ink);border-color:var(--mute)}
+/* Выбор нескольких вариантов на экране перед игрой (ряды каны) */
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+.chips button{height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 20px/1 var(--jp)}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}

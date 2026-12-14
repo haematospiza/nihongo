@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-76">
+<link rel="stylesheet" href="../css/site.css?v=0.0-77">
 <style>
 .q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
 .q.rj{font-size:clamp(40px,12vw,60px)}
@@ -25,16 +25,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-76"></script>
-<script src="../data/words.js?v=0.0-76"></script>
-<script src="../data/kana.js?v=0.0-76"></script>
-<script src="../js/strings.js?v=0.0-76"></script>
-<script src="../js/core.js?v=0.0-76"></script>
-<script src="../js/memory.js?v=0.0-76"></script>
-<script src="../js/sync.js?v=0.0-76"></script>
-<script src="../js/ui.js?v=0.0-76"></script>
-<script src="../js/round.js?v=0.0-76"></script>
-<script src="../js/romaji.js?v=0.0-76"></script>
+<script src="../config.js?v=0.0-77"></script>
+<script src="../data/words.js?v=0.0-77"></script>
+<script src="../data/kana.js?v=0.0-77"></script>
+<script src="../js/strings.js?v=0.0-77"></script>
+<script src="../js/core.js?v=0.0-77"></script>
+<script src="../js/memory.js?v=0.0-77"></script>
+<script src="../js/sync.js?v=0.0-77"></script>
+<script src="../js/ui.js?v=0.0-77"></script>
+<script src="../js/round.js?v=0.0-77"></script>
+<script src="../js/romaji.js?v=0.0-77"></script>
 <script>
 {
 // かな: азбука отдельно от слов. Знак → ромадзи (jp), ромадзи → знак (tr), на слух (ear), знак → написать ромадзи (type).
@@ -42,16 +42,18 @@ const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 const ALL = window.KANA, LOOK = {};
 for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
 const ro = w => w[1].en;
-let script = "hira", marks = 0, dir = "jp";
-const pool = () => ALL.filter(w => (script === "both" || w.script === script) && (marks || w.group === "basic"));
+let script = "hira", rows = ["あ", "か"], dir = "jp";
+const ROWS = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "が", "ざ", "だ", "ば", "ぱ"];
+const pool = () => ALL.filter(w => (script === "both" || w.script === script) && rows.includes(w.row));
 
 // Ловушки: похожие на вид знаки, та же согласная или гласная (か / が / き / こ), всегда та же азбука.
 // Новый знак: в основном случайные, выученный: в основном похожие.
 const cons = r => ({g: "k", z: "s", j: "s", d: "t", b: "h", p: "h"}[r[0]] || r[0]);
 function distractors(w) {
   const lv = Math.max(0, NH.lvl(w)), evil = lv >= 3 ? 8 : lv >= 1 ? 4 : 1;
-  const cand = ALL.filter(x => x !== w && x.script === w.script && ro(x) !== ro(w) && (marks || x.group === "basic"));
-  const score = x => Math.random() * 3 + ((LOOK[w.shown] || []).includes(x.shown) ? evil : 0) +
+  // сначала знаки из выбранных рядов; если их мало (один ряд や), добираем из остальных
+  const cand = ALL.filter(x => x !== w && x.script === w.script && ro(x) !== ro(w));
+  const score = x => Math.random() * 3 + (rows.includes(x.row) ? 20 : 0) + ((LOOK[w.shown] || []).includes(x.shown) ? evil : 0) +
     (cons(ro(x)) === cons(ro(w)) || ro(x).slice(-1) === ro(w).slice(-1) ? evil / 2 : 0);
   return cand.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
 }
@@ -60,10 +62,10 @@ const R = NH.round({
   mode: "kana", pool,
   rows: () => [
     {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
-    {key: "marks", label: "kMarks", opts: [[0, t("kBasic")], [1, "+ ゛゜"]], def: 0},
+    {key: "rows", label: "kRows", multi: true, opts: ROWS.map(r => [r, r]), def: ["あ", "か"]},
     {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["ear", t("ear")], ["type", "あ → ⌨"]], def: "jp"}
   ],
-  setup(c) { script = c.script; marks = c.marks; dir = c.dir },
+  setup(c) { script = c.script; rows = c.rows; dir = c.dir },
   ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false; render(); if (dir === "ear") NH.speak(w.shown, true) },
   item: w => `<b class="jp">${esc(w.shown)}</b> <span class="mute">${esc(ro(w))}</span>`
 });
