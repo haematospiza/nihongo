@@ -60,7 +60,7 @@
   const leitner = {
     migrate(r) { if (r && r.b == null && r.S != null) { const S = r.S; r.b = S < .5 ? 0 : S < 1.5 ? 1 : S < 4 ? 2 : S < 10 ? 3 : S < 25 ? 4 : 5 } return r },
     // Давно не повторял (больше двух интервалов): уровень гаснет на 1. После ошибки не выше 1, пока не ответишь верно
-    lvl(r) { if (!r || r.b == null) return -1; let b = r.b; if (b >= 2 && Date.now() - (r.t || 0) > 2 * INT[b]) b--; if (r.ok === false) b = Math.min(b, 1); return b },
+    lvl(r) { if (!r || r.b == null) return -1; let b = r.b; if (b >= 2 && Date.now() - (r.t || 0) > 2 * INT[b]) b--; if (r.ok === false && !r.soft) b = Math.min(b, 1); return b },
     weight(r) {
       if (!r || r.b == null) return 5;
       let x = W8[r.b];
@@ -70,7 +70,7 @@
     },
     update(r, ok, info) {
       const mode = info.mode || "mc", fresh = r.b == null;
-      if (!ok) r.b = fresh ? 0 : Math.max(0, r.b - 2);
+      if (!ok) r.b = fresh ? 0 : info.soft ? r.b : Math.max(0, r.b - 2); // soft: ошибка в Блице и Выживании, точки не снимаем
       else if (fresh) r.b = 1;
       else if (!(info.ms > SLOW[mode]) && r.b < (CAP[info.dir] || (mode === "type" ? 5 : 3))) r.b++; // медленный ответ уровень не поднимает
     }
@@ -146,6 +146,7 @@
     ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
     if (r.b != null) r.hi = Math.max(r.hi ?? r.b, r.b);        // лучший уровень за всё время (для сложности вариантов)
     r.last = !ok && info.picked ? info.picked[0] : undefined; // с чем перепутал только что
+    r.soft = !ok && info.soft ? true : undefined;              // ошибка «в спешке» (Блиц, Выживание): слово в бэклоге, но точки целы
     if (!ok && info.picked && info.picked[0] !== w[0]) {
       const p = info.picked[0], pr = stats[p] || (stats[p] = {c: 0, x: 0});
       r.conf = r.conf || {}; r.conf[p] = (r.conf[p] || 0) + 1;
@@ -163,7 +164,7 @@
   // выученное чаще злыми ловушками. Твои личные путаницы подмешиваются всегда. В конце добираем из группы.
   const SET_OF = {};
   for (const set of SETS) for (const w of set.words) if (!SET_OF[w[0]]) SET_OF[w[0]] = set.id;
-  const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day"};
+  const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day", hira: "hira", hira2: "hira", kata: "kata", kata2: "kata"};
   const WK = window.WORD_KIND || {};
   const kind = w => WK[w[0]] || (/^to /.test(w[1].en) ? "verb" : KIND[SET_OF[w[0]]] || "noun");
   const ALL = []; { const seen = new Set(); for (const s of SETS) for (const w of s.words) if (!seen.has(w[0])) { seen.add(w[0]); ALL.push(w) } }
@@ -180,11 +181,14 @@
     if (A.length === B.length) s += 1; else if (Math.abs(A.length - B.length) > 1) s -= 2;
     return s;
   }
+  const isKana = w => kind(w) === "hira" || kind(w) === "kata";
+  const kanaSim = (a, b) => { const x = a[1].en, y = b[1].en, c = s => s.replace(/[aiueo]$/, "") || s; return c(x) === c(y) || x.slice(-1) === y.slice(-1) || ({g: "k", z: "s", j: "sh", d: "t", b: "h", p: "h"}[c(y)[0]] || c(y)[0]) === ({g: "k", z: "s", j: "sh", d: "t", b: "h", p: "h"}[c(x)[0]] || c(x)[0]) };
   const byScore = (list, f) => list.map(x => [f(x), x]).sort((a, b) => b[0] - a[0]).map(p => p[1]);
   const SOURCES = {
     // с какими словами ты реально путал это слово, чаще путал: раньше
     conf: w => { const c = (stats[w[0]] || {}).conf || {}; return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => BY[k]) },
-    sound: (w, cand) => byScore(cand, x => soundSim(w[0], x[0]) + (kind(x) === kind(w) ? 2 : -3) + Math.random()).filter(x => soundSim(w[0], x[0]) >= (kind(x) === kind(w) ? 3 : 4.5)), // другой тип слова: только очень похожие
+    // у знаков азбуки «созвучные» это та же согласная или та же гласная: か / が / き / こ
+    sound: (w, cand) => isKana(w) ? byScore(cand.filter(x => kind(x) === kind(w) && kanaSim(w, x)), () => Math.random()) : byScore(cand, x => soundSim(w[0], x[0]) + (kind(x) === kind(w) ? 2 : -3) + Math.random()).filter(x => soundSim(w[0], x[0]) >= (kind(x) === kind(w) ? 3 : 4.5)), // другой тип слова: только очень похожие
     opposite: w => shuffle((OPP[w[0]] || []).map(k => BY[k])),
     near: w => shuffle((NEAR[w[0]] || []).map(k => BY[k])),
     // слова, которые ты учишь прямо сейчас (0–2 точки): лишний раз увидеть их полезно
@@ -288,5 +292,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {isKana, SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
 })();

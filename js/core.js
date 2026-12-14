@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-73";
+  const VERSION = "0.0-75";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -75,7 +75,8 @@
     return out;
   }
   // Подсказка ромадзи под японским текстом: только если включена и текст целиком кана
-  const ro = (text, cls = "ro") => st.romaji && /^[぀-ヿ ー]+$/.test(text) ? `<span class="${cls}">${esc(toRomaji(text))}</span>` : "";
+  const KANA = new Set((window.SETS || []).filter(s => /^(hira|kata)/.test(s.id)).flatMap(s => s.words.map(w => w[0])));
+  const ro = (text, cls = "ro") => st.romaji && !KANA.has(text) && /^[぀-ヿ ー]+$/.test(text) ? `<span class="${cls}">${esc(toRomaji(text))}</span>` : "";
 
   // Озвучка: лучший японский голос устройства по очкам, можно выбрать вручную в настройках
   let voice = null, voices = [];

@@ -147,3 +147,6 @@ svg.i{width:20px;height:20px}
 .ex .fix{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .ex .fix b{font-size:22px;margin-right:6px}
 .ex .fix .ro{display:inline;margin:0 6px 0 0}
+/* «Не знаю»: тихая кнопка под вариантами или полем ввода */
+.idk{display:block;margin:12px auto 0;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
+.idk:hover{color:var(--ink);border-color:var(--mute)}

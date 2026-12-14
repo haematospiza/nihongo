@@ -80,6 +80,8 @@ window.NH_STRINGS = (() => {
     check: ["Check", "Перевірити"],
     typeHere: ["type here", "пиши тут"],
     kReading: ["reading", "читання"],
+    idk: ["I don't know", "Не знаю"],
+    noWords: ["The chosen sets have no words for this mode. Hiragana and katakana are practised in Quiz, Dictation and the games.", "У вибраних наборах немає слів для цього режиму. Хірагану й катакану тренуй у Quiz, Диктанті та іграх."],
     iWasRight: ["Count as correct", "Зарахувати як правильно"],
     catQ: ["ねこは どこに いますか？", "ねこは どこに いますか？"],
     // Плитки в конце раунда и игры

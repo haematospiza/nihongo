@@ -105,6 +105,7 @@ NH.round = function (o) {
   // Ошибка не возвращается в этот раунд принудительно: она уходит в бэклог (см. выше) и в список ошибок в конце
   R.answer = ok => {
     if (!ok) miss.add(R.cur);
+    if ($("idk")) $("idk").hidden = true;
     done++; bar(); labels(); save();
     if (ok && st.auto) timer = setTimeout(next, o.autoMs || 1100);
     $("next").disabled = false;
@@ -140,5 +141,7 @@ NH.round = function (o) {
 };
 
 // Поле ввода ответа: ромадзи на лету превращаются в кану под полем. Общая разметка для Набора и Кандзи.
-NH.answerBox = placeholder => `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${NH.esc(placeholder)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${NH.esc(NH.t("answer"))}"><button id="go" aria-label="${NH.esc(NH.t("check"))}" title="${NH.esc(NH.t("check"))}">${NH.ICON.arrow}</button></form><div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
+// «Не знаю»: показать ответ и засчитать ошибку, без угадывания (угадывание записало бы ложную путаницу)
+NH.idk = () => `<button class="idk" id="idk" type="button">${NH.esc(NH.t("idk"))}</button>`;
+NH.answerBox = placeholder => `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${NH.esc(placeholder)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${NH.esc(NH.t("answer"))}"><button id="go" aria-label="${NH.esc(NH.t("check"))}" title="${NH.esc(NH.t("check"))}">${NH.ICON.arrow}</button></form>${NH.idk()}<div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
 NH.liveKana = card => card.addEventListener("input", e => { if (e.target.id === "in") document.getElementById("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });

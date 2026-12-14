@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-73">
+<link rel="stylesheet" href="../css/site.css?v=0.0-75">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -21,16 +21,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-73"></script>
-<script src="../data/words.js?v=0.0-73"></script>
-<script src="../data/kanji.js?v=0.0-73"></script>
-<script src="../js/strings.js?v=0.0-73"></script>
-<script src="../js/core.js?v=0.0-73"></script>
-<script src="../js/memory.js?v=0.0-73"></script>
-<script src="../js/sync.js?v=0.0-73"></script>
-<script src="../js/ui.js?v=0.0-73"></script>
-<script src="../js/round.js?v=0.0-73"></script>
-<script src="../js/romaji.js?v=0.0-73"></script>
+<script src="../config.js?v=0.0-75"></script>
+<script src="../data/words.js?v=0.0-75"></script>
+<script src="../data/kanji.js?v=0.0-75"></script>
+<script src="../js/strings.js?v=0.0-75"></script>
+<script src="../js/core.js?v=0.0-75"></script>
+<script src="../js/memory.js?v=0.0-75"></script>
+<script src="../js/sync.js?v=0.0-75"></script>
+<script src="../js/ui.js?v=0.0-75"></script>
+<script src="../js/round.js?v=0.0-75"></script>
+<script src="../js/romaji.js?v=0.0-75"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -102,7 +102,7 @@ function render() {
     h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
     h += w.opts.map((o, i) => `<button class="ch jp" data-i="${i}">${esc(o[2])}${NH.ro(reads(o)[0])}</button>`).join("") + `</div>`;
   }
-  $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
+  $("card").innerHTML = h + (typing || (st.think && !w.open) ? "" : NH.idk()) + `<div class="ex" id="ex"></div>`;
   if (typing) $("in").focus();
 }
 // После ответа: значение и чтение вслух (до ответа не читаем, иначе подсказка)
@@ -114,20 +114,20 @@ function reveal(ok) {
 function choose(i) {
   const w = R.cur;
   if (!w || typing || (st.think && !w.open) || !R.lock()) return;
-  const ok = w.opts[i] === w;
+  const ok = i >= 0 && w.opts[i] === w; // i = -1: «не знаю»
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  if (R.first()) NH.record(w, ok, {mode: "mc", ms: performance.now() - R.t0, picked: ok || w.opts[i].fake ? null : w.opts[i], shown: w.opts.filter(x => !x.fake)});
+  if (R.first()) NH.record(w, ok, {mode: "mc", ms: performance.now() - R.t0, picked: ok || i < 0 || w.opts[i].fake ? null : w.opts[i], shown: w.opts.filter(x => !x.fake)});
   reveal(ok);
 }
-function check() {
-  const w = R.cur, v = $("in").value.trim();
-  if (!v || !R.lock()) return;
-  const ok = reads(w).some(r => romaji.same(v, r)), ms = performance.now() - R.t0;
+function check(idk) {
+  const w = R.cur, v = idk ? "" : $("in").value.trim();
+  if ((!v && !idk) || !R.lock()) return;
+  const ok = !idk && reads(w).some(r => romaji.same(v, r)), ms = performance.now() - R.t0;
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w[2])}${NH.ro(reads(w)[0])}</div>`;
   const undo = R.first() ? NH.record(w, ok, {mode: "type", ms}) : null;
   reveal(ok);
-  if (!ok) {
+  if (!ok && !idk) {
     const b = document.createElement("button"); b.className = "right"; b.textContent = t("iWasRight");
     b.onclick = () => {
       if (undo) { undo(); NH.record(w, true, {mode: "type", ms}) }
@@ -140,6 +140,7 @@ function check() {
 $("card").addEventListener("click", e => {
   if (e.target.closest("#reveal") && R.cur) { R.cur.open = true; render(); R.t0 = performance.now(); return }
   const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
+  if (e.target.closest("#idk")) { typing ? check(true) : choose(-1); return }
   if (e.target.closest("#say") && R.cur) NH.speak(reads(R.cur)[0], true);
 });
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });

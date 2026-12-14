@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-73">
+<link rel="stylesheet" href="../css/site.css?v=0.0-75">
 <style>
 .ear{margin-top:6px}
 .slowbtn{display:block;margin:10px auto 0;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
@@ -27,14 +27,14 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-73"></script>
-<script src="../data/words.js?v=0.0-73"></script>
-<script src="../js/strings.js?v=0.0-73"></script>
-<script src="../js/core.js?v=0.0-73"></script>
-<script src="../js/memory.js?v=0.0-73"></script>
-<script src="../js/sync.js?v=0.0-73"></script>
-<script src="../js/ui.js?v=0.0-73"></script>
-<script src="../js/round.js?v=0.0-73"></script>
+<script src="../config.js?v=0.0-75"></script>
+<script src="../data/words.js?v=0.0-75"></script>
+<script src="../js/strings.js?v=0.0-75"></script>
+<script src="../js/core.js?v=0.0-75"></script>
+<script src="../js/memory.js?v=0.0-75"></script>
+<script src="../js/sync.js?v=0.0-75"></script>
+<script src="../js/ui.js?v=0.0-75"></script>
+<script src="../js/round.js?v=0.0-75"></script>
 <script>
 {
 // 数: числа на слух. Сайт говорит цену, время или число, ты вводишь цифрами.
@@ -100,10 +100,10 @@ function render() {
     NH.answerBox(t(kind === "time" ? "nTimeHere" : "nNumHere")).replace('<input id="in" class="jp"', `<input id="in" inputmode="${kind === "time" ? "text" : "numeric"}"`);
   $("in").focus();
 }
-function check() {
-  const w = R.cur, v = $("in").value.trim();
-  if (!v || !R.lock()) return;
-  const ok = right(v, w.task);
+function check(idk) {
+  const w = R.cur, v = idk ? "" : $("in").value.trim();
+  if ((!v && !idk) || !R.lock()) return;
+  const ok = !idk && right(v, w.task);
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w.task.show)}</div><div class="kn jp">${esc(w[2])}${NH.ro(w[2])}</div>`;
   R.answer(ok);
@@ -112,6 +112,7 @@ function check() {
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 $("card").addEventListener("click", e => {
   if (!R.cur) return;
+  if (e.target.closest("#idk")) { check(true); return }
   if (e.target.closest("#ear")) NH.speak(R.cur[2], true);
   // медленно один раз, не меняя общую настройку
   if (e.target.closest("#slow")) NH.speak(R.cur[2], true, true);

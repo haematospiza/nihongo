@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-73">
+<link rel="stylesheet" href="../css/site.css?v=0.0-75">
 </head>
 <body>
 <div class="wrap">
@@ -20,22 +20,24 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-73"></script>
-<script src="../data/words.js?v=0.0-73"></script>
-<script src="../js/strings.js?v=0.0-73"></script>
-<script src="../js/core.js?v=0.0-73"></script>
-<script src="../js/memory.js?v=0.0-73"></script>
-<script src="../js/sync.js?v=0.0-73"></script>
-<script src="../js/ui.js?v=0.0-73"></script>
-<script src="../js/round.js?v=0.0-73"></script>
-<script src="../js/romaji.js?v=0.0-73"></script>
+<script src="../config.js?v=0.0-75"></script>
+<script src="../data/words.js?v=0.0-75"></script>
+<script src="../js/strings.js?v=0.0-75"></script>
+<script src="../js/core.js?v=0.0-75"></script>
+<script src="../js/memory.js?v=0.0-75"></script>
+<script src="../js/sync.js?v=0.0-75"></script>
+<script src="../js/ui.js?v=0.0-75"></script>
+<script src="../js/round.js?v=0.0-75"></script>
+<script src="../js/romaji.js?v=0.0-75"></script>
 <script>
 {
 // Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
 const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const kanaOnly = s => /^[぀-ヿー\s]+$/.test(s);
 const target = w => w[3] || w[0];
-const W = NH.words().filter(w => kanaOnly(target(w)));
+const mode0 = new URLSearchParams(location.search).get("m") === "dict" ? "dict" : "type";
+// в Наборе знаки азбуки не спрашиваем: подсказка «ka» это и есть ответ. В Диктанте можно: слышишь и пишешь
+const W = NH.words().filter(w => kanaOnly(target(w)) && !(mode0 === "type" && NH.isKana(w)));
 const mode = new URLSearchParams(location.search).get("m") === "dict" ? "dict" : "type";
 
 const R = NH.round({
@@ -51,20 +53,21 @@ function render() {
   $("card").innerHTML = prompt + NH.answerBox(t("typeHere"));
   $("in").focus();
 }
-function check() {
-  const w = R.cur, v = $("in").value.trim();
-  if (!v || !R.lock()) return;
-  const ok = romaji.same(v, target(w)), ms = performance.now() - R.t0;
+// idk: «не знаю», показать ответ без проверки
+function check(idk) {
+  const w = R.cur, v = idk ? "" : $("in").value.trim();
+  if ((!v && !idk) || !R.lock()) return;
+  const ok = !idk && romaji.same(v, target(w)), ms = performance.now() - R.t0;
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(target(w))}${NH.ro(target(w))}</div>` + (ok ? "" : `<div class="mute">${esc(mean(w))}</div>`);
   if ($("say")) $("say").hidden = false;
   if (!(ok && !st.rep && mode === "dict")) NH.say(w);
   // Написал другое существующее слово: это путаница пары
-  const picked = ok ? null : NH.words().find(x => x !== w && kanaOnly(target(x)) && romaji.same(v, target(x)));
+  const picked = ok || idk ? null : NH.words().find(x => x !== w && kanaOnly(target(x)) && romaji.same(v, target(x)));
   const undo = R.first() ? NH.record(w, ok, {mode: "type", ms, picked}) : null;
   R.answer(ok);
   // «Засчитать как верный»: опечатка или другой правильный вариант
-  if (!ok) {
+  if (!ok && !idk) {
     const b = document.createElement("button"); b.className = "right"; b.textContent = t("iWasRight");
     b.onclick = () => {
       if (undo) { undo(); NH.record(w, true, {mode: "type", ms}) }
@@ -75,11 +78,13 @@ function check() {
 }
 
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });
-$("card").addEventListener("click", e => { if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true) });
+$("card").addEventListener("click", e => { if (e.target.closest("#idk")) check(true); else if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true) });
 NH.liveKana($("card"));
 NH.header($("top"), mode, true);
 window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
-R.labels(); R.pre();
+// Выбраны только знаки азбуки: в Наборе спрашивать нечего
+if (!W.length) { $("next").hidden = true; $("card").innerHTML = `<p class="mute">${esc(t("noWords"))}</p><a class="btn alt" href="../">${esc(t("aHome"))}</a>` }
+else { R.labels(); R.pre() }
 }
 </script>
 <script>
