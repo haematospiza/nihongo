@@ -1,6 +1,6 @@
 // 日本語 · раунд для Квиза, Набора, Диктанта и Кандзи.
 // Сначала экран настроек (длина раунда и то, что добавит страница), потом вопросы.
-// Берёт слова по весам, ошибки возвращает в конец (в ∞ через пару вопросов), ведёт полоску,
+// Берёт слова по весам; ошибки уходят в бэклог и возвращаются потом случайно (10%), ведёт полоску,
 // кнопки «Дальше» / «Завершить» и экран итогов. Страница только рисует вопрос и сообщает ответ.
 //
 // Незаконченный раунд сохраняется после каждого вопроса (и в облако); на экране настроек плитка «Продолжить».
@@ -15,7 +15,7 @@
 NH.round = function (o) {
   const {t, esc, st} = NH, $ = id => document.getElementById(id);
   const pool = () => typeof o.pool === "function" ? o.pool() : o.pool;
-  let queue = [], miss = new Set(), again = new Map(), tries = new Map(), seen = new Set(), recent = [], done = 0, total = 0, size = 0, timer = null, endless = false, cfg = null;
+  let lastShown = [], queue = [], miss = new Set(), seen = new Set(), recent = [], done = 0, total = 0, size = 0, timer = null, endless = false, cfg = null;
   const R = {cur: null, answered: false, t0: 0};
 
   const bar = () => { $("prog").style.width = (total ? done / total * 100 : 0) + "%" };
@@ -54,15 +54,15 @@ NH.round = function (o) {
     if (check) return s;
     clearTimeout(timer);
     cfg = s.cfg; if (o.setup) o.setup(cfg);
-    queue = q; miss = new Set(get(s.miss)); again = new Map(); tries = new Map(); seen = new Set(get(s.seen)); recent = [];
+    queue = q; miss = new Set(get(s.miss)); seen = new Set(get(s.seen)); recent = [];
     done = s.done || 0; total = Math.max(s.total || 0, done + queue.length); size = s.size || total; endless = !!s.endless;
     $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
   }
 
-  // ∞: держим в очереди 12 слов (без последних четырёх), чтобы ошибку было куда отодвинуть
+  // ∞: держим в очереди 3 слова (без последних четырёх)
   function refill() {
-    while (queue.length < 12) { const w = NH.pick(pool(), 1, [...recent, ...queue])[0]; if (!w) break; queue.push(w) }
+    while (queue.length < 3) { const w = NH.pick(pool(), 1, [...recent, ...queue])[0]; if (!w) break; queue.push(w) }
   }
   R.start = words => {
     if (!cfg) return preScreen();
@@ -70,45 +70,46 @@ NH.round = function (o) {
     endless = !words && cfg.n === 0;
     const W = pool();
     queue = words ? NH.shuffle(words) : NH.pick(W, Math.min(endless ? 3 : cfg.n, W.length));
-    total = size = queue.length; done = 0; miss = new Set(); again = new Map(); tries = new Map(); seen = new Set(); recent = [];
+    // только что виденные слова (конец прошлого раунда) в начало нового не ставим
+    queue = [...queue.filter(w => !lastShown.includes(w)), ...queue.filter(w => lastShown.includes(w))];
+    total = size = queue.length; done = 0; miss = new Set(); seen = new Set(); recent = [];
     $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
   };
+  // ===== Бэклог ошибок: слова, на которых ты последний раз ошибся (хранится в прогрессе, общий для всех раундов).
+  // Ошибка не возвращается сразу: с шансом 10% вместо очередной карточки приходит случайное слово из бэклога,
+  // но не из последних 6 показанных. Ответил верно, и слово выходит из бэклога.
+  const BACKLOG = .1, GAP = 6;
+  function fromBacklog() {
+    if (!queue.length || Math.random() >= BACKLOG) return null;
+    const s = NH.mem.stats(), c = pool().filter(w => s[w[0]] && s[w[0]].ok === false && !lastShown.includes(w) && w !== queue[0]);
+    return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+  }
   function next() {
     clearTimeout(timer);
     if (endless) refill();
-    R.cur = queue.shift() || null; R.answered = false;
+    // слово из бэклога занимает место очередной карточки, длина раунда не меняется
+    const b = fromBacklog();
+    if (b) { const i = queue.indexOf(b); queue.splice(i >= 0 ? i : 0, 1) }
+    R.cur = b || queue.shift() || null; R.back = !!b; R.answered = false;
     $("next").hidden = false; $("next").disabled = true; labels();
     if (!R.cur) { end(); return }
-    seen.add(R.cur); recent = [R.cur, ...recent].slice(0, Math.min(4, pool().length - 1));
+    seen.add(R.cur); recent = [R.cur, ...recent].slice(0, Math.min(4, pool().length - 1)); lastShown = [R.cur, ...lastShown].slice(0, GAP);
     bar(); o.ask(R.cur); R.t0 = performance.now();
     save();
   }
   R.next = next;
   R.lock = () => { if (R.answered || !R.cur) return false; R.answered = true; return true };
-  R.first = () => !miss.has(R.cur);
-  // Повтор ошибки с растущим зазором (как в Anki при обучении): ошибся, и слово вернётся через 3–4 карточки,
-  // ответил на повторе верно, и оно придёт ещё раз через 8–12 для закрепления. Снова ошибся: опять 3–4.
-  // Если до конца раунда меньше карточек, слово встаёт в конец.
-  // Не душим: за раунд слово возвращается не больше 2 раз. Дальше оно просто попадает в список ошибок,
-  // а по весам придёт снова в следующих раундах. Закрепление (второй повтор) только если есть зазор.
-  const later = (w, a, b) => { tries.set(w, (tries.get(w) || 0) + 1); queue.splice(Math.min(queue.length, a + Math.floor(Math.random() * (b - a + 1))), 0, w); total++ };
-  const canRetry = w => (tries.get(w) || 0) < 2;
+  // в прогресс пишем первый ответ на слово за раунд; слово из бэклога пишем всегда (прошло 6+ карточек)
+  R.first = () => R.back || !miss.has(R.cur);
+  // Ошибка не возвращается в этот раунд принудительно: она уходит в бэклог (см. выше) и в список ошибок в конце
   R.answer = ok => {
-    const w = R.cur, step = again.get(w) || 0;
-    if (!ok) { miss.add(w); if (canRetry(w)) { again.set(w, 1); later(w, 3, 4) } else again.delete(w) }
-    else if (step === 1 && canRetry(w) && (endless || queue.length >= 3)) { again.set(w, 2); later(w, 8, 12) }
-    else again.delete(w);
+    if (!ok) miss.add(R.cur);
     done++; bar(); labels(); save();
     if (ok && st.auto) timer = setTimeout(next, o.autoMs || 1100);
     $("next").disabled = false;
   };
-  R.forgive = () => {
-    if (!miss.delete(R.cur)) return;
-    again.delete(R.cur);
-    const i = queue.lastIndexOf(R.cur); if (i >= 0) queue.splice(i, 1);
-    total--; bar();
-  };
+  R.forgive = () => { miss.delete(R.cur) };
   function end() {
     clearTimeout(timer); R.cur = null;
     if (keep) NH.mem.saveRun(o.mode, null);

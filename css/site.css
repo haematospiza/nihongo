@@ -144,3 +144,6 @@ svg.i{width:20px;height:20px}
 .act em{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font:600 11px/20px system-ui,sans-serif;font-style:normal}
 .act small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-2px}
 .pre .acts{margin:0 0 4px}
+.ex .fix{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.ex .fix b{font-size:22px;margin-right:6px}
+.ex .fix .ro{display:inline;margin:0 6px 0 0}

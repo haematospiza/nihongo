@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-72">
+<link rel="stylesheet" href="../css/site.css?v=0.0-73">
 </head>
 <body>
 <div class="wrap">
@@ -20,14 +20,14 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-72"></script>
-<script src="../data/words.js?v=0.0-72"></script>
-<script src="../js/strings.js?v=0.0-72"></script>
-<script src="../js/core.js?v=0.0-72"></script>
-<script src="../js/memory.js?v=0.0-72"></script>
-<script src="../js/sync.js?v=0.0-72"></script>
-<script src="../js/ui.js?v=0.0-72"></script>
-<script src="../js/round.js?v=0.0-72"></script>
+<script src="../config.js?v=0.0-73"></script>
+<script src="../data/words.js?v=0.0-73"></script>
+<script src="../js/strings.js?v=0.0-73"></script>
+<script src="../js/core.js?v=0.0-73"></script>
+<script src="../js/memory.js?v=0.0-73"></script>
+<script src="../js/sync.js?v=0.0-73"></script>
+<script src="../js/ui.js?v=0.0-73"></script>
+<script src="../js/round.js?v=0.0-73"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
@@ -60,7 +60,8 @@ function answer(i) {
   if (!w || (st.think && !w.open) || !R.lock()) return;
   const ok = w.opts[i] === w;
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  $("ex").textContent = w[2] || "";
+  // ошибся: правильный ответ крупно, с ромадзи и переводом, чтобы успел отложиться
+  $("ex").innerHTML = ok ? esc(w[2] || "") : `<span class="fix"><b class="jp">${esc(w[0])}</b>${NH.ro(w[0])} <span>${esc(mean(w))}</span></span>` + (w[2] ? `<div>${esc(w[2])}</div>` : "");
   $("say").hidden = false;
   if (!(ok && !st.rep && heard())) NH.say(w);
   if (R.first()) NH.record(w, ok, {mode: "mc", dir: mode, ms: performance.now() - R.t0, picked: ok ? null : w.opts[i], shown: w.opts});
