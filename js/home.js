@@ -1,7 +1,7 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
   const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
-  const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"]];
+  const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"]];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
 
@@ -118,13 +118,16 @@
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
-    const K = window.KANJI || [];
+    const K = window.KANJI || [], KN = window.KANA || [];
     $("prog").innerHTML = NH.SETS.map(s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known(s), s.words.length, NH.trend(s))).join("") +
       (K.length ? setRow("kanji-read", "漢", t("kanji"),
         () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: K}), K.length, 0) : "");
+        NH.known({words: K}), K.length, 0) : "") +
+      (KN.length ? setRow("kana", "あ", t("kana"),
+        () => KN.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[1].en)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
+        NH.known({words: KN}), KN.length, 0) : "");
   }
   $("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 

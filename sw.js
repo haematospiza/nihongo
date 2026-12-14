@@ -4,8 +4,8 @@
 const CACHE = "nihongo";
 
 // Сразу при установке кладём все страницы и файлы, чтобы без сети открывался и режим, где ещё не был
-const PAGES = ["./", "quiz/", "type/", "kanji/", "numbers/", "match/", "blitz/", "survival/", "where/"];
-const FILES = ["config.js", "manifest.webmanifest", "img/icon.svg", "img/apple-touch-icon.png", "css/site.css", "data/words.js", "data/kanji.js",
+const PAGES = ["./", "quiz/", "kana/", "type/", "kanji/", "numbers/", "match/", "blitz/", "survival/", "where/"];
+const FILES = ["config.js", "manifest.webmanifest", "img/icon.svg", "img/apple-touch-icon.png", "css/site.css", "data/words.js", "data/kanji.js", "data/kana.js",
   ...["strings", "core", "memory", "sync", "ui", "round", "arcade", "home", "romaji"].map(f => "js/" + f + ".js")];
 self.addEventListener("install", e => {
   self.skipWaiting();

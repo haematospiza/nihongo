@@ -20,6 +20,8 @@ window.NH_STRINGS = (() => {
     kanji: ["Kanji", "Кандзі"],
     nums: ["Numbers", "Числа"],
     numsD: ["Numbers by ear: you hear a price, a time or a number and type it in digits. Useful for shops, menus and timetables.", "Числа на слух: чуєш ціну, час або число і пишеш цифрами. Знадобиться в магазині, кафе і на вокзалі."],
+    kana: ["Kana", "Кана"],
+    kanaD: ["Hiragana and katakana, separate from words. See a character and pick its romaji, the other way round, by ear, or type the romaji yourself. Wrong options are look-alike characters and characters with the same sound.", "Хірагана й катакана, окремо від слів. Бачиш знак і обираєш ромадзі, навпаки, на слух або пишеш ромадзі сам. Неправильні варіанти: схожі на вигляд знаки й знаки з тим самим звуком."],
     kanjiD: ["Read kanji. You see a kanji or a word written with it and pick its reading. After 3 dots you type the reading yourself. For a single kanji any of its readings counts.", "Читання кандзі. Бачиш кандзі або слово з ним і обираєш читання. Після 3 крапок вводиш читання сам. Для одного кандзі зараховується будь-яке з його читань."],
     // Шапка и настройки
     settings: ["Settings", "Налаштування"],
@@ -81,9 +83,16 @@ window.NH_STRINGS = (() => {
     typeHere: ["type here", "пиши тут"],
     kReading: ["reading", "читання"],
     idk: ["I don't know", "Не знаю"],
-    noWords: ["The chosen sets have no words for this mode. Hiragana and katakana are practised in Quiz, Dictation and the games.", "У вибраних наборах немає слів для цього режиму. Хірагану й катакану тренуй у Quiz, Диктанті та іграх."],
     iWasRight: ["Count as correct", "Зарахувати як правильно"],
     catQ: ["ねこは どこに いますか？", "ねこは どこに いますか？"],
+    // Кана
+    kScript: ["Script", "Абетка"],
+    kHira: ["Hiragana", "Хірагана"],
+    kKata: ["Katakana", "Катакана"],
+    kBoth: ["Both", "Обидві"],
+    kMarks: ["Characters", "Знаки"],
+    kBasic: ["Basic", "Основні"],
+    kRomaji: ["romaji", "ромадзі"],
     // Плитки в конце раунда и игры
     aRetry: ["Mistakes", "Помилки"],
     aResume: ["Continue", "Продовжити"],

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kana · 日本語</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-title" content="日本語">
+<link rel="stylesheet" href="../css/site.css?v=0.0-76">
+<style>
+.q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
+.q.rj{font-size:clamp(40px,12vw,60px)}
+.ch.big{font-size:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=0.0-76"></script>
+<script src="../data/words.js?v=0.0-76"></script>
+<script src="../data/kana.js?v=0.0-76"></script>
+<script src="../js/strings.js?v=0.0-76"></script>
+<script src="../js/core.js?v=0.0-76"></script>
+<script src="../js/memory.js?v=0.0-76"></script>
+<script src="../js/sync.js?v=0.0-76"></script>
+<script src="../js/ui.js?v=0.0-76"></script>
+<script src="../js/round.js?v=0.0-76"></script>
+<script src="../js/romaji.js?v=0.0-76"></script>
+<script>
+{
+// かな: азбука отдельно от слов. Знак → ромадзи (jp), ромадзи → знак (tr), на слух (ear), знак → написать ромадзи (type).
+const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
+const ALL = window.KANA, LOOK = {};
+for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
+const ro = w => w[1].en;
+let script = "hira", marks = 0, dir = "jp";
+const pool = () => ALL.filter(w => (script === "both" || w.script === script) && (marks || w.group === "basic"));
+
+// Ловушки: похожие на вид знаки, та же согласная или гласная (か / が / き / こ), всегда та же азбука.
+// Новый знак: в основном случайные, выученный: в основном похожие.
+const cons = r => ({g: "k", z: "s", j: "s", d: "t", b: "h", p: "h"}[r[0]] || r[0]);
+function distractors(w) {
+  const lv = Math.max(0, NH.lvl(w)), evil = lv >= 3 ? 8 : lv >= 1 ? 4 : 1;
+  const cand = ALL.filter(x => x !== w && x.script === w.script && ro(x) !== ro(w) && (marks || x.group === "basic"));
+  const score = x => Math.random() * 3 + ((LOOK[w.shown] || []).includes(x.shown) ? evil : 0) +
+    (cons(ro(x)) === cons(ro(w)) || ro(x).slice(-1) === ro(w).slice(-1) ? evil / 2 : 0);
+  return cand.map(x => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(p => p[1]);
+}
+
+const R = NH.round({
+  mode: "kana", pool,
+  rows: () => [
+    {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
+    {key: "marks", label: "kMarks", opts: [[0, t("kBasic")], [1, "+ ゛゜"]], def: 0},
+    {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["ear", t("ear")], ["type", "あ → ⌨"]], def: "jp"}
+  ],
+  setup(c) { script = c.script; marks = c.marks; dir = c.dir },
+  ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false; render(); if (dir === "ear") NH.speak(w.shown, true) },
+  item: w => `<b class="jp">${esc(w.shown)}</b> <span class="mute">${esc(ro(w))}</span>`
+});
+
+function render() {
+  const w = R.cur;
+  let h = `<button class="say" id="say" aria-label="Play" ${dir === "ear" ? "" : "hidden"}>${SPK}</button>`;
+  h += dir === "tr" ? `<div class="q rj">${esc(ro(w))}</div>`
+    : dir === "ear" ? `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`
+    : `<div class="q kn jp">${esc(w.shown)}</div>`;
+  if (dir === "type") h += NH.answerBox(t("kRomaji")).replace('class="jp"', "");
+  else {
+    const hide = st.think && !w.open;
+    h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
+    h += w.opts.map((o, i) => `<button class="ch ${dir === "tr" ? "jp big" : ""}" data-i="${i}">${esc(dir === "tr" ? o.shown : ro(o))}</button>`).join("") + `</div>` + (hide ? "" : NH.idk());
+  }
+  $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
+  if (dir === "type") $("in").focus();
+}
+// после ответа: знак, его ромадзи и звук
+function after(ok) {
+  const w = R.cur;
+  $("ex").innerHTML = `<span class="fix"><b class="jp">${esc(w.shown)}</b> <span>${esc(ro(w))}</span></span>`;
+  $("say").hidden = false; NH.speak(w.shown);
+  R.answer(ok);
+}
+function choose(i) {
+  const w = R.cur;
+  if (!w || dir === "type" || (st.think && !w.open) || !R.lock()) return;
+  const ok = i >= 0 && w.opts[i] === w; // i = -1: «не знаю»
+  document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
+  if (R.first()) NH.record(w, ok, {mode: "mc", dir, ms: performance.now() - R.t0, picked: ok || i < 0 ? null : w.opts[i], shown: w.opts});
+  after(ok);
+}
+function check(idk) {
+  const w = R.cur, v = idk ? "" : $("in").value.trim().toLowerCase();
+  if ((!v && !idk) || !R.lock()) return;
+  // ромадзи по Хэпберну, но принимаем и привычные варианты: si/ti/tu/hu/zi/wo→o
+  const alt = {shi: "si", chi: "ti", tsu: "tu", fu: "hu", ji: "zi", wo: "o"};
+  const ok = !idk && (v === ro(w) || v === alt[ro(w)] || romaji.same(v, w.shown));
+  $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
+  $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(ro(w))}</div>`;
+  if (R.first()) NH.record(w, ok, {mode: "type", ms: performance.now() - R.t0});
+  after(ok);
+}
+
+$("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal") && R.cur) { R.cur.open = true; render(); R.t0 = performance.now(); return }
+  const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
+  if (e.target.closest("#idk")) { dir === "type" ? check(true) : choose(-1); return }
+  if (e.target.closest("#say, #ear") && R.cur) NH.speak(R.cur.shown, true);
+});
+$("card").addEventListener("submit", e => { e.preventDefault(); check() });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("select, input")) return;
+  if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click() }
+  else if (/^[1-4]$/.test(e.key)) choose(+e.key - 1);
+});
+NH.header($("top"), "kana", true);
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+window.onSettings = () => { if (R.cur && !R.answered && dir !== "type") render() };
+R.labels(); R.pre();
+}
+</script>
+<script>
+// Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
+window.NH || (function () {
+  try { if (!sessionStorage.getItem("nh-reloaded")) { sessionStorage.setItem("nh-reloaded", "1"); return location.reload() } sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  document.body.insertAdjacentHTML("afterbegin", '<div class="wrap" style="text-align:center;padding-top:30vh"><p style="color:#a59c8e">No connection</p><a class="btn red" href="" style="max-width:220px;margin:12px auto">Reload</a></div>');
+})();
+</script>
+</body>
+</html>

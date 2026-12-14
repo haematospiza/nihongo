@@ -46,7 +46,7 @@ window.romaji = (function () {
     return out;
   }
   function same(input, expected) {
-    let a = hira(toKana(input)).replace(/[\s・、。\u2060]/g, ""), b = hira(expected).replace(/[\s・、。\u2060]/g, "");
+    let a = hira(toKana(input)).replace(/[\s・、。]/g, ""), b = hira(expected).replace(/[\s・、。]/g, "");
     if (/ー/.test(expected)) { a = collapse(a); b = collapse(b) }
     return a === b;
   }

@@ -164,7 +164,7 @@
   // выученное чаще злыми ловушками. Твои личные путаницы подмешиваются всегда. В конце добираем из группы.
   const SET_OF = {};
   for (const set of SETS) for (const w of set.words) if (!SET_OF[w[0]]) SET_OF[w[0]] = set.id;
-  const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day", hira: "hira", hira2: "hira", kata: "kata", kata2: "kata"};
+  const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day"};
   const WK = window.WORD_KIND || {};
   const kind = w => WK[w[0]] || (/^to /.test(w[1].en) ? "verb" : KIND[SET_OF[w[0]]] || "noun");
   const ALL = []; { const seen = new Set(); for (const s of SETS) for (const w of s.words) if (!seen.has(w[0])) { seen.add(w[0]); ALL.push(w) } }
@@ -181,14 +181,11 @@
     if (A.length === B.length) s += 1; else if (Math.abs(A.length - B.length) > 1) s -= 2;
     return s;
   }
-  const isKana = w => kind(w) === "hira" || kind(w) === "kata";
-  const kanaSim = (a, b) => { const x = a[1].en, y = b[1].en, c = s => s.replace(/[aiueo]$/, "") || s; return c(x) === c(y) || x.slice(-1) === y.slice(-1) || ({g: "k", z: "s", j: "sh", d: "t", b: "h", p: "h"}[c(y)[0]] || c(y)[0]) === ({g: "k", z: "s", j: "sh", d: "t", b: "h", p: "h"}[c(x)[0]] || c(x)[0]) };
   const byScore = (list, f) => list.map(x => [f(x), x]).sort((a, b) => b[0] - a[0]).map(p => p[1]);
   const SOURCES = {
     // с какими словами ты реально путал это слово, чаще путал: раньше
     conf: w => { const c = (stats[w[0]] || {}).conf || {}; return Object.keys(c).sort((a, b) => c[b] - c[a]).map(k => BY[k]) },
-    // у знаков азбуки «созвучные» это та же согласная или та же гласная: か / が / き / こ
-    sound: (w, cand) => isKana(w) ? byScore(cand.filter(x => kind(x) === kind(w) && kanaSim(w, x)), () => Math.random()) : byScore(cand, x => soundSim(w[0], x[0]) + (kind(x) === kind(w) ? 2 : -3) + Math.random()).filter(x => soundSim(w[0], x[0]) >= (kind(x) === kind(w) ? 3 : 4.5)), // другой тип слова: только очень похожие
+    sound: (w, cand) => byScore(cand, x => soundSim(w[0], x[0]) + (kind(x) === kind(w) ? 2 : -3) + Math.random()).filter(x => soundSim(w[0], x[0]) >= (kind(x) === kind(w) ? 3 : 4.5)), // другой тип слова: только очень похожие
     opposite: w => shuffle((OPP[w[0]] || []).map(k => BY[k])),
     near: w => shuffle((NEAR[w[0]] || []).map(k => BY[k])),
     // слова, которые ты учишь прямо сейчас (0–2 точки): лишний раз увидеть их полезно
@@ -292,5 +289,5 @@
     }
   };
 
-  Object.assign(NH, {isKana, SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
 })();
