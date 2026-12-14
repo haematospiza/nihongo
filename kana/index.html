@@ -10,11 +10,18 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-77">
+<link rel="stylesheet" href="../css/site.css?v=0.0-78">
 <style>
 .q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
 .q.rj{font-size:clamp(40px,12vw,60px)}
 .ch.big{font-size:30px}
+.ktbl{display:flex;flex-direction:column;gap:6px}
+.krow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.kc{height:64px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.kc b{font-size:26px;line-height:1}
+.kc span{font-size:12px;color:var(--mute)}
+.kc.empty{border:0;background:none}
+.kc:hover{border-color:var(--red)}
 </style>
 </head>
 <body>
@@ -25,19 +32,20 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-77"></script>
-<script src="../data/words.js?v=0.0-77"></script>
-<script src="../data/kana.js?v=0.0-77"></script>
-<script src="../js/strings.js?v=0.0-77"></script>
-<script src="../js/core.js?v=0.0-77"></script>
-<script src="../js/memory.js?v=0.0-77"></script>
-<script src="../js/sync.js?v=0.0-77"></script>
-<script src="../js/ui.js?v=0.0-77"></script>
-<script src="../js/round.js?v=0.0-77"></script>
-<script src="../js/romaji.js?v=0.0-77"></script>
+<script src="../config.js?v=0.0-78"></script>
+<script src="../data/words.js?v=0.0-78"></script>
+<script src="../data/kana.js?v=0.0-78"></script>
+<script src="../js/strings.js?v=0.0-78"></script>
+<script src="../js/core.js?v=0.0-78"></script>
+<script src="../js/memory.js?v=0.0-78"></script>
+<script src="../js/sync.js?v=0.0-78"></script>
+<script src="../js/ui.js?v=0.0-78"></script>
+<script src="../js/round.js?v=0.0-78"></script>
+<script src="../js/romaji.js?v=0.0-78"></script>
 <script>
 {
-// かな: азбука отдельно от слов. Знак → ромадзи (jp), ромадзи → знак (tr), на слух (ear), знак → написать ромадзи (type).
+// かな: азбука отдельно от слов, по рядам. Знак → ромадзи (jp), ромадзи → знак (tr), знак → написать ромадзи (type).
+// На слух не спрашиваем: у знака один звук, проверять там нечего. Перед стартом можно посмотреть таблицу знаков.
 const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 const ALL = window.KANA, LOOK = {};
 for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
@@ -63,18 +71,22 @@ const R = NH.round({
   rows: () => [
     {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
     {key: "rows", label: "kRows", multi: true, opts: ROWS.map(r => [r, r]), def: ["あ", "か"]},
-    {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["ear", t("ear")], ["type", "あ → ⌨"]], def: "jp"}
+    {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["type", "あ → ⌨"]], def: "jp"}
   ],
+  // кнопка «Таблица» под «Старт»: посмотреть знаки выбранных рядов перед тем, как отвечать
+  preExtra(pre) {
+    const b = document.createElement("button"); b.className = "btn alt"; b.id = "tbl"; b.innerHTML = `<span class="jp" style="color:var(--red);margin-right:8px">見</span>${esc(t("kTable"))}`;
+    b.onclick = table; pre.appendChild(b);
+  },
   setup(c) { script = c.script; rows = c.rows; dir = c.dir },
-  ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false; render(); if (dir === "ear") NH.speak(w.shown, true) },
+  ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false; render() },
   item: w => `<b class="jp">${esc(w.shown)}</b> <span class="mute">${esc(ro(w))}</span>`
 });
 
 function render() {
   const w = R.cur;
-  let h = `<button class="say" id="say" aria-label="Play" ${dir === "ear" ? "" : "hidden"}>${SPK}</button>`;
+  let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button>`;
   h += dir === "tr" ? `<div class="q rj">${esc(ro(w))}</div>`
-    : dir === "ear" ? `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`
     : `<div class="q kn jp">${esc(w.shown)}</div>`;
   if (dir === "type") h += NH.answerBox(t("kRomaji")).replace('class="jp"', "");
   else {
@@ -85,6 +97,26 @@ function render() {
   $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
   if (dir === "type") $("in").focus();
 }
+// ===== Таблица знаков: выбранные ряды по гласным a i u e o, нажми на знак, и он прозвучит
+const LAYOUT = {"あ": "あいうえお", "か": "かきくけこ", "さ": "さしすせそ", "た": "たちつてと", "な": "なにぬねの", "は": "はひふへほ", "ま": "まみむめも",
+  "や": "や.ゆ.よ", "ら": "らりるれろ", "わ": "わ...を", "ん": "ん....", "が": "がぎぐげご", "ざ": "ざじずぜぞ", "だ": "だ..でど", "ば": "ばびぶべぼ", "ぱ": "ぱぴぷぺぽ"};
+const kataOf = h => String.fromCharCode(h.charCodeAt(0) + 0x60);
+function table() {
+  const opt = k => NH.LS.get("opt-kana-" + k, null);
+  const sc = opt("script") || "hira", rs = opt("rows") || ["あ", "か"];
+  const lines = ROWS.filter(r => rs.includes(r)).flatMap(r => r === "わ" ? ["わ", "ん"] : [r]);
+  const cell = h => {
+    if (h === ".") return `<div class="kc empty"></div>`;
+    const w = ALL.find(x => x.shown === h), shown = sc === "kata" ? kataOf(h) : sc === "both" ? h + kataOf(h) : h;
+    return `<button class="kc" data-say="${esc(sc === "kata" ? kataOf(h) : h)}"><b class="jp">${esc(shown)}</b><span>${esc(ro(w))}</span></button>`;
+  };
+  $("card").innerHTML = `<div class="ktbl">${lines.map(r => `<div class="krow">${[...LAYOUT[r]].map(cell).join("")}</div>`).join("")}</div>
+    <button class="btn red" id="tgo">${esc(t("go"))}</button><button class="btn alt" id="tback">${esc(t("kBack"))}</button>`;
+  $("tback").onclick = () => R.pre();
+  $("tgo").onclick = () => { R.pre(); $("startbtn").click() };
+}
+$("card").addEventListener("click", e => { const k = e.target.closest("[data-say]"); if (k) NH.speak(k.dataset.say, true) });
+
 // после ответа: знак, его ромадзи и звук
 function after(ok) {
   const w = R.cur;
@@ -116,7 +148,7 @@ $("card").addEventListener("click", e => {
   if (e.target.closest("#reveal") && R.cur) { R.cur.open = true; render(); R.t0 = performance.now(); return }
   const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
   if (e.target.closest("#idk")) { dir === "type" ? check(true) : choose(-1); return }
-  if (e.target.closest("#say, #ear") && R.cur) NH.speak(R.cur.shown, true);
+  if (e.target.closest("#say") && R.cur) NH.speak(R.cur.shown, true);
 });
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 document.addEventListener("keydown", e => {

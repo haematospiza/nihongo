@@ -21,7 +21,7 @@ window.NH_STRINGS = (() => {
     nums: ["Numbers", "Числа"],
     numsD: ["Numbers by ear: you hear a price, a time or a number and type it in digits. Useful for shops, menus and timetables.", "Числа на слух: чуєш ціну, час або число і пишеш цифрами. Знадобиться в магазині, кафе і на вокзалі."],
     kana: ["Kana", "Кана"],
-    kanaD: ["Hiragana and katakana, separate from words. See a character and pick its romaji, the other way round, by ear, or type the romaji yourself. Wrong options are look-alike characters and characters with the same sound.", "Хірагана й катакана, окремо від слів. Бачиш знак і обираєш ромадзі, навпаки, на слух або пишеш ромадзі сам. Неправильні варіанти: схожі на вигляд знаки й знаки з тим самим звуком."],
+    kanaD: ["Hiragana and katakana by rows, separate from words. Look at the table first, then: see a character and pick its romaji, the other way round, or type the romaji yourself. Wrong options are look-alike characters and characters with the same sound.", "Хірагана й катакана по рядках, окремо від слів. Спершу подивись таблицю, далі: бачиш знак і обираєш ромадзі, навпаки або пишеш ромадзі сам. Неправильні варіанти: схожі на вигляд знаки й знаки з тим самим звуком."],
     kanjiD: ["Read kanji. You see a kanji or a word written with it and pick its reading. After 3 dots you type the reading yourself. For a single kanji any of its readings counts.", "Читання кандзі. Бачиш кандзі або слово з ним і обираєш читання. Після 3 крапок вводиш читання сам. Для одного кандзі зараховується будь-яке з його читань."],
     // Шапка и настройки
     settings: ["Settings", "Налаштування"],
@@ -91,6 +91,8 @@ window.NH_STRINGS = (() => {
     kKata: ["Katakana", "Катакана"],
     kBoth: ["Both", "Обидві"],
     kRows: ["Rows", "Рядки"],
+    kTable: ["Look at the characters", "Подивитися знаки"],
+    kBack: ["Back", "Назад"],
     kRomaji: ["romaji", "ромадзі"],
     // Плитки в конце раунда и игры
     aRetry: ["Mistakes", "Помилки"],

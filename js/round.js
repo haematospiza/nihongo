@@ -34,7 +34,8 @@ NH.round = function (o) {
       NH.actions(box, [{ic: "続", label: "aResume", sub: saved.endless ? String(saved.done) : saved.done + " / " + saved.total, go: () => restore()}]);
       pre.prepend(box.firstChild);
     } : null;
-    NH.pre($("card"), o.mode, [...(o.rows ? o.rows() : []), lenRow()], c => { cfg = c; if (o.setup) o.setup(c); R.start() }, tile);
+    NH.pre($("card"), o.mode, [...(o.rows ? o.rows() : []), lenRow()], c => { cfg = c; if (o.setup) o.setup(c); R.start() },
+      pre => { if (tile) tile(pre); if (o.preExtra) o.preExtra(pre) }); // preExtra: страница может дорисовать своё (таблица каны)
   }
 
   // ===== Сохранение раунда: слова по ключам (w[0]), чтобы пережить перезагрузку и другое устройство
