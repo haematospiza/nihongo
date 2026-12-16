@@ -1,7 +1,7 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
   const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
-  const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"]];
+  const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
 
@@ -107,6 +107,12 @@
     const row = `<button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button>`;
     return row + (openSet === id ? `<div class="wl">${list()}</div>` : "");
   }
+  // Ключи как в режимах 活 и 助 (verbs/, particles/): у каждой пары «глагол + форма» и каждого предложения свои точки
+  const END = {masu: "ます", masen: "ません", mashita: "ました", masendeshita: "ませんでした"};
+  const I = {"う": "い", "く": "き", "ぐ": "ぎ", "す": "し", "つ": "ち", "ぬ": "に", "ぶ": "び", "む": "み", "る": "り"};
+  const stem = x => x.g === "x" ? {"する": "し", "くる": "き"}[x.v] : x.g === "ru" ? x.v.slice(0, -1) : x.v.slice(0, -1) + I[x.v.slice(-1)];
+  const verbItems = () => (window.VERBS || []).flatMap(x => Object.keys(END).map(f => Object.assign(["活:" + x.v + ":" + f], {verb: x.v, ans: stem(x) + END[f]})));
+  const partItems = () => (window.PARTICLE_SENTENCES || []).map(x => Object.assign(["助:" + x.jp], {plain: x.jp.replace(/\[([^\]\/]+)[^\]]*\]/g, "$1")}));
   function progress() {
     if (!st.name) {
       $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))}`;
@@ -118,7 +124,7 @@
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
-    const K = window.KANJI || [], KN = window.KANA || [];
+    const K = window.KANJI || [], KN = window.KANA || [], VB = verbItems(), PS = partItems();
     $("prog").innerHTML = NH.SETS.map(s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known(s), s.words.length, NH.trend(s))).join("") +
@@ -127,7 +133,13 @@
         NH.known({words: K}), K.length, 0) : "") +
       (KN.length ? setRow("kana", "あ", t("kana"),
         () => KN.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[1].en)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: KN}), KN.length, 0) : "");
+        NH.known({words: KN}), KN.length, 0) : "") +
+      (VB.length ? setRow("verbs", "活", t("verbs"),
+        () => VB.map(w => `<div><span><span class="jp">${esc(w.ans)}</span> <span class="mute">${esc(w.verb)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
+        NH.known({words: VB}), VB.length, 0) : "") +
+      (PS.length ? setRow("parts", "助", t("parts"),
+        () => PS.map(w => `<div><span><span class="jp">${esc(w.plain)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
+        NH.known({words: PS}), PS.length, 0) : "");
   }
   $("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 

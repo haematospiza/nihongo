@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particles · 日本語</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-title" content="日本語">
+<link rel="stylesheet" href="../css/site.css?v=0.0-82">
+<style>
+.sn{font-size:clamp(22px,6.4vw,30px);line-height:1.9;font-weight:500;margin:6px 0 4px}
+.gap{display:inline-block;min-width:1.9em;padding:0 6px;margin:0 2px;border-bottom:3px solid var(--line);text-align:center;color:var(--ink)}
+.gap.cur{border-color:var(--red)}
+.gap.ok{border-color:var(--ok);color:var(--ok)}
+.gap.bad{border-color:var(--red);color:var(--red)}
+.ch.jp{font-size:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=0.0-82"></script>
+<script src="../data/words.js?v=0.0-82"></script>
+<script src="../data/grammar.js?v=0.0-82"></script>
+<script src="../js/strings.js?v=0.0-82"></script>
+<script src="../js/core.js?v=0.0-82"></script>
+<script src="../js/memory.js?v=0.0-82"></script>
+<script src="../js/sync.js?v=0.0-82"></script>
+<script src="../js/ui.js?v=0.0-82"></script>
+<script src="../js/round.js?v=0.0-82"></script>
+<script>
+{
+// 助: предложение, в нём 1–3 частицы пропущены. Перевод подсказывает смысл (は или も, に или にも).
+// Пропуски заполняются по очереди, у каждого 4 варианта. Слово засчитано, если верны все пропуски.
+const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
+// Ловушки для каждой частицы: с чем её реально путают (и что даёт другой смысл, а не другой верный ответ)
+const CONF = {
+  "は": ["も", "を", "の"], "が": ["を", "に", "で"], "を": ["が", "に", "で"], "も": ["は", "が", "を"],
+  "に": ["で", "を", "と"], "へ": ["で", "を", "と"], "で": ["に", "を", "と"], "の": ["は", "が", "と"],
+  "と": ["に", "で", "も"], "か": ["の", "も", "と"],
+  "にも": ["も", "に", "でも"], "へも": ["も", "へ", "でも"], "でも": ["も", "で", "にも"], "とも": ["も", "と", "でも"]
+};
+const ALL = ["は", "が", "を", "に", "で", "の", "と", "も"];
+// «わたし[は] がくせいです。» → куски текста и частицы (с допустимыми вариантами)
+function parse(s) {
+  const parts = s.split(/\[([^\]]+)\]/);
+  return parts.map((x, i) => i % 2 ? {p: x.split("/")} : {s: x});
+}
+const ITEMS = window.PARTICLE_SENTENCES.map(x => {
+  const w = ["助:" + x.jp, {en: x.en, uk: x.uk}, ""];
+  w.parts = parse(x.jp); w.n = w.parts.filter(p => p.p).length;
+  w.plain = w.parts.map(p => p.s ?? p.p[0]).join("");
+  return w;
+});
+let gaps = 1;
+
+const R = NH.round({
+  mode: "particles", pool: ITEMS,
+  rows: () => [{key: "gaps", label: "pGaps", opts: [[1, "1"], [2, "2"], [3, "3"]], def: 1}],
+  setup(c) { gaps = +c.gaps },
+  ask(w) {
+    // какие частицы спрятать: случайные, сколько выбрано (или сколько есть)
+    const idx = w.parts.map((p, i) => p.p ? i : -1).filter(i => i >= 0);
+    w.hide = NH.shuffle(idx).slice(0, Math.min(gaps, idx.length)).sort((a, b) => a - b);
+    w.step = 0; w.res = []; w.ok = true;
+    w.opts = options(w.parts[w.hide[0]]);
+    render();
+  },
+  item: w => `<span class="jp">${esc(w.plain)}</span> <span class="mute">${esc(NH.mean(w))}</span>`
+});
+
+function options(part) {
+  const right = part.p[0], bad = (CONF[right] || []).filter(x => !part.p.includes(x));
+  for (const x of NH.shuffle(ALL)) if (bad.length < 3 && x !== right && !part.p.includes(x) && !bad.includes(x)) bad.push(x);
+  return NH.shuffle([right, ...bad.slice(0, 3)]);
+}
+
+function render() {
+  const w = R.cur; w.busy = false;
+  const sent = w.parts.map((p, i) => {
+    if (p.s !== undefined) return esc(p.s);
+    const k = w.hide.indexOf(i);
+    if (k < 0) return esc(p.p[0]);
+    if (k < w.step) return `<span class="gap ${w.res[k] ? "ok" : "bad"}">${esc(p.p[0])}</span>`;
+    return `<span class="gap ${k === w.step ? "cur" : ""}">&nbsp;</span>`;
+  }).join("");
+  let h = `<button class="say" id="say" aria-label="Play" ${w.step < w.hide.length ? "hidden" : ""}>${SPK}</button>
+    <div class="sn jp">${sent}</div><div class="mute">${esc(NH.mean(w))}</div>`;
+  if (w.step < w.hide.length) h += `<div class="chs">${w.opts.map((o, i) => `<button class="ch jp" data-i="${i}">${esc(o)}</button>`).join("")}</div>` + NH.idk();
+  $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
+}
+
+// i = -1: «не знаю», все оставшиеся пропуски считаются ошибкой
+function choose(i) {
+  const w = R.cur;
+  if (!w || w.busy || R.answered || w.step >= w.hide.length) return;
+  const part = w.parts[w.hide[w.step]];
+  if (i < 0) { while (w.step < w.hide.length) { w.res.push(false); w.step++ } w.ok = false }
+  else {
+    const ok = part.p.includes(w.opts[i]);
+    document.querySelectorAll(".ch").forEach((b, j) => { if (part.p.includes(w.opts[j])) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
+    w.res.push(ok); if (!ok) w.ok = false; w.step++;
+  }
+  w.busy = true; // пока показываем результат пропуска, нажатия не принимаем
+  if (w.step < w.hide.length) { w.opts = options(w.parts[w.hide[w.step]]); setTimeout(render, w.res[w.res.length - 1] ? 250 : 700); return }
+  if (!R.lock()) return;
+  // время делим на число пропусков: медленным считается ответ дольше 7 секунд на пропуск
+  if (R.first()) NH.record(w, w.ok, {mode: "mc", dir: "tr", ms: (performance.now() - R.t0) / w.hide.length});
+  setTimeout(() => { render(); NH.speak(w.plain); R.answer(w.ok) }, i < 0 || w.res[w.res.length - 1] ? 0 : 700);
+}
+
+$("card").addEventListener("click", e => {
+  const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
+  if (e.target.closest("#idk")) { choose(-1); return }
+  if (e.target.closest("#say") && R.cur) NH.speak(R.cur.plain, true);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("select, input")) return;
+  if (/^[1-4]$/.test(e.key)) choose(+e.key - 1);
+});
+NH.header($("top"), "parts", true);
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur) render(); else R.end() };
+R.labels(); R.pre();
+}
+</script>
+<script>
+// Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
+window.NH || (function () {
+  try { if (!sessionStorage.getItem("nh-reloaded")) { sessionStorage.setItem("nh-reloaded", "1"); return location.reload() } sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  document.body.insertAdjacentHTML("afterbegin", '<div class="wrap" style="text-align:center;padding-top:30vh"><p style="color:#a59c8e">No connection</p><a class="btn red" href="" style="max-width:220px;margin:12px auto">Reload</a></div>');
+})();
+</script>
+</body>
+</html>

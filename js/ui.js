@@ -25,6 +25,14 @@
     return b;
   }
 
+  // Название голоса: без хвоста в скобках («(Japanese (Japan))»), но с качеством. На iPhone улучшенный голос
+  // называется так же, как обычный («Kyoko»), отличается только voiceURI, поэтому качество берём и оттуда
+  function vLabel(v) {
+    const all = v.name + " " + (v.voiceURI || ""), base = v.name.replace(/\s*\(.*\)\s*$/, "");
+    const q = /premium/i.test(all) ? "Premium" : /enhanced|улучш/i.test(all) ? "Enhanced" : /compact/i.test(all) ? "Basic" : "";
+    return q ? base + " · " + q : base;
+  }
+
   // Настройки: всплывающее окно под кнопкой. 注 в углу показывает короткие пояснения под строками.
   function settings(btn) {
     const pop = document.createElement("div"); pop.className = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
@@ -37,7 +45,7 @@
       const voices = NH.voices(), voice = NH.voice();
       pop.innerHTML = `<div class="ttl">${esc(t("settings"))}<button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
         toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("slow", "slowAudio") + toggle("rep", "repVoice") + toggle("romaji", "romajiOpt") +
-        (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(v.name.replace(/\s*\(.*\)\s*$/, ""))}</option>`).join("")}</select>`) : "") +
+        (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(vLabel(v))}</option>`).join("")}</select>`) : "") +
         row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
         row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th"));
     }

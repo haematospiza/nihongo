@@ -22,6 +22,10 @@ window.NH_STRINGS = (() => {
     numsD: ["Numbers by ear: you hear a price, a time or a number and type it in digits. Useful for shops, menus and timetables.", "Числа на слух: чуєш ціну, час або число і пишеш цифрами. Знадобиться в магазині, кафе і на вокзалі."],
     kana: ["Kana", "Кана"],
     kanaD: ["Hiragana and katakana by rows, separate from words. Look at the table first, then: see a character and pick its romaji, the other way round, or type the romaji yourself. Wrong options are look-alike characters and characters with the same sound.", "Хірагана й катакана по рядках, окремо від слів. Спершу подивись таблицю, далі: бачиш знак і обираєш ромадзі, навпаки або пишеш ромадзі сам. Неправильні варіанти: схожі на вигляд знаки й знаки з тим самим звуком."],
+    verbs: ["Verb forms", "Форми дієслів"],
+    verbsD: ["You see a verb and the form you need: now or future, past, yes or no. Pick the right form or type it. Wrong options use the wrong verb group: たべります instead of たべます.", "Бачиш дієслово й потрібну форму: зараз чи в майбутньому, минуле, так чи ні. Обери правильну форму або напиши її. Неправильні варіанти з чужої групи: たべります замість たべます."],
+    parts: ["Particles", "Частки"],
+    partsD: ["A sentence with one, two or three particles missing. The translation tells you what is meant: は or も, に or にも. Fill the gaps one by one.", "Речення, де пропущено одну, дві або три частки. Переклад підказує, що мається на увазі: は чи も, に чи にも. Заповнюй пропуски по черзі."],
     kanjiD: ["Read kanji. You see a kanji or a word written with it and pick its reading. After 3 dots you type the reading yourself. For a single kanji any of its readings counts.", "Читання кандзі. Бачиш кандзі або слово з ним і обираєш читання. Після 3 крапок вводиш читання сам. Для одного кандзі зараховується будь-яке з його читань."],
     // Шапка и настройки
     settings: ["Settings", "Налаштування"],
@@ -94,6 +98,16 @@ window.NH_STRINGS = (() => {
     kTable: ["Look at the characters", "Подивитися знаки"],
     kBack: ["Back", "Назад"],
     kRomaji: ["romaji", "ромадзі"],
+    // Глаголы и частицы
+    vForms: ["Forms", "Форми"],
+    vNow: ["now / future", "зараз / буду"],
+    vNowNo: ["now / future · no", "зараз / буду · ні"],
+    vPast: ["past", "минуле"],
+    vPastNo: ["past · no", "минуле · ні"],
+    vHow: ["Answer", "Відповідь"],
+    vPick: ["Pick", "Вибір"],
+    vType: ["Type", "Писати"],
+    pGaps: ["Gaps", "Пропуски"],
     // Плитки в конце раунда и игры
     aRetry: ["Mistakes", "Помилки"],
     aResume: ["Continue", "Продовжити"],

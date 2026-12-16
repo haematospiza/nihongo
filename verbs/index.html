@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verbs · 日本語</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-title" content="日本語">
+<link rel="stylesheet" href="../css/site.css?v=0.0-82">
+<style>
+.q.vb{font-size:clamp(44px,14vw,64px);font-weight:600}
+.vf{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
+.ch.jp{font-size:17px;white-space:nowrap;padding:6px 4px}
+#card .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rule{font-size:15px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=0.0-82"></script>
+<script src="../data/words.js?v=0.0-82"></script>
+<script src="../data/grammar.js?v=0.0-82"></script>
+<script src="../js/strings.js?v=0.0-82"></script>
+<script src="../js/core.js?v=0.0-82"></script>
+<script src="../js/memory.js?v=0.0-82"></script>
+<script src="../js/sync.js?v=0.0-82"></script>
+<script src="../js/ui.js?v=0.0-82"></script>
+<script src="../js/round.js?v=0.0-82"></script>
+<script src="../js/romaji.js?v=0.0-82"></script>
+<script>
+{
+// 活: глагол в словарной форме + нужная форма (ます / ません / ました / ませんでした). Выбрать из 4 или написать.
+// Каждая пара «глагол + форма» учится отдельно (у неё свои точки).
+const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
+const FORMS = [["masu", "ます", "vNow"], ["masen", "ません", "vNowNo"], ["mashita", "ました", "vPast"], ["masendeshita", "ませんでした", "vPastNo"]];
+const END = Object.fromEntries(FORMS.map(f => [f[0], f[1]]));
+const LABEL = Object.fromEntries(FORMS.map(f => [f[0], f[2]]));
+
+// Основа перед ます. る-глагол: убрать る. う-глагол: последний слог u → i. する → し, くる → き
+const I = {"う": "い", "く": "き", "ぐ": "ぎ", "す": "し", "つ": "ち", "ぬ": "に", "ぶ": "び", "む": "み", "る": "り"};
+const uStem = v => v.slice(0, -1) + I[v.slice(-1)];
+const stem = (v, g) => g === "x" ? {"する": "し", "くる": "き"}[v] : g === "ru" ? v.slice(0, -1) : uStem(v);
+// Ловушка: основа как у чужой группы. たべる → たべり (как う), かえる → かえ (как る), のむ → のむ (забыл поменять), する → すり
+const trap = (v, g) => g === "ru" || g === "x" ? uStem(v) : v.endsWith("る") ? v.slice(0, -1) : v;
+
+const ITEMS = [];
+for (const x of window.VERBS) for (const [f] of FORMS) {
+  const w = ["活:" + x.v + ":" + f, {en: x.en, uk: x.uk}, ""];
+  Object.assign(w, {verb: x.v, grp: x.g, form: f, base: stem(x.v, x.g), ans: stem(x.v, x.g) + END[f]});
+  ITEMS.push(w);
+}
+let forms = FORMS.map(f => f[0]), how = "mc";
+const pool = () => ITEMS.filter(w => forms.includes(w.form));
+
+// Варианты: верная форма, та же форма с чужой основой и две другие формы этого глагола
+function options(w) {
+  const other = NH.shuffle(FORMS.map(f => f[0]).filter(f => f !== w.form)).slice(0, 2).map(f => w.base + END[f]);
+  return NH.shuffle([w.ans, trap(w.verb, w.grp) + END[w.form], ...other]);
+}
+
+const R = NH.round({
+  mode: "verbs", pool,
+  rows: () => [
+    {key: "forms", label: "vForms", multi: true, opts: FORMS.map(f => [f[0], f[1]]), def: FORMS.map(f => f[0])},
+    {key: "how", label: "vHow", opts: [["mc", t("vPick")], ["type", t("vType")]], def: "mc"}
+  ],
+  setup(c) { forms = c.forms; how = c.how },
+  ask(w) { if (how === "mc") w.opts = options(w); w.open = false; render() },
+  item: w => `<b class="jp">${esc(w.ans)}</b> <span class="mute">${esc(w.verb)} · ${esc(t(LABEL[w.form]))}</span>`
+});
+
+function render() {
+  const w = R.cur;
+  let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button>
+    <div class="q vb jp">${esc(w.verb)}</div><div class="mute">${esc(NH.mean(w))}</div><div class="vf">${esc(t(LABEL[w.form]))}</div>`;
+  if (how === "type") h += NH.answerBox(t("typeHere"));
+  else {
+    const hide = st.think && !w.open;
+    h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
+    h += w.opts.map((o, i) => `<button class="ch jp" data-i="${i}">${esc(o)}</button>`).join("") + `</div>` + (hide ? "" : NH.idk());
+  }
+  $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
+  if (how === "type") $("in").focus();
+}
+
+// после ответа: верная форма и как она получилась (たべる → たべ + ました)
+function after(ok) {
+  const w = R.cur;
+  $("ex").innerHTML = `<span class="fix"><b class="jp">${esc(w.ans)}</b>${NH.ro(w.ans)}</span><span class="rule jp">${esc(w.verb)} → ${esc(w.base)} + ${esc(END[w.form])}</span>`;
+  $("say").hidden = false; NH.speak(w.ans);
+  R.answer(ok);
+}
+function choose(i) {
+  const w = R.cur;
+  if (!w || how === "type" || (st.think && !w.open) || !R.lock()) return;
+  const ok = i >= 0 && w.opts[i] === w.ans; // i = -1: «не знаю»
+  document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w.ans) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
+  if (R.first()) NH.record(w, ok, {mode: "mc", dir: "tr", ms: performance.now() - R.t0});
+  after(ok);
+}
+function check(idk) {
+  const w = R.cur, v = idk ? "" : $("in").value.trim();
+  if ((!v && !idk) || !R.lock()) return;
+  const ok = !idk && romaji.same(v, w.ans);
+  $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
+  if (R.first()) NH.record(w, ok, {mode: "type", ms: performance.now() - R.t0});
+  after(ok);
+}
+
+$("card").addEventListener("click", e => {
+  if (e.target.closest("#reveal") && R.cur) { R.cur.open = true; render(); R.t0 = performance.now(); return }
+  const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
+  if (e.target.closest("#idk")) { how === "type" ? check(true) : choose(-1); return }
+  if (e.target.closest("#say") && R.cur) NH.speak(R.cur.ans, true);
+});
+$("card").addEventListener("submit", e => { e.preventDefault(); check() });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("select, input")) return;
+  if (e.key === " " && $("reveal")) { e.preventDefault(); $("reveal").click() }
+  else if (/^[1-4]$/.test(e.key)) choose(+e.key - 1);
+});
+NH.liveKana($("card"));
+NH.header($("top"), "verbs", true);
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
+window.onSettings = () => { if (R.cur && !R.answered && how !== "type") render() };
+R.labels(); R.pre();
+}
+</script>
+<script>
+// Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
+window.NH || (function () {
+  try { if (!sessionStorage.getItem("nh-reloaded")) { sessionStorage.setItem("nh-reloaded", "1"); return location.reload() } sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  document.body.insertAdjacentHTML("afterbegin", '<div class="wrap" style="text-align:center;padding-top:30vh"><p style="color:#a59c8e">No connection</p><a class="btn red" href="" style="max-width:220px;margin:12px auto">Reload</a></div>');
+})();
+</script>
+</body>
+</html>

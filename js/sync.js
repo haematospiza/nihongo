@@ -69,4 +69,6 @@
 
   Object.assign(NH, {push, signIn, signOut, setPassword});
   setTimeout(login, 0);
+  // открыл без сети: ответы копятся на устройстве, а когда связь вернулась, входим и отправляем их сразу
+  addEventListener("online", () => { if (st.acct === "offline") login() });
 })();
