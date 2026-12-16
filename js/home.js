@@ -86,8 +86,8 @@
     const o = e.target.closest("[data-open]");
     if (o) { const id = o.dataset.open; openG.has(id) ? openG.delete(id) : openG.add(id); menu(); return }
     const r = e.target.closest(".row"); if (!r) return;
-    if (r.dataset.all) NH.setSets(NH.SETS.map(s => s.id), true);
-    // группа: если вся включена, выключаем (кроме случая, когда больше ничего не останется), иначе включаем всю
+    if (r.dataset.all) { const all = NH.SETS.map(s => s.id); NH.setSets(all, state(all) !== "on") }
+    // группа (и «Все»): если вся включена, выключаем, иначе включаем всю. Сняли всё: остаётся первый набор
     else if (r.dataset.g) { const g = GROUPS.find(x => x.id === r.dataset.g); NH.setSets(g.sets, state(g.sets) !== "on") }
     else NH.toggleSet(r.dataset.id);
     menu(); pickLabel();

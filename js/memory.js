@@ -44,8 +44,8 @@
   // Включить или выключить сразу несколько наборов (группа, «все»). Совсем пустым выбор не бывает
   function setSets(ids, on) {
     const next = on ? order([...st.sets, ...ids]) : st.sets.filter(x => !ids.includes(x));
-    if (!next.length) return false;
-    st.sets = next; LS.set("sets", st.sets); return true;
+    // всё сняли: остаётся первый набор (пустым выбор не бывает)
+    st.sets = next.length ? next : [SETS[0].id]; LS.set("sets", st.sets); return true;
   }
   function setWord(setId, w, on) {
     if (on) st.off.delete(offKey(setId, w));

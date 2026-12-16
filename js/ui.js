@@ -78,7 +78,11 @@
 
   // Шапка: ← назад, название с 注, ↻ заново, настройки, звук, язык.
   // Страница может задать window.onRestart, onSettings, onLang.
+  // Иконки режимов (как плитки на главной): крупно на экране перед игрой
+  const MODE_IC = {quiz: "問", match: "対", blitz: "速", survival: "命", type: "書", dict: "聞", where: "猫", kanji: "漢", nums: "数", kana: "あ", verbs: "活", parts: "助"};
+  let page = "";
   function header(el, titleKey, back) {
+    page = titleKey;
     el.className = "top";
     el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
       <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
@@ -112,8 +116,9 @@
     };
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const draw = () => {
-      el.innerHTML = `<div class="pre">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="${r.multi ? "chips" : "seg2 big"}">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}
-        <button class="btn red" id="startbtn">${esc(t("go"))}</button></div>`;
+      // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
+      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="${r.multi ? "chips" : "seg2 big"}">${r.opts.map(([v, l]) => `<button data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
+        <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
       if (top) top(el.querySelector(".pre"));
     };
