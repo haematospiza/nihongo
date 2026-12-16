@@ -45,16 +45,21 @@ svg.i{width:20px;height:20px}
 .chutip{position:absolute;z-index:40;max-width:240px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:10px}
 
 /* ===== Настройки */
-.cfgp{position:absolute;z-index:30;width:270px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 14px 34px #0006}
-.cfgp .ttl{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute);padding:4px 8px 6px}
-.cfgp .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 8px;border:0;background:none;border-radius:10px;font-size:15px;text-align:left}
+.cfgp{position:absolute;z-index:30;width:min(320px,calc(100vw - 16px));max-height:calc(100vh - 90px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 18px 44px #0007}
+.cfgp .ttl{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+.cfgp .ttl b{font-size:17px}
+.cfgp .sec+.sec{margin-top:14px}
+.cfgp .sh{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:0 6px 6px}
+.cfgp .grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cfgp .grp>*+.tg,.cfgp .grp>*+.rl{border-top:1px solid var(--line)}
+.cfgp .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 12px;border:0;background:none;font-size:15px;text-align:left;color:var(--ink)}
 .cfgp .tg:hover{background:var(--line)}
-.cfgp .tg i{flex:none;width:36px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
-.cfgp .tg i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
+.cfgp .tg i{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .15s}
+.cfgp .tg i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mute);transition:transform .15s,background .15s}
 .cfgp .tg[aria-checked=true] i{background:var(--red)}
-.cfgp .tg[aria-checked=true] i::after{transform:translateX(14px);background:#fff}
-.cfgp .rl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 8px;font-size:15px}
-.cfgp .hd{font-size:12.5px;line-height:1.35;color:var(--mute);padding:0 8px 8px;margin-top:-4px}
+.cfgp .tg[aria-checked=true] i::after{transform:translateX(16px);background:#fff}
+.cfgp .rl{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 12px;font-size:15px}
+.cfgp .hd{font-size:12.5px;line-height:1.35;color:var(--mute);padding:0 12px 10px;margin-top:-6px}
 .cfgp select{max-width:130px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px}
 .sw{display:flex;gap:6px}
 .sw button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0}
@@ -154,3 +159,4 @@ svg.i{width:20px;height:20px}
 .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
 .chips button{height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 20px/1 var(--jp)}
 .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.tr1{margin-top:8px;font-size:16px;text-align:center}

@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="css/site.css?v=0.0-82">
+<link rel="stylesheet" href="css/site.css?v=0.0-83">
 <style>
 /* Вход: полоска между шапкой и 日本語 */
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -29,11 +29,7 @@
 .pw .msg.bad{color:var(--red)}
 /* Главный экран */
 .hero{font:700 44px/1.05 var(--jp);margin:22px 0 18px}
-.main{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none}
-.main:hover,.sq:hover,.pick:hover{border-color:var(--red)}
-.main b{font-size:20px;flex:1}
-.main .qk{font:700 26px/1 var(--jp);color:var(--red)}
-.main i{color:var(--red);font-style:normal;font-size:24px}
+.sq:hover,.pick:hover{border-color:var(--red)}
 /* Выбор наборов */
 .dd{position:relative;margin-top:8px}
 .pick{width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left}
@@ -43,6 +39,15 @@
 .pick::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);margin-left:4px}
 .pick[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
 .menu{position:absolute;z-index:10;left:0;right:0;top:58px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px #0006}
+.menu{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.row.grp{font-weight:600}
+.row.sub{padding-left:28px}
+.part .box{border-color:var(--red)}
+.part .box::after{content:"";width:10px;height:2px;background:var(--red);border-radius:1px}
+.row .chev{width:36px;height:36px;margin:0 -6px 0 2px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;flex:none}
+.row .chev:hover{background:var(--card)}
+button.chev::after{content:"";width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg)}
+button.chev.open::after{transform:translateY(2px) rotate(-135deg)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .menu .edit{width:100%;height:44px;border:0;background:transparent;border-radius:10px;color:var(--red);font-weight:600;text-align:left;padding:0 10px}
 .menu .edit:hover{background:var(--line)}
@@ -102,24 +107,23 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <div class="pw" id="pw" hidden></div>
 
 <div class="hero">日本語</div>
-<a class="main" id="quiz" href="quiz/"></a>
 <div class="dd"><button class="pick" id="pick" aria-expanded="false" aria-haspopup="true"></button><div class="menu" id="menu" hidden></div></div>
 <div class="sqs" id="sqs"></div>
 <div id="tip" role="tooltip"></div>
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-82"></script>
-<script src="data/words.js?v=0.0-82"></script>
-<script src="data/kanji.js?v=0.0-82"></script>
-<script src="data/kana.js?v=0.0-82"></script>
-<script src="data/grammar.js?v=0.0-82"></script>
-<script src="js/strings.js?v=0.0-82"></script>
-<script src="js/core.js?v=0.0-82"></script>
-<script src="js/memory.js?v=0.0-82"></script>
-<script src="js/sync.js?v=0.0-82"></script>
-<script src="js/ui.js?v=0.0-82"></script>
-<script src="js/home.js?v=0.0-82"></script>
+<script src="config.js?v=0.0-83"></script>
+<script src="data/words.js?v=0.0-83"></script>
+<script src="data/kanji.js?v=0.0-83"></script>
+<script src="data/kana.js?v=0.0-83"></script>
+<script src="data/grammar.js?v=0.0-83"></script>
+<script src="js/strings.js?v=0.0-83"></script>
+<script src="js/core.js?v=0.0-83"></script>
+<script src="js/memory.js?v=0.0-83"></script>
+<script src="js/sync.js?v=0.0-83"></script>
+<script src="js/ui.js?v=0.0-83"></script>
+<script src="js/home.js?v=0.0-83"></script>
 <script>
 // Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
 window.NH || (function () {

@@ -5,27 +5,47 @@
   // ===== Наборы слов: можно выбрать несколько, отдельные слова можно выключить
   const SETS = window.SETS || [];
   const MIN = 4; // меньше 4 слов в игре быть не может
-  st.sets = LS.get("sets", [SETS[0] && SETS[0].id]).filter(id => SETS.some(s => s.id === id));
+  // «Ошибки» (MISTAKES): не настоящий набор, а все слова из всех наборов, где последний ответ был ошибкой.
+  // Ответил верно: слово уходит из списка.
+  const MISTAKES = "mistakes";
+  st.sets = LS.get("sets", [SETS[0] && SETS[0].id]).filter(id => id === MISTAKES || SETS.some(s => s.id === id));
   if (!st.sets.length && SETS[0]) st.sets = [SETS[0].id];
   st.off = new Set(LS.get("off", []));
   const offKey = (setId, w) => setId + ":" + w[0];
   const isOff = (setId, w) => st.off.has(offKey(setId, w));
 
   // Слова выбранных наборов без повторов; если включённых слов слишком мало, берём все
+  const wrongWords = () => { const seen = new Set(); return SETS.flatMap(s => s.words).filter(w => !seen.has(w[0]) && seen.add(w[0]) && stats[w[0]] && stats[w[0]].ok === false) };
   function words(ignoreOff) {
     const seen = new Set(), out = [];
+    const add = w => { if (!seen.has(w[0])) { seen.add(w[0]); out.push(w) } };
+    if (st.sets.includes(MISTAKES)) wrongWords().forEach(add);
     for (const s of SETS) {
       if (!st.sets.includes(s.id)) continue;
-      for (const w of s.words) { if (seen.has(w[0]) || (!ignoreOff && isOff(s.id, w))) continue; seen.add(w[0]); out.push(w) }
+      for (const w of s.words) if (ignoreOff || !isOff(s.id, w)) add(w);
     }
-    return out.length >= MIN || ignoreOff ? out : words(true);
+    if (out.length >= MIN) return out;
+    if (!ignoreOff) return words(true);
+    // ошибок меньше 4 и больше ничего не выбрано: добиваем словами первого набора, чтобы игра работала
+    for (const w of SETS[0] ? SETS[0].words : []) { if (out.length >= MIN) break; add(w) }
+    return out;
   }
+  // Лучший уровень слова за всё время (0, если не встречалось): «знаю» для фильтра в Набор и Диктант = 3+
+  const best = w => { const r = stats[w[0]]; return r ? Math.max(r.hi ?? 0, r.b ?? 0) : 0 };
   const countOn = () => words().length;
+  // порядок наборов как в SETS, «Ошибки» первыми
+  const order = ids => [...(ids.includes(MISTAKES) ? [MISTAKES] : []), ...SETS.filter(s => ids.includes(s.id)).map(s => s.id)];
   function toggleSet(id) {
     const on = st.sets.includes(id);
     if (on && st.sets.length === 1) return false;
-    st.sets = on ? st.sets.filter(x => x !== id) : SETS.filter(s => s.id === id || st.sets.includes(s.id)).map(s => s.id);
+    st.sets = on ? st.sets.filter(x => x !== id) : order([...st.sets, id]);
     LS.set("sets", st.sets); return true;
+  }
+  // Включить или выключить сразу несколько наборов (группа, «все»). Совсем пустым выбор не бывает
+  function setSets(ids, on) {
+    const next = on ? order([...st.sets, ...ids]) : st.sets.filter(x => !ids.includes(x));
+    if (!next.length) return false;
+    st.sets = next; LS.set("sets", st.sets); return true;
   }
   function setWord(setId, w, on) {
     if (on) st.off.delete(offKey(setId, w));
@@ -291,5 +311,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, words, toggleSet, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
 })();

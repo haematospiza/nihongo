@@ -1,7 +1,7 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
   const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
-  const GAMES = [["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
+  const GAMES = [["quiz", "問", "quiz/"], ["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
 
@@ -49,22 +49,53 @@
 
   // ===== Наборы: выпадающий список с галочками, больше двух выбрано: просто «N наборов»
   function pickLabel() {
-    const names = NH.SETS.filter(s => st.sets.includes(s.id)).map(s => s.name[st.lang]), n = names.length;
+    const names = [...(st.sets.includes(NH.MISTAKES) ? [t("mistakes")] : []), ...NH.SETS.filter(s => st.sets.includes(s.id)).map(s => s.name[st.lang])], n = names.length;
     const lab = n <= 2 ? names.join(", ") : t(n === NH.SETS.length ? "allSets" : "nSets").replace("{n}", n).replace(/\{(\S+?)\|(\S+?)\|(\S+?)\}/, (_, a, b, c) => NH.plural(n, a, b, c));
     $("pick").innerHTML = `<div class="ic">語</div><span>${esc(lab)}</span><em>${NH.words().length}</em>`;
   }
+  // Группы наборов (SET_GROUPS в words.js): сверху «Все», у группы своя галочка (вкл / частично / выкл)
+  // и стрелка, которая раскрывает её наборы. Раскрытые группы помним до перезагрузки.
+  const GROUPS = (() => {
+    const G = (window.SET_GROUPS || []).map(g => ({...g, sets: g.sets.filter(id => NH.SETS.some(s => s.id === id))}));
+    const rest = NH.SETS.filter(s => !G.some(g => g.sets.includes(s.id))).map(s => s.id);
+    if (rest.length) G.push({id: "other", ic: "他", name: {en: "Other", uk: "Інше"}, sets: rest});
+    return G.filter(g => g.sets.length);
+  })();
+  const openG = new Set();
+  const state = ids => { const k = ids.filter(id => st.sets.includes(id)).length; return k === 0 ? "" : k === ids.length ? "on" : "part" };
+  const count = ids => new Set(NH.SETS.filter(s => ids.includes(s.id)).flatMap(s => s.words.map(w => w[0]))).size; // без повторов, как в игре
   function menu() {
-    $("menu").innerHTML = NH.SETS.map(s => { const on = st.sets.includes(s.id); return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang])}<span class="n">${s.words.length}</span></div>` }).join("") +
+    const all = NH.SETS.map(s => s.id);
+    const setRowH = s => { const on = st.sets.includes(s.id); return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang])}<span class="n">${s.words.length}</span></div>` };
+    $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
+      (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
+        return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
+      GROUPS.map(g => {
+        const st8 = state(g.sets), open = openG.has(g.id);
+        return `<div class="row grp ${st8}" role="menuitemcheckbox" aria-checked="${st8 === "on" ? "true" : st8 === "part" ? "mixed" : "false"}" tabindex="0" data-g="${esc(g.id)}"><span class="box"></span><span class="sic">${esc(g.ic)}</span>${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
+          (open ? NH.SETS.filter(s => g.sets.includes(s.id)).map(setRowH).join("") : "");
+      }).join("") +
       `<hr><button class="edit" id="editbtn">${esc(t("edit"))}</button>`;
     $("editbtn").onclick = () => { closeMenu(); editor() };
   }
   function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
   function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
   $("pick").onclick = e => { e.stopPropagation(); $("menu").hidden ? openMenu() : closeMenu() };
-  $("menu").addEventListener("click", e => { e.stopPropagation(); const r = e.target.closest(".row"); if (!r) return; NH.toggleSet(r.dataset.id); menu(); pickLabel() });
+  $("menu").addEventListener("click", e => {
+    e.stopPropagation();
+    const o = e.target.closest("[data-open]");
+    if (o) { const id = o.dataset.open; openG.has(id) ? openG.delete(id) : openG.add(id); menu(); return }
+    const r = e.target.closest(".row"); if (!r) return;
+    if (r.dataset.all) NH.setSets(NH.SETS.map(s => s.id), true);
+    // группа: если вся включена, выключаем (кроме случая, когда больше ничего не останется), иначе включаем всю
+    else if (r.dataset.g) { const g = GROUPS.find(x => x.id === r.dataset.g); NH.setSets(g.sets, state(g.sets) !== "on") }
+    else NH.toggleSet(r.dataset.id);
+    menu(); pickLabel();
+  });
   $("menu").addEventListener("keydown", e => {
     const r = e.target.closest(".row"); if (!r || (e.key !== " " && e.key !== "Enter")) return;
-    e.preventDefault(); const id = r.dataset.id; r.click(); const n = document.querySelector(`.row[data-id="${id}"]`); if (n) n.focus();
+    e.preventDefault(); const sel = r.dataset.id ? `[data-id="${r.dataset.id}"]` : r.dataset.g ? `[data-g="${r.dataset.g}"]` : "[data-all]";
+    r.click(); const n = document.querySelector(".row" + sel); if (n) n.focus();
   });
   document.addEventListener("click", closeMenu);
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeEditor() } });
@@ -144,8 +175,6 @@
   $("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 
   function paint() {
-    $("quiz").innerHTML = `<span class="qk">問</span><b>${esc(t("quiz"))}</b><i>→</i>`;
-    $("quiz").href = "quiz/";
     pickLabel(); if (!$("menu").hidden) menu();
     $("sqs").innerHTML = GAMES.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${path}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
     progress(); nameChip();

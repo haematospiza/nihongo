@@ -38,7 +38,7 @@ with sync_playwright() as p:
     o = out["home"] = {}
     o["title"] = pg.title()
     o["tiles"] = pg.locator(".sq b").all_inner_texts()
-    o["quiz"] = pg.inner_text("#quiz")
+    o["quiz"] = pg.inner_text(".sq[href=\"quiz/\"]")
     o["pick"] = pg.inner_text("#pick")
     pg.click("#pick"); o["menu_rows"] = pg.locator(".menu .row").count()
     pg.click(".menu .row >> nth=1"); pg.click(".menu .row >> nth=2"); o["pick3"] = pg.inner_text("#pick span")
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     shot(pg, "settings")
     pg.mouse.click(5, 790)
     pg.select_option("#lang", "uk"); pg.wait_for_timeout(50)
-    o["uk_tiles"] = pg.locator(".sq b").all_inner_texts(); o["uk_quiz"] = pg.inner_text("#quiz")
+    o["uk_tiles"] = pg.locator(".sq b").all_inner_texts(); o["uk_quiz"] = pg.inner_text(".sq[href=\"quiz/\"]")
     pg.select_option("#lang", "en")
     pg.evaluate("localStorage.setItem('nh-name','\"\"')"); pg.reload(); pg.wait_for_timeout(100)
     o["who_anon"] = pg.inner_text("#who"); pg.click("#who"); o["pw_inputs"] = pg.locator("#pw input").count()

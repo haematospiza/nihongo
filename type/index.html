@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-82">
+<link rel="stylesheet" href="../css/site.css?v=0.0-83">
 </head>
 <body>
 <div class="wrap">
@@ -20,15 +20,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-82"></script>
-<script src="../data/words.js?v=0.0-82"></script>
-<script src="../js/strings.js?v=0.0-82"></script>
-<script src="../js/core.js?v=0.0-82"></script>
-<script src="../js/memory.js?v=0.0-82"></script>
-<script src="../js/sync.js?v=0.0-82"></script>
-<script src="../js/ui.js?v=0.0-82"></script>
-<script src="../js/round.js?v=0.0-82"></script>
-<script src="../js/romaji.js?v=0.0-82"></script>
+<script src="../config.js?v=0.0-83"></script>
+<script src="../data/words.js?v=0.0-83"></script>
+<script src="../js/strings.js?v=0.0-83"></script>
+<script src="../js/core.js?v=0.0-83"></script>
+<script src="../js/memory.js?v=0.0-83"></script>
+<script src="../js/sync.js?v=0.0-83"></script>
+<script src="../js/ui.js?v=0.0-83"></script>
+<script src="../js/round.js?v=0.0-83"></script>
+<script src="../js/romaji.js?v=0.0-83"></script>
 <script>
 {
 // Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
@@ -36,10 +36,15 @@ const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const kanaOnly = s => /^[぀-ヿー\s]+$/.test(s);
 const target = w => w[3] || w[0];
 const W = NH.words().filter(w => kanaOnly(target(w)));
+// «Только знакомые»: слова, которые хоть раз доходили до 3 точек (ошибка потом не выкидывает)
+const KNOWN = W.filter(w => NH.best(w) >= 3);
+let only = "all";
 const mode = new URLSearchParams(location.search).get("m") === "dict" ? "dict" : "type";
 
 const R = NH.round({
-  mode, pool: W, autoMs: 1000,
+  mode, pool: () => only === "known" && KNOWN.length ? KNOWN : W, autoMs: 1000,
+  rows: () => [{key: "only", label: "onlyWords", opts: [["all", t("wAll") + " · " + W.length], ["known", t("wKnown") + " · " + KNOWN.length]], def: "all"}],
+  setup(c) { only = c.only },
   ask(w) { render(); if (mode === "dict") NH.say(w, true) },
   item: w => `<span class="jp">${esc(target(w))}</span> <span class="mute">${esc(mean(w))}</span>`
 });
@@ -47,7 +52,7 @@ const R = NH.round({
 function render() {
   const prompt = mode === "type"
     ? `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(R.cur))}</div>`
-    : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>`;
+    : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>` + (st.trans ? `<div class="mute tr1">${esc(mean(R.cur))}</div>` : "");
   $("card").innerHTML = prompt + NH.answerBox(t("typeHere"));
   $("in").focus();
 }
@@ -79,6 +84,7 @@ $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 $("card").addEventListener("click", e => { if (e.target.closest("#idk")) check(true); else if (e.target.closest("#say, #ear") && R.cur) NH.say(R.cur, true) });
 NH.liveKana($("card"));
 NH.header($("top"), mode, true);
+window.onSettings = () => { if (R.cur && !R.answered && mode === "dict") render() };
 window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 R.labels(); R.pre();
 }

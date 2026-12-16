@@ -28,8 +28,8 @@
   // Название голоса: без хвоста в скобках («(Japanese (Japan))»), но с качеством. На iPhone улучшенный голос
   // называется так же, как обычный («Kyoko»), отличается только voiceURI, поэтому качество берём и оттуда
   function vLabel(v) {
-    const all = v.name + " " + (v.voiceURI || ""), base = v.name.replace(/\s*\(.*\)\s*$/, "");
-    const q = /premium/i.test(all) ? "Premium" : /enhanced|улучш/i.test(all) ? "Enhanced" : /compact/i.test(all) ? "Basic" : "";
+    const base = v.name.replace(/\s*\(.*\)\s*$/, ""), q = NH.vQuality(v);
+    if (st.debug) return base + " · " + (v.voiceURI || "?"); // отладка (5 нажатий на 注): видно, что именно отдал браузер
     return q ? base + " · " + q : base;
   }
 
@@ -41,21 +41,25 @@
     const toggle = (k, label) => `<button class="tg" data-k="${k}" role="switch" aria-checked="${!!st[k]}" title="${esc(t(label + "H"))}"><span>${esc(t(label))}</span><i></i></button>${hd(label)}`;
     const row = (key, ctrl, withHelp) => `<div class="rl" ${withHelp ? `title="${esc(t(key + "H"))}"` : ""}><span>${esc(t(key))}</span>${ctrl}</div>${withHelp ? hd(key) : ""}`;
     const seg = (attr, items, cur, cls = "") => `<div class="seg2 ${cls}">${items.map(([v, l]) => `<button data-${attr}="${v}" aria-pressed="${cur === v}">${esc(l)}</button>`).join("")}</div>`;
+    // Три группы, как в настройках телефона: ответы, звук, вид
+    const sec = (key, body) => `<div class="sec"><div class="sh">${esc(t(key))}</div><div class="grp">${body}</div></div>`;
     function draw() {
       const voices = NH.voices(), voice = NH.voice();
-      pop.innerHTML = `<div class="ttl">${esc(t("settings"))}<button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
-        toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("slow", "slowAudio") + toggle("rep", "repVoice") + toggle("romaji", "romajiOpt") +
-        (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(vLabel(v))}</option>`).join("")}</select>`) : "") +
-        row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
-        row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th"));
+      pop.innerHTML = `<div class="ttl"><b>${esc(t("settings"))}</b><button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
+        sec("secAnswers", toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("trans", "showTrans") + toggle("romaji", "romajiOpt")) +
+        sec("secSound", toggle("slow", "slowAudio") + toggle("rep", "repVoice") +
+          (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(vLabel(v))}</option>`).join("")}</select>`) : "")) +
+        sec("secLook", row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
+          row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th")));
     }
     const set = (k, v) => { st[k] = v; LS.set(k, v) };
     btn.setAttribute("aria-label", t("settings"));
     btn.onclick = e => {
       e.stopPropagation();
       if (!pop.hidden) { pop.hidden = true; return }
-      draw(); const r = btn.getBoundingClientRect();
-      pop.style.top = (r.bottom + scrollY + 6) + "px"; pop.style.right = Math.max(8, innerWidth - r.right) + "px"; pop.hidden = false;
+      // под кнопкой, прижато к правому краю экрана (на телефоне иначе уезжает влево за край)
+      draw(); const r = btn.getBoundingClientRect(), narrow = innerWidth < 520;
+      pop.style.top = (r.bottom + scrollY + 8) + "px"; pop.style.right = (narrow ? 8 : Math.max(8, innerWidth - r.right)) + "px"; pop.hidden = false;
     };
     pop.addEventListener("click", e => {
       e.stopPropagation();

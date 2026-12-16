@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-82";
+  const VERSION = "0.0-83";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -18,6 +18,7 @@
     auto: LS.get("auto", true),
     think: LS.get("think", false),   // прятать варианты, пока не нажмёшь
     romaji: LS.get("romaji", false),
+    trans: LS.get("trans", false),    // показывать перевод под японским словом (Диктант, Кандзи)
     theme: LS.get("theme", "auto"),  // auto берёт тему из системы
     accent: LS.get("accent", "shu"),
     name: LS.get("name", "")
@@ -91,10 +92,15 @@
     if (v.localService === false) s += 5;
     return s;
   };
+  // Качество голоса по имени и voiceURI: на iPhone улучшенный голос называется так же («Kyoko»)
+  const vQuality = v => { const n = v.name + " " + (v.voiceURI || ""); return /premium/i.test(n) ? "Premium" : /enhanced|улучш/i.test(n) ? "Enhanced" : /compact/i.test(n) ? "Basic" : "" };
   const canSpeak = "speechSynthesis" in window;
   function pickVoice() {
     if (!canSpeak) return;
-    voices = speechSynthesis.getVoices().filter(x => /^ja/i.test(x.lang)).sort((a, b) => vScore(b) - vScore(a));
+    // Safari на iPhone иногда отдаёт один и тот же голос дважды: оставляем по одному на имя и качество
+    const seen = new Set();
+    voices = speechSynthesis.getVoices().filter(x => /^ja/i.test(x.lang)).sort((a, b) => vScore(b) - vScore(a))
+      .filter(v => { const k = v.name + "|" + vQuality(v); if (seen.has(k) || seen.has(v.voiceURI)) return false; seen.add(k); seen.add(v.voiceURI); return true });
     const want = LS.get("voice", "");
     voice = voices.find(v => v.voiceURI === want) || voices[0] || null;
   }
@@ -147,5 +153,5 @@
   if ("serviceWorker" in navigator && root && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register(root + "sw.js?v=" + VERSION).catch(() => {});
 
   window.NH = {VERSION, LS, st, T, t, mean, esc, shuffle, plural, tag, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
-    speak, say, hush, setVoice, voices: () => voices, voice: () => voice};
+    speak, say, hush, setVoice, vQuality, voices: () => voices, voice: () => voice};
 })();

@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-82">
+<link rel="stylesheet" href="../css/site.css?v=0.0-83">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -21,16 +21,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-82"></script>
-<script src="../data/words.js?v=0.0-82"></script>
-<script src="../data/kanji.js?v=0.0-82"></script>
-<script src="../js/strings.js?v=0.0-82"></script>
-<script src="../js/core.js?v=0.0-82"></script>
-<script src="../js/memory.js?v=0.0-82"></script>
-<script src="../js/sync.js?v=0.0-82"></script>
-<script src="../js/ui.js?v=0.0-82"></script>
-<script src="../js/round.js?v=0.0-82"></script>
-<script src="../js/romaji.js?v=0.0-82"></script>
+<script src="../config.js?v=0.0-83"></script>
+<script src="../data/words.js?v=0.0-83"></script>
+<script src="../data/kanji.js?v=0.0-83"></script>
+<script src="../js/strings.js?v=0.0-83"></script>
+<script src="../js/core.js?v=0.0-83"></script>
+<script src="../js/memory.js?v=0.0-83"></script>
+<script src="../js/sync.js?v=0.0-83"></script>
+<script src="../js/ui.js?v=0.0-83"></script>
+<script src="../js/round.js?v=0.0-83"></script>
+<script src="../js/romaji.js?v=0.0-83"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -95,7 +95,7 @@ const R = NH.round({
 
 function render() {
   const w = R.cur;
-  let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q kj jp">${esc(shown(w))}</div>`;
+  let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q kj jp">${esc(shown(w))}</div>` + (st.trans ? `<div class="mute tr1">${esc(mean(w))}</div>` : "");
   if (typing) h += NH.answerBox(t("kReading"));
   else {
     const hide = st.think && !w.open;
