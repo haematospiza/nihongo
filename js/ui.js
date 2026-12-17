@@ -94,7 +94,7 @@
       $("#ttl").textContent = titleKey ? t(titleKey) : "";
       if (titleKey && T.en[titleKey + "D"]) info($("#ttl"), titleKey + "D");
       $("#lang").innerHTML = `<span class="fl">${NH.FLAG[st.lang]}</span>`; $("#lang").title = LANG_NAME[st.lang]; // в шапке только флаг
-      $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span>${LANG_NAME[l]}</button>`).join("");
+      $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" aria-label="${LANG_NAME[l]}" title="${LANG_NAME[l]}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span></button>`).join(""); // только флаги
       const s = $("#snd"); s.innerHTML = st.sound ? ICON.speaker : ICON.mute; s.classList.toggle("off", !st.sound);
       s.title = t(st.sound ? "son" : "soff"); s.setAttribute("aria-label", s.title);
       const r = $("#rst"); if (r) { r.title = t("restart"); r.setAttribute("aria-label", r.title) }

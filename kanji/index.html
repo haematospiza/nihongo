@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-96">
+<link rel="stylesheet" href="../css/site.css?v=0.0-98">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -21,16 +21,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-96"></script>
-<script src="../data/words.js?v=0.0-96"></script>
-<script src="../data/kanji.js?v=0.0-96"></script>
-<script src="../js/strings.js?v=0.0-96"></script>
-<script src="../js/core.js?v=0.0-96"></script>
-<script src="../js/memory.js?v=0.0-96"></script>
-<script src="../js/sync.js?v=0.0-96"></script>
-<script src="../js/ui.js?v=0.0-96"></script>
-<script src="../js/round.js?v=0.0-96"></script>
-<script src="../js/romaji.js?v=0.0-96"></script>
+<script src="../config.js?v=0.0-98"></script>
+<script src="../data/words.js?v=0.0-98"></script>
+<script src="../data/kanji.js?v=0.0-98"></script>
+<script src="../js/strings.js?v=0.0-98"></script>
+<script src="../js/core.js?v=0.0-98"></script>
+<script src="../js/memory.js?v=0.0-98"></script>
+<script src="../js/sync.js?v=0.0-98"></script>
+<script src="../js/ui.js?v=0.0-98"></script>
+<script src="../js/round.js?v=0.0-98"></script>
+<script src="../js/romaji.js?v=0.0-98"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -82,9 +82,20 @@ function fakes(w) {
 // Какие кандзи: из наборов, выбранных на главной (кандзи-наборы, слова с кандзи, «Числа»).
 // В выбранных наборах кандзи нет: берём «мои» (из уроков) и пишем об этом на экране перед игрой
 const inPlay = () => { const {words, chars} = NH.kanjiInPlay(); return W.filter(w => words.has(w.shown) || (w.shown.length === 1 && chars.has(w.shown))) };
-const pool = () => { const p = inPlay(); return p.length >= 4 ? p : W.filter(w => w.lvls.includes("mine")) };
+const base = () => { const p = inPlay(); return p.length >= 4 ? p : W.filter(w => w.lvls.includes("mine")) };
+// Уточнение внутри игры: только группы, которые есть в выбранных наборах (Мои / N5 / N4, со счётчиками)
+let lvls = null;
+const KEY = w => w.shown;
+const LV = [["n5", "N5"], ["n4", "N4"]];
+// уровень кандзи (слова: по самому трудному знаку); у кандзи вне JLPT уровня нет, они не фильтруются
+const JL = {}; for (const x of window.STROKES || window.KANJI.filter(w => w.lvls.some(l => l[0] === "n")).map(w => ({k: w.shown, g: w.lvls.find(l => l[0] === "n")}))) if (/^n[45]$/.test(x.g)) JL[x.k] = x.g;
+const lvOf = str => { const l = [...str].map(c => JL[c]).filter(Boolean); return l.includes("n4") ? "n4" : l.length ? "n5" : null };
+const lvRow = () => { const b = base(), o = LV.map(([v, l]) => [v, l + " · " + b.filter(w => lvOf(KEY(w)) === v).length]).filter(o => !/· 0$/.test(o[1])); return o.length > 1 ? [{key: "lvl", label: "wKanji", multi: true, cols: o.length, opts: o, def: o.map(x => x[0])}] : [] };
+const pool = () => { const b = base(), f = lvls ? b.filter(w => { const l = lvOf(KEY(w)); return !l || lvls.includes(l) }) : b; return f.length >= 4 ? f : b };
 const R = NH.round({
   mode: "kanji", pool, autoMs: 1200,
+  rows: () => lvRow(),
+  setup(c) { lvls = c.lvl || null },
   preExtra: pre => { if (inPlay().length < 4) pre.querySelector(".prs").insertAdjacentHTML("afterbegin", `<p class="mute pnote">${esc(t("noKanjiSel"))}</p>`) },
   ask(w) {
     typing = NH.lvl(w) >= 3;

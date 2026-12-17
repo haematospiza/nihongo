@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-96">
+<link rel="stylesheet" href="../css/site.css?v=0.0-98">
 <style>
 .wp{font-size:20px;font-weight:600}
 .wr{font-size:16px;color:var(--mute);margin-top:2px}
@@ -27,6 +27,13 @@
 .board.shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .sc{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+.board .mine path{stroke:var(--ink);stroke-width:5}
+.board .truth path{stroke:var(--red);stroke-width:3;opacity:.75}
+.board .truth text{fill:var(--red);font-size:6px;font-weight:700;text-anchor:middle}
+.wb{display:flex;gap:8px;margin-top:6px}
+.wb .btn{margin-top:6px;height:46px;line-height:46px;font-size:15px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.wb .btn.wd,.wb .btn.wy{background:var(--red);color:#fff;border-color:var(--red)}
+.wb .btn:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -37,15 +44,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-96"></script>
-<script src="../data/words.js?v=0.0-96"></script>
-<script src="../data/strokes.js?v=0.0-96"></script>
-<script src="../js/strings.js?v=0.0-96"></script>
-<script src="../js/core.js?v=0.0-96"></script>
-<script src="../js/memory.js?v=0.0-96"></script>
-<script src="../js/sync.js?v=0.0-96"></script>
-<script src="../js/ui.js?v=0.0-96"></script>
-<script src="../js/round.js?v=0.0-96"></script>
+<script src="../config.js?v=0.0-98"></script>
+<script src="../data/words.js?v=0.0-98"></script>
+<script src="../data/strokes.js?v=0.0-98"></script>
+<script src="../js/strings.js?v=0.0-98"></script>
+<script src="../js/core.js?v=0.0-98"></script>
+<script src="../js/memory.js?v=0.0-98"></script>
+<script src="../js/sync.js?v=0.0-98"></script>
+<script src="../js/ui.js?v=0.0-98"></script>
+<script src="../js/round.js?v=0.0-98"></script>
 <script>
 {
 // 筆: пишешь кандзи пальцем по порядку черт. Сверху значение и чтение.
@@ -64,14 +71,27 @@ for (const x of window.STROKES) {
 }
 // Кандзи из наборов, выбранных на главной. Нет ни одного с чертами: берём «мои» и пишем об этом
 const inPlay = () => { const {chars} = NH.kanjiInPlay(); return ITEMS.filter(w => chars.has(w.k)) };
-let how = "trace";
+let how = "trace", check = "strict", lvls = null;
+// Уточнение внутри игры: только группы, которые есть среди кандзи выбранных наборов (Мои / N5 / N4, со счётчиками).
+// Больше выбрать нельзя: первый фильтр всегда наборы на главной
+const KEY = w => w.k;
+const LV = [["n5", "N5"], ["n4", "N4"]];
+// уровень кандзи (слова: по самому трудному знаку); у кандзи вне JLPT уровня нет, они не фильтруются
+const JL = {}; for (const x of window.STROKES || window.KANJI.filter(w => w.lvls.some(l => l[0] === "n")).map(w => ({k: w.shown, g: w.lvls.find(l => l[0] === "n")}))) if (/^n[45]$/.test(x.g)) JL[x.k] = x.g;
+const lvOf = str => { const l = [...str].map(c => JL[c]).filter(Boolean); return l.includes("n4") ? "n4" : l.length ? "n5" : null };
+const base = () => { const p = inPlay(); return p.length ? p : ITEMS.filter(w => w.lvls.includes("mine")) };
+const lvRow = () => { const b = base(), o = LV.map(([v, l]) => [v, l + " · " + b.filter(w => lvOf(KEY(w)) === v).length]).filter(o => !/· 0$/.test(o[1])); return o.length > 1 ? [{key: "lvl", label: "wKanji", multi: true, cols: o.length, opts: o, def: o.map(x => x[0])}] : [] };
 
 const R = NH.round({
-  mode: "write", pool: () => { const p = inPlay(); return p.length ? p : ITEMS.filter(w => w.lvls.includes("mine")) },
-  rows: () => [{key: "how", label: "qDir", opts: [["trace", t("wTrace")], ["memory", t("wMemory")]], def: "trace"}],
+  mode: "write", pool: () => { const b = base(), f = lvls ? b.filter(w => { const l = lvOf(KEY(w)); return !l || lvls.includes(l) }) : b; return f.length ? f : b },
+  rows: () => [...lvRow(),
+    {key: "how", label: "qDir", opts: [["trace", t("wTrace")], ["memory", t("wMemory")]], def: "trace"},
+    // проверка: строго (каждая черта, точно), мягко (каждая черта, допуск шире, направление не важно), сам (рисуешь всё, потом сравниваешь)
+    {key: "check", label: "wCheck", opts: [["strict", t("wStrict")], ["easy", t("wEasy")], ["self", t("wSelf")]], def: "strict"}
+  ],
   preExtra: pre => { if (!inPlay().length) pre.querySelector(".prs").insertAdjacentHTML("afterbegin", `<p class="mute pnote">${esc(t("noKanjiSel"))}</p>`) },
-  setup(c) { how = c.how },
-  ask(w) { w.i = 0; w.miss = 0; w.fails = 0; w.bad = []; render() },
+  setup(c) { how = c.how; check = c.check; lvls = c.lvl || null },
+  ask(w) { w.i = 0; w.miss = 0; w.fails = 0; w.bad = []; w.mine = []; w.shown = false; render() },
   item: w => `<span class="jp">${esc(w.k)}</span> <span class="mute">${esc(w.r)} · ${esc(NH.mean(w))}</span>`
 });
 
@@ -97,8 +117,9 @@ function resample(pts) {
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 // похожа ли нарисованная черта на нужную: средняя близость, начало и конец на своих местах
 function matches(user, want) {
-  const u = resample(user), mean = u.reduce((s, p, i) => s + dist(p, want[i]), 0) / N;
-  return mean < 15 && dist(u[0], want[0]) < 22 && dist(u[N - 1], want[N - 1]) < 22;
+  const u = resample(user), easy = check === "easy";
+  const fit = a => { const mean = a.reduce((s, p, i) => s + dist(p, want[i]), 0) / N; return mean < (easy ? 22 : 15) && dist(a[0], want[0]) < (easy ? 30 : 22) && dist(a[N - 1], want[N - 1]) < (easy ? 30 : 22) };
+  return fit(u) || (easy && fit([...u].reverse())); // мягко: в обратную сторону тоже засчитываем
 }
 
 function render() {
@@ -107,9 +128,9 @@ function render() {
     <svg class="board" id="bd" viewBox="0 0 109 109" aria-label="${esc(t("write"))}">
       <line class="grid" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="grid" x1="0" y1="54.5" x2="109" y2="54.5"/>
       <g class="ghost">${how === "trace" ? w.s.map(d => `<path d="${d}"/>`).join("") : ""}</g>
-      <g class="done" id="done"></g><path class="hint" id="hint" d=""/><g id="dots"></g><path class="ink" id="ink" d=""/>
+      <g class="done" id="done"></g><g class="mine" id="mine"></g><g class="truth" id="truth"></g><path class="hint" id="hint" d=""/><g id="dots"></g><path class="ink" id="ink" d=""/>
       <path id="probe" d="" style="display:none"/>
-    </svg><div class="sc" id="sc"></div>${NH.idk()}`;
+    </svg><div class="sc" id="sc"></div>${check === "self" ? `<div class="wb" id="wb"></div>` : ""}${NH.idk()}`;
   probe = $("probe");
   w.want = w.want || w.s.map(samples);
   drawState();
@@ -117,6 +138,7 @@ function render() {
 // готовые черты, точки текущей (в «обводке») и счёт
 function drawState() {
   const w = R.cur;
+  if (check === "self") return drawSelf();
   $("done").innerHTML = w.s.slice(0, w.i).map((d, k) => `<path d="${d}" class="${w.bad.includes(k) ? "miss" : ""}"/>`).join("");
   const p = w.want[w.i];
   $("dots").innerHTML = how === "trace" && p ? `<circle class="s0" cx="${p[0][0]}" cy="${p[0][1]}" r="3.6"/><circle class="s1" cx="${p[N - 1][0]}" cy="${p[N - 1][1]}" r="3.6"/>` : "";
@@ -144,11 +166,33 @@ function finish(ok) {
   R.answer(ok);
 }
 
+// «Сам»: рисуешь всё целиком, «Готово» кладёт настоящий кандзи поверх (с номерами черт), оцениваешь сам
+const mineD = pts => "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L");
+// номера черт у их начала; совпавшие точки (木: 3 и 4) разводим в стороны
+function nums(w) {
+  const put = [];
+  return w.want.map((p, k) => {
+    let x = p[0][0], y = p[0][1] - 2.5;
+    while (put.some(q => Math.hypot(q[0] - x, q[1] - y) < 6)) x += 6;
+    put.push([x, y]);
+    return `<text x="${x}" y="${y}">${k + 1}</text>`;
+  }).join("");
+}
+function drawSelf() {
+  const w = R.cur;
+  $("mine").innerHTML = w.mine.map(d => `<path d="${d}"/>`).join("");
+  $("sc").textContent = w.shown ? "" : String(w.mine.length);
+  $("truth").innerHTML = w.shown ? w.s.map(d => `<path d="${d}"/>`).join("") + nums(w) : "";
+  $("wb").innerHTML = R.answered ? "" : w.shown
+    ? `<button class="btn wy" id="wyes">✓ ${esc(t("wYes"))}</button><button class="btn wn" id="wno">✗ ${esc(t("wNo"))}</button>`
+    : `<button class="btn wc" id="wclear">${esc(t("wClear"))}</button><button class="btn wd" id="wdone" ${w.mine.length ? "" : "disabled"}>${esc(t("wDone"))}</button>`;
+}
+
 // рисование: точки пальца в координатах клетки
 let pts = null;
 const at = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y] };
 $("card").addEventListener("pointerdown", e => {
-  const svg = e.target.closest("#bd"); if (!svg || !R.cur || R.answered) return;
+  const svg = e.target.closest("#bd"); if (!svg || !R.cur || R.answered || R.cur.shown) return;
   e.preventDefault(); svg.setPointerCapture(e.pointerId); pts = [at(svg, e)];
 });
 $("card").addEventListener("pointermove", e => {
@@ -157,6 +201,7 @@ $("card").addEventListener("pointermove", e => {
 });
 function up() {
   if (!pts) return; const w = R.cur, user = pts; pts = null; $("ink").setAttribute("d", "");
+  if (check === "self") { if (w && !w.shown && user.length > 1) { w.mine.push(mineD(user)); drawSelf() } return }
   if (!w || R.answered || user.length < 2 && w.s.length) { if (user.length < 2) return }
   if (matches(user.length > 1 ? user : [user[0], user[0]], w.want[w.i])) return accept(false);
   w.fails++;
@@ -167,9 +212,16 @@ function up() {
 $("card").addEventListener("pointerup", up);
 $("card").addEventListener("pointercancel", () => { pts = null; $("ink") && $("ink").setAttribute("d", "") });
 
-// «Дальше» без ответа: дорисовываем оставшиеся черты, слово не засчитано
+$("card").addEventListener("click", e => {
+  const w = R.cur; if (!w || R.answered || check !== "self") return;
+  if (e.target.closest("#wclear")) { w.mine = []; drawSelf() }
+  else if (e.target.closest("#wdone")) { w.shown = true; drawSelf(); NH.speak(w.r.split(" · ")[0]) }
+  else if (e.target.closest("#wyes, #wno")) { const ok = !!e.target.closest("#wyes"); if (!R.lock()) return; if (R.first()) NH.record(w, ok, {mode: "type", ms: 0}); R.answer(ok); drawSelf() }
+});
+// «Дальше» без ответа: дорисовываем оставшиеся черты (или показываем кандзи), слово не засчитано
 $("card").addEventListener("click", e => {
   if (!e.target.closest("#idk") || !R.cur || R.answered) return;
+  if (check === "self") { const w = R.cur; w.shown = true; if (!R.lock()) return; if (R.first()) NH.record(w, false, {mode: "type", ms: 0}); R.answer(false); drawSelf(); return }
   const w = R.cur; while (w.i < w.s.length) { w.bad.push(w.i); w.i++ } w.miss++; drawState(); finish(false);
 });
 NH.header($("top"), "write", true);
