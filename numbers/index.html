@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-102">
+<link rel="stylesheet" href="../css/site.css?v=0.0-105">
 <style>
 .ear{margin-top:6px}
 .slowbtn{display:block;margin:10px auto 0;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
@@ -28,15 +28,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-102"></script>
-<script src="../data/words.js?v=0.0-102"></script>
-<script src="../js/strings.js?v=0.0-102"></script>
-<script src="../js/core.js?v=0.0-102"></script>
-<script src="../js/memory.js?v=0.0-102"></script>
-<script src="../js/sync.js?v=0.0-102"></script>
-<script src="../js/ui.js?v=0.0-102"></script>
-<script src="../js/round.js?v=0.0-102"></script>
-<script src="../js/romaji.js?v=0.0-102"></script>
+<script src="../config.js?v=0.0-105"></script>
+<script src="../data/words.js?v=0.0-105"></script>
+<script src="../js/strings.js?v=0.0-105"></script>
+<script src="../js/core.js?v=0.0-105"></script>
+<script src="../js/memory.js?v=0.0-105"></script>
+<script src="../js/sync.js?v=0.0-105"></script>
+<script src="../js/ui.js?v=0.0-105"></script>
+<script src="../js/round.js?v=0.0-105"></script>
+<script src="../js/romaji.js?v=0.0-105"></script>
 <script>
 {
 // 数: числа. «На слух»: сайт говорит цену, время или число, ты вводишь цифрами.
@@ -119,7 +119,7 @@ function check(idk) {
   const ok = !idk && (dir === "read" ? readOk(v, w[2]) : right(v, w.task));
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = (dir === "read" ? "" : `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w.task.show)}</div>`) + `<div class="kn jp">${esc(w[2])}${NH.ro(w[2])}</div>`;
-  if (dir === "read") NH.speak(w[2]);
+  if (dir === "read" || !ok || st.rep) NH.speak(w[2]); // на слух: верный ответ повторяем только с настройкой «Повторять слово»
   R.answer(ok);
 }
 

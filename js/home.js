@@ -8,7 +8,7 @@
     ["secGrammar", [["verbs", "活", "verbs/"], ["parts", "助", "particles/"], ["where", "猫", "where/"]]]
   ];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
-  let openSet = null;
+  let openSet = null, openS = null;
 
   // ===== Вход: кнопка с именем справа сверху (не вошёл: «Log in»), под шапкой полоска с полями
   function nameChip() {
@@ -71,7 +71,11 @@
   const count = ids => new Set(NH.SETS.filter(s => ids.includes(s.id)).flatMap(s => s.words.map(w => w[0]))).size; // без повторов, как в игре
   function menu() {
     const all = NH.SETS.map(s => s.id);
-    const setRowH = s => { const on = st.sets.includes(s.id); return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${s.words.length}</span></div>` }; // внутри группы JLPT уровень уже в заголовке
+    // Набор: стрелка справа раскрывает его слова, каждое можно выключить (выключенные не попадают ни в один режим)
+    const offN = s => s.words.filter(w => NH.isOff(s.id, w)).length;
+    const setRowH = s => { const on = st.sets.includes(s.id), op = openS === s.id, off = offN(s);
+      return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${off ? (s.words.length - off) + " / " : ""}${s.words.length}</span><button class="chev ${op ? "open" : ""}" data-oset="${esc(s.id)}" aria-label="${esc(t("edit"))}" aria-expanded="${op}"></button></div>` +
+        (op ? s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
     $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
       (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
         return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
@@ -80,8 +84,7 @@
         return `<div class="row grp ${st8}" role="menuitemcheckbox" aria-checked="${st8 === "on" ? "true" : st8 === "part" ? "mixed" : "false"}" tabindex="0" data-g="${esc(g.id)}"><span class="box"></span><span class="sic">${esc(g.ic)}</span>${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
           (open ? NH.SETS.filter(s => g.sets.includes(s.id)).map(setRowH).join("") : "");
       }).join("") +
-      `<hr><button class="edit" id="editbtn">${esc(t("edit"))}</button>`;
-    $("editbtn").onclick = () => { closeMenu(); editor() };
+      "";
   }
   function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
   function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
@@ -90,6 +93,12 @@
     e.stopPropagation();
     const o = e.target.closest("[data-open]");
     if (o) { const id = o.dataset.open; openG.has(id) ? openG.delete(id) : openG.add(id); menu(); return }
+    const os = e.target.closest("[data-oset]");
+    if (os) { openS = openS === os.dataset.oset ? null : os.dataset.oset; menu(); return }
+    const wr = e.target.closest("[data-ws]");
+    if (wr) { const set = NH.SETS.find(x => x.id === wr.dataset.ws), w = set.words[+wr.dataset.wi], on = wr.classList.contains("on");
+      if (!NH.setWord(set.id, w, !on)) { $("mnote").textContent = t("minNote"); return }
+      const y = $("menu").scrollTop; menu(); $("menu").scrollTop = y; pickLabel(); return }
     const r = e.target.closest(".row"); if (!r) return;
     if (r.dataset.all) { const all = NH.SETS.map(s => s.id); NH.setSets(all, state(all) !== "on") }
     // группа (и «Все»): если вся включена, выключаем, иначе включаем всю. Сняли всё: остаётся первый набор
@@ -99,7 +108,7 @@
   });
   $("menu").addEventListener("keydown", e => {
     const r = e.target.closest(".row"); if (!r || (e.key !== " " && e.key !== "Enter")) return;
-    e.preventDefault(); const sel = r.dataset.id ? `[data-id="${r.dataset.id}"]` : r.dataset.g ? `[data-g="${r.dataset.g}"]` : "[data-all]";
+    e.preventDefault(); const sel = r.dataset.ws ? `[data-ws="${r.dataset.ws}"][data-wi="${r.dataset.wi}"]` : r.dataset.id ? `[data-id="${r.dataset.id}"]` : r.dataset.g ? `[data-g="${r.dataset.g}"]` : "[data-all]";
     r.click(); const n = document.querySelector(".row" + sel); if (n) n.focus();
   });
   document.addEventListener("click", closeMenu);
@@ -194,6 +203,7 @@
     progress(); nameChip();
   }
   NH.header($("top"), null, false);
+  NH.info($("hero"), "howTo"); // как пользоваться сайтом
   window.onLang = () => { paint(); if (!$("sheet").hidden) editor() };
   addEventListener("pageshow", e => { if (e.persisted) paint() });
   paint();

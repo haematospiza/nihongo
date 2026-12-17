@@ -9,12 +9,14 @@ window.arcade = function (opts) {
   NH.LS.set("opt-arcade-game", opts.mode); NH.LS.set("arcade-last", opts.mode); // эта страница = выбранная игра
   const gameRow = {key: "game", label: "arGame", opts: [["blitz", NH.t("blitz")], ["survival", NH.t("survival")]], def: opts.mode};
 
-  function ask() {
-    q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
+  function draw() {
     const jp = q.dir === "jp";
     $("card").innerHTML = `<div class="q ${jp ? "jp" : "tr"}">${jp ? esc(q.w[0]) + NH.ro(q.w[0]) : esc(mean(q.w))}</div>
       <div class="chs">${q.opts.map((o, i) => `<button class="ch ${jp ? "" : "jp"}" data-i="${i}">${jp ? esc(mean(o)) : esc(o[0]) + NH.ro(o[0])}</button>`).join("")}</div>${NH.tag(q)}`;
-    if (jp) NH.say(q.w);
+  }
+  function ask() {
+    q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false; draw();
+    if (q.dir === "jp") NH.say(q.w);
     t0 = Math.max(performance.now(), run.start);
     if (opts.onAsk) opts.onAsk(run);
   }
@@ -29,6 +31,7 @@ window.arcade = function (opts) {
     if (run.over) return;
     const r = run; setTimeout(() => { if (run === r && !r.over) ask() }, ok ? 280 : 900);
   }
+  window.onSettings = () => { if (q && run && !run.over && !locked && performance.now() >= run.start) draw() };
   function stop() { clearInterval(cd); if (run) run.over = true; if (opts.stop) opts.stop() }
   function preScreen() {
     stop(); run = null; opts.paint(null);
