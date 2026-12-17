@@ -151,12 +151,15 @@
       $("needlogin").onclick = e => { e.preventDefault(); e.stopPropagation(); openPw() };
       return;
     }
-    const uniq = new Map(); for (const s of NH.SETS) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
+    // Показываем только наборы, которые выбраны или уже встречались (иначе 1800 слов JLPT в прогрессе)
+    const S = NH.mem.stats(), seen = w => !!S[w[0]];
+    const SETS = NH.SETS.filter(s => st.sets.includes(s.id) || s.words.some(seen));
+    const uniq = new Map(); for (const s of SETS) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
-    const K = window.KANJI || [], KN = window.KANA || [], VB = verbItems(), PS = partItems();
-    $("prog").innerHTML = NH.SETS.map(s => setRow(s.id, s.ic || "語", s.name[st.lang],
+    const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
+    $("prog").innerHTML = SETS.map(s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known(s), s.words.length, NH.trend(s))).join("") +
       (K.length ? setRow("kanji-read", "漢", t("kanji"),
