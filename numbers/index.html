@@ -10,12 +10,13 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-93">
+<link rel="stylesheet" href="../css/site.css?v=0.0-95">
 <style>
 .ear{margin-top:6px}
 .slowbtn{display:block;margin:10px auto 0;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:13px}
 .slowbtn:hover{color:var(--ink);border-color:var(--mute)}
 .res .big2{font-variant-numeric:tabular-nums}
+.big2.shown{font-size:52px;font-weight:700;margin:18px 0 20px;text-align:center;font-variant-numeric:tabular-nums}
 .res .kn{font-size:20px;margin-top:4px}
 </style>
 </head>
@@ -27,17 +28,19 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-93"></script>
-<script src="../data/words.js?v=0.0-93"></script>
-<script src="../js/strings.js?v=0.0-93"></script>
-<script src="../js/core.js?v=0.0-93"></script>
-<script src="../js/memory.js?v=0.0-93"></script>
-<script src="../js/sync.js?v=0.0-93"></script>
-<script src="../js/ui.js?v=0.0-93"></script>
-<script src="../js/round.js?v=0.0-93"></script>
+<script src="../config.js?v=0.0-95"></script>
+<script src="../data/words.js?v=0.0-95"></script>
+<script src="../js/strings.js?v=0.0-95"></script>
+<script src="../js/core.js?v=0.0-95"></script>
+<script src="../js/memory.js?v=0.0-95"></script>
+<script src="../js/sync.js?v=0.0-95"></script>
+<script src="../js/ui.js?v=0.0-95"></script>
+<script src="../js/round.js?v=0.0-95"></script>
+<script src="../js/romaji.js?v=0.0-95"></script>
 <script>
 {
-// 数: числа на слух. Сайт говорит цену, время или число, ты вводишь цифрами.
+// 数: числа. «На слух»: сайт говорит цену, время или число, ты вводишь цифрами.
+// «Чтение»: видишь ¥350 / 3:30 / 14, пишешь, как это читается (ромадзи или каной). Цену можно без «えん».
 const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 
 // ===== Число → кана, со всеми особыми чтениями (さんびゃく, はっせん, よえん, くじ, いっぷん…)
@@ -71,7 +74,7 @@ const GEN = {
   time: lv => { const h = rnd(1, 12), m = [() => rnd(0, 30, 30), () => rnd(0, 55, 5), () => rnd(0, 59)][lv](); return {show: h + ":" + String(m).padStart(2, "0"), say: clock(h, m), val: [h, m]} },
   num: lv => { const n = [() => rnd(1, 99), () => rnd(100, 9999), () => rnd(10000, 999999)][lv](); return {show: n.toLocaleString("en"), say: kana(n), val: n} }
 };
-let kind = "price", level = 1, n = 0;
+let kind = "price", level = 1, dir = "ear", n = 0;
 // Слово для движка раунда: [ключ, значение, кана]. В прогресс слов эти задания не пишутся
 const make = () => { const g = GEN[kind](level), w = ["数:" + (n++), {en: g.show, uk: g.show}, g.say]; w.task = g; return w };
 
@@ -87,25 +90,36 @@ function right(v, g) {
 const R = NH.round({
   mode: "numbers", pool: () => Array.from({length: 30}, make), autoMs: 1200, keep: false,
   rows: () => [
+    {key: "dir", label: "qDir", opts: [["ear", "🔊 → 123"], ["read", "123 → あ"]], def: "ear"},
     {key: "kind", label: "nKind", opts: [["price", t("nPrice")], ["time", t("nTime")], ["num", t("nNum")]], def: "price"},
     {key: "level", label: "nLevel", opts: [[0, t("nEasy")], [1, t("nMid")], [2, t("nHard")]], def: 1}
   ],
-  setup(c) { kind = c.kind; level = c.level },
-  ask(w) { render(); NH.speak(w[2], true) },
+  setup(c) { kind = c.kind; level = c.level; dir = c.dir },
+  ask(w) { render(); if (dir === "ear") NH.speak(w[2], true) },
   item: w => `<b>${esc(w.task.show)}</b> <span class="jp">${esc(w[2])}</span>`
 });
 
 function render() {
-  $("card").innerHTML = `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>` +
-    NH.answerBox(t(kind === "time" ? "nTimeHere" : "nNumHere")).replace('<input id="in" class="jp"', `<input id="in" inputmode="${kind === "time" ? "text" : "numeric"}"`);
+  if (dir === "read") {
+    $("card").innerHTML = `<div class="big2 shown">${esc(R.cur.task.show)}</div>` + NH.answerBox(t("typeHere"));
+  } else {
+    $("card").innerHTML = `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>` +
+      NH.answerBox(t(kind === "time" ? "nTimeHere" : "nNumHere")).replace('<input id="in" class="jp"', `<input id="in" inputmode="${kind === "time" ? "text" : "numeric"}"`);
+  }
   $("in").focus();
+}
+// Чтение: ромадзи или кана, пробелы не важны; цену можно и без «えん»
+function readOk(v, say) {
+  v = v.replace(/\s+/g, "");
+  return [say, kind === "price" ? say.replace(/えん$/, "") : null].some(x => x && romaji.same(v, x));
 }
 function check(idk) {
   const w = R.cur, v = idk ? "" : $("in").value.trim();
   if ((!v && !idk) || !R.lock()) return;
-  const ok = !idk && right(v, w.task);
+  const ok = !idk && (dir === "read" ? readOk(v, w[2]) : right(v, w.task));
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
-  $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w.task.show)}</div><div class="kn jp">${esc(w[2])}${NH.ro(w[2])}</div>`;
+  $("res").innerHTML = (dir === "read" ? "" : `<div class="big2 ${ok ? "ok" : "bad"}">${esc(w.task.show)}</div>`) + `<div class="kn jp">${esc(w[2])}${NH.ro(w[2])}</div>`;
+  if (dir === "read") NH.speak(w[2]);
   R.answer(ok);
 }
 
@@ -114,8 +128,8 @@ $("card").addEventListener("click", e => {
   if (!R.cur) return;
   if (e.target.closest("#idk")) { check(true); return }
   if (e.target.closest("#ear")) NH.speak(R.cur[2], true);
-  // медленно один раз, не меняя общую настройку
 });
+NH.liveKana($("card"));
 NH.header($("top"), "nums", true);
 window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 R.labels(); R.pre();

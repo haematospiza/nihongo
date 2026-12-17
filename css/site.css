@@ -193,3 +193,4 @@ svg.i{width:20px;height:20px}
 .tiles button.sm{font-size:15px;font-weight:600}
 .tiles button:hover{border-color:var(--mute)}
 .tiles button[aria-pressed=true]{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 13%,var(--bg));color:var(--red)}
+.pnote{font-size:13.5px;line-height:1.4;margin:0;text-align:left}

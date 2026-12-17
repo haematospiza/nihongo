@@ -30,6 +30,17 @@
     for (const w of SETS[0] ? SETS[0].words : []) { if (out.length >= MIN) break; add(w) }
     return out;
   }
+  // Кандзи в игре для режимов 漢 и 筆: всё, что есть в выбранных наборах (в самом слове и в подсказке:
+  // набор «Числа» хранит 一 二 三 в подсказке). words: целые слова, chars: отдельные кандзи
+  function kanjiInPlay() {
+    const all = new Set(), chars = new Set();
+    for (const w of words()) for (const s of [w[0], w[2]]) {
+      if (!s) continue;
+      all.add(s);
+      for (const c of s) if (/[\u4e00-\u9fff々]/.test(c)) chars.add(c);
+    }
+    return {words: all, chars};
+  }
   // Лучший уровень слова за всё время (0, если не встречалось): «знаю» для фильтра в Набор и Диктант = 3+
   const best = w => { const r = stats[w[0]]; return r ? Math.max(r.hi ?? 0, r.b ?? 0) : 0 };
   const countOn = () => words().length;
@@ -311,5 +322,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, kanjiInPlay, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
 })();
