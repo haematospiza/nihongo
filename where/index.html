@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-99">
+<link rel="stylesheet" href="../css/site.css?v=0.0-100">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -31,13 +31,13 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=0.0-99"></script>
-<script src="../data/words.js?v=0.0-99"></script>
-<script src="../js/strings.js?v=0.0-99"></script>
-<script src="../js/core.js?v=0.0-99"></script>
-<script src="../js/memory.js?v=0.0-99"></script>
-<script src="../js/sync.js?v=0.0-99"></script>
-<script src="../js/ui.js?v=0.0-99"></script>
+<script src="../config.js?v=0.0-100"></script>
+<script src="../data/words.js?v=0.0-100"></script>
+<script src="../js/strings.js?v=0.0-100"></script>
+<script src="../js/core.js?v=0.0-100"></script>
+<script src="../js/memory.js?v=0.0-100"></script>
+<script src="../js/sync.js?v=0.0-100"></script>
+<script src="../js/ui.js?v=0.0-100"></script>
 <script>
 {
 // Где кошка? Картинка с кошкой и предметом, выбери слово места. 10 вопросов.
@@ -74,7 +74,7 @@ const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-lab
 let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false, timer = null;
 function start() { order = NH.pick(W, 6).concat(NH.pick(W, 4)); i = 0; score = 0; ask() }
 function ask() {
-  clearTimeout(timer); answered = false; $("next").hidden = false; $("next").disabled = true;
+  clearTimeout(timer); answered = false; $("next").hidden = false; $("next").disabled = false; $("next").classList.add("wait");
   if (i >= order.length) { end(); return }
   cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
   opts = shuffle([cur, ...NH.distractors(cur, W).filter(x => W.includes(x)).concat(shuffle(W.filter(w => w !== cur))).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3)]);
@@ -87,12 +87,12 @@ function render() {
 }
 function answer(j) {
   if (answered || (NH.st.think && !shown)) return; answered = true;
-  const ok = opts[j] === cur;
+  const ok = j >= 0 && opts[j] === cur; // j = -1: «Дальше» без ответа, показываем верный
   document.querySelectorAll(".ch").forEach((b, k) => { if (opts[k] === cur) b.classList.add("ok"); else if (k === j) b.classList.add("bad") });
   const sc = SCENES[cur[0]], sent = `ねこは ${sc.obj}の ${cur[0]}に います`;
   $("sent").textContent = sent; NH.speak(sent);
   NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : opts[j], shown: opts}); if (ok) score++; $("score").textContent = score;
-  i++; $("next").disabled = false;
+  i++; $("next").classList.remove("wait");
   if (ok && NH.st.auto) timer = setTimeout(ask, 1600);
 }
 function end() {
@@ -101,8 +101,8 @@ function end() {
   NH.actions($("card"), [NH.AGAIN(start), NH.HOME]);
 }
 $("card").addEventListener("click", e => { if (e.target.closest("#reveal")) { shown = true; render(); t0 = performance.now(); return } const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
-$("next").onclick = ask;
-document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden && !$("next").disabled) ask() });
+$("next").onclick = () => { if (!answered && cur) { shown = true; if (NH.st.think) render(); answer(-1) } else ask() };
+document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if (e.key === "Enter" && !$("next").hidden && answered) ask() });
 function labels() { $("lscore").textContent = t("score"); $("next").textContent = t("next") }
 NH.header($("top"), "where", true);
 window.onLang = labels;

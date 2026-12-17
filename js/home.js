@@ -1,7 +1,12 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
   const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
-  const GAMES = [["quiz", "問", "quiz/"], ["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["write", "筆", "write/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
+  // Плитки режимов по разделам. Аркада (Блиц / Выживание) и Писать (с перевода / на слух) открывают то, что выбирал в прошлый раз
+  const SECTIONS = [
+    ["secWords", [["quiz", "問", "quiz/"], ["match", "対", "match/"], ["arcade", "速", () => (NH.LS.get("arcade-last", "blitz")) + "/"], ["type", "書", () => "type/?m=" + NH.LS.get("type-last", "type")], ["nums", "数", "numbers/"]]],
+    ["secScript", [["kana", "あ", "kana/"], ["kanji", "漢", "kanji/"], ["write", "筆", "write/"]]],
+    ["secGrammar", [["verbs", "活", "verbs/"], ["parts", "助", "particles/"], ["where", "猫", "where/"]]]
+  ];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
 
@@ -179,7 +184,8 @@
 
   function paint() {
     pickLabel(); if (!$("menu").hidden) menu();
-    $("sqs").innerHTML = GAMES.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${path}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("");
+    $("sqs").innerHTML = SECTIONS.map(([h, items]) => `<div class="sh2">${esc(t(h))}</div>` +
+      items.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${typeof path === "function" ? path() : path}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("")).join("");
     progress(); nameChip();
   }
   NH.header($("top"), null, false);

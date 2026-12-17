@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-99">
+<link rel="stylesheet" href="../css/site.css?v=0.0-100">
 <style>.mult{color:var(--red);font-weight:700}</style>
 </head>
 <body>
@@ -20,14 +20,14 @@
 <div class="bar"><i id="prog" style="width:100%"></i></div>
 <div class="card" id="card"></div>
 </div>
-<script src="../config.js?v=0.0-99"></script>
-<script src="../data/words.js?v=0.0-99"></script>
-<script src="../js/strings.js?v=0.0-99"></script>
-<script src="../js/core.js?v=0.0-99"></script>
-<script src="../js/memory.js?v=0.0-99"></script>
-<script src="../js/sync.js?v=0.0-99"></script>
-<script src="../js/ui.js?v=0.0-99"></script>
-<script src="../js/arcade.js?v=0.0-99"></script>
+<script src="../config.js?v=0.0-100"></script>
+<script src="../data/words.js?v=0.0-100"></script>
+<script src="../js/strings.js?v=0.0-100"></script>
+<script src="../js/core.js?v=0.0-100"></script>
+<script src="../js/memory.js?v=0.0-100"></script>
+<script src="../js/sync.js?v=0.0-100"></script>
+<script src="../js/ui.js?v=0.0-100"></script>
+<script src="../js/arcade.js?v=0.0-100"></script>
 <script>
 {
 const $ = id => document.getElementById(id), {t} = NH;
@@ -41,7 +41,7 @@ const g = arcade({
     const r = {score: 0, streak: 0, len: cfg.dur * 1000, over: false};
     tick = setInterval(() => {
       const now = performance.now();
-      if (now < r.start) { $("clock").textContent = "−" + Math.ceil((r.start - now) / 1000); $("clock").classList.add("neg"); return }
+      if (now < r.start) { $("clock").textContent = Math.ceil(r.len / 1000); return } // идёт отсчёт 3-2-1: время ещё не тикает
       $("clock").classList.remove("neg");
       const left = Math.max(0, r.len - (now - r.start));
       $("clock").textContent = Math.ceil(left / 1000); $("prog").style.width = (left / r.len * 100) + "%";

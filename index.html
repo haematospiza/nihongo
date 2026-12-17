@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/site.css?v=0.0-99">
+<link rel="stylesheet" href="css/site.css?v=0.0-100">
 <style>
 /* Вход: полоска между шапкой и 日本語 */
 .who{height:36px;max-width:130px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -72,6 +72,8 @@ button.chev.open::after{transform:translateY(2px) rotate(-135deg)}
 .on .box::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 /* Режимы */
 .sqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sh2{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 -2px 4px}
+.sh2:first-child{margin-top:6px}
 .sq{height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;text-align:center;padding:4px}
 .sq .ic{font:700 24px/1 var(--jp);color:var(--red)}
 .sq b{font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -126,17 +128,17 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-99"></script>
-<script src="data/words.js?v=0.0-99"></script>
-<script src="data/kanji.js?v=0.0-99"></script>
-<script src="data/kana.js?v=0.0-99"></script>
-<script src="data/grammar.js?v=0.0-99"></script>
-<script src="js/strings.js?v=0.0-99"></script>
-<script src="js/core.js?v=0.0-99"></script>
-<script src="js/memory.js?v=0.0-99"></script>
-<script src="js/sync.js?v=0.0-99"></script>
-<script src="js/ui.js?v=0.0-99"></script>
-<script src="js/home.js?v=0.0-99"></script>
+<script src="config.js?v=0.0-100"></script>
+<script src="data/words.js?v=0.0-100"></script>
+<script src="data/kanji.js?v=0.0-100"></script>
+<script src="data/kana.js?v=0.0-100"></script>
+<script src="data/grammar.js?v=0.0-100"></script>
+<script src="js/strings.js?v=0.0-100"></script>
+<script src="js/core.js?v=0.0-100"></script>
+<script src="js/memory.js?v=0.0-100"></script>
+<script src="js/sync.js?v=0.0-100"></script>
+<script src="js/ui.js?v=0.0-100"></script>
+<script src="js/home.js?v=0.0-100"></script>
 <script>
 // Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
 window.NH || (function () {

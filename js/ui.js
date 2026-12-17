@@ -84,7 +84,7 @@
   // Шапка: ← назад, название с 注, ↻ заново, настройки, звук, язык.
   // Страница может задать window.onRestart, onSettings, onLang.
   // Иконки режимов (как плитки на главной): крупно на экране перед игрой
-  const MODE_IC = {quiz: "問", match: "対", blitz: "速", survival: "命", type: "書", dict: "聞", where: "猫", kanji: "漢", write: "筆", nums: "数", kana: "あ", verbs: "活", parts: "助"};
+  const MODE_IC = {quiz: "問", match: "対", arcade: "速", blitz: "速", survival: "命", type: "書", dict: "聞", where: "猫", kanji: "漢", write: "筆", nums: "数", kana: "あ", verbs: "活", parts: "助"};
   let page = "";
   const LANG_NAME = {en: "English", uk: "Українська", es: "Español"};
   function header(el, titleKey, back) {

@@ -1,10 +1,13 @@
 // 日本語 · общий движок Блица и Выживания: вопрос с 4 вариантами, быстрый темп.
-// Перед игрой экран настроек, после «Старт» 3 секунды «−3, −2, −1» (ответ раньше: старт сразу).
+// Это одна плитка «Аркада»: на экране старта выбор игры (Блиц / Выживание), выбор другой открывает её страницу.
+// После «Старт» крупный отсчёт 3-2-1 поверх карточки, вопрос появляется после него.
 // opts: {mode, row (настройка на экране перед игрой), init(cfg) → run, onAsk, onAnswer(run, ok), onEarly, paint(run), stop}
 window.arcade = function (opts) {
   const {esc, mean} = NH, $ = id => document.getElementById(id);
   const W = NH.words(), LEAD = 3000;
-  let q = null, locked = false, run = null, t0 = 0, cfg = null;
+  let q = null, locked = false, run = null, t0 = 0, cfg = null, cd = null;
+  NH.LS.set("opt-arcade-game", opts.mode); NH.LS.set("arcade-last", opts.mode); // эта страница = выбранная игра
+  const gameRow = {key: "game", label: "arGame", opts: [["blitz", NH.t("blitz")], ["survival", NH.t("survival")]], def: opts.mode};
 
   function ask() {
     q = NH.question(W, Math.random() < .5 ? "jp" : "tr"); locked = false;
@@ -18,7 +21,6 @@ window.arcade = function (opts) {
   // i = -1: время вышло
   function answer(i) {
     if (locked || !run || run.over) return; locked = true;
-    if (performance.now() < run.start) { run.start = t0 = performance.now(); if (opts.onEarly) opts.onEarly(run) }
     const ok = i >= 0 && q.opts[i] === q.w;
     document.querySelectorAll(".ch").forEach((b, j) => { if (q.opts[j] === q.w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
     if (q.dir === "tr" || !ok) NH.say(q.w);
@@ -27,13 +29,16 @@ window.arcade = function (opts) {
     if (run.over) return;
     const r = run; setTimeout(() => { if (run === r && !r.over) ask() }, ok ? 280 : 900);
   }
-  function stop() { if (run) run.over = true; if (opts.stop) opts.stop() }
+  function stop() { clearInterval(cd); if (run) run.over = true; if (opts.stop) opts.stop() }
   function preScreen() {
     stop(); run = null; opts.paint(null);
-    NH.pre($("card"), opts.mode, [opts.row], c => { cfg = c; begin() });
+    NH.pre($("card"), "arcade", [gameRow, opts.row], c => { cfg = c; begin() },
+      () => { const g = NH.LS.get("opt-arcade-game", opts.mode); if (g !== opts.mode) location.replace("../" + g + "/") });
   }
   function begin() {
-    stop(); run = opts.init(cfg); run.start = performance.now() + LEAD; opts.paint(run); ask();
+    stop(); run = opts.init(cfg); run.start = performance.now() + LEAD; opts.paint(run);
+    const r = run, tickCd = () => { const n = Math.ceil((r.start - performance.now()) / 1000); if (n > 0) $("card").innerHTML = `<div class="cdn">${n}</div>`; else { clearInterval(cd); if (run === r && !r.over) ask() } };
+    tickCd(); cd = setInterval(tickCd, 100);
   }
   function end() {
     run.over = true;
@@ -42,7 +47,7 @@ window.arcade = function (opts) {
 
   $("card").addEventListener("click", e => { const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
   document.addEventListener("keydown", e => { if (!e.target.closest("select, input") && /^[1-4]$/.test(e.key)) answer(+e.key - 1) });
-  NH.header($("top"), opts.mode, true);
+  NH.header($("top"), "arcade", true);
   window.onLang = () => opts.paint(run);
   window.onRestart = () => cfg ? begin() : preScreen();
   preScreen();
