@@ -19,7 +19,13 @@ def fresh(pg, extra=None):
 
 def go(pg, **pick):
     """Экран настроек перед раундом: выбрать опции (data-v) и нажать «Старт»."""
-    for v in pick.values(): pg.click(f'[data-v="{v}"]')
+    for key, v in pick.items():
+        if key == "n" and v == 0:  # длина раунда теперь степпер: жмём «+» до ∞
+            for _ in range(8):
+                b = pg.locator('[data-sk="n"][data-d="1"]')
+                if b.count() == 0 or b.is_disabled(): break
+                b.click()
+        else: pg.click(f'[data-v="{v}"]')
     if pg.locator("#startbtn").count(): pg.click("#startbtn"); pg.wait_for_timeout(50)
 
 def shot(pg, name):

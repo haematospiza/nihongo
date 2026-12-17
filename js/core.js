@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-98";
+  const VERSION = "0.0-99";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -18,7 +18,8 @@
     auto: LS.get("auto", true),
     think: LS.get("think", false),   // прятать варианты, пока не нажмёшь
     romaji: LS.get("romaji", false),
-    trans: LS.get("trans", false),    // показывать перевод под японским словом (Диктант, Кандзи)
+    trans: LS.get("trans", false),
+    roundBy: LS.get("roundBy", "count"), // длина раунда: count (вопросы) или time (минуты)    // показывать перевод под японским словом (Диктант, Кандзи)
     theme: LS.get("theme", "auto"),  // auto берёт тему из системы
     accent: LS.get("accent", "shu"),
     name: LS.get("name", "")

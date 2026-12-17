@@ -196,3 +196,19 @@ svg.i{width:20px;height:20px}
 .tiles button:hover{border-color:var(--mute)}
 .tiles button[aria-pressed=true]{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 13%,var(--bg));color:var(--red)}
 .pnote{font-size:13.5px;line-height:1.4;margin:0;text-align:left}
+/* Степпер длины раунда: − 20 + */
+.stp{display:flex;align-items:center;gap:8px;width:100%}
+.stp button{width:62px;height:62px;flex:none;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:26px;line-height:1}
+.stp button:disabled{opacity:.35}
+.stp .sv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:62px;border-radius:14px;border:2px solid var(--red);background:color-mix(in srgb,var(--red) 13%,var(--bg))}
+.stp .sv b{font-size:24px;line-height:1.1;color:var(--red)}
+.stp .sv small{font-size:12.5px;color:var(--mute)}
+/* Голос: своя кнопка и список внутри настроек (вместо системного select) */
+.vbtn{display:flex;align-items:center;gap:8px;max-width:60%;height:36px;padding:0 10px 0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbtn i{flex:none;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.vbtn[aria-expanded=true] i{transform:translateY(2px) rotate(-135deg)}
+.vlist{max-height:240px;overflow-y:auto;padding:4px 6px 6px;border-top:1px solid var(--line)}
+.vlist button{display:flex;align-items:center;width:100%;height:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);font-size:14.5px;text-align:left}
+.vlist button:hover{background:var(--line)}
+.vlist button[aria-selected=true]{color:var(--red);font-weight:600}
+.vlist button[aria-selected=true]::after{content:"✓";margin-left:auto}

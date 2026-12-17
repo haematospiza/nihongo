@@ -16,18 +16,22 @@ NH.round = function (o) {
   const {t, esc, st} = NH, $ = id => document.getElementById(id);
   const pool = () => typeof o.pool === "function" ? o.pool() : o.pool;
   let lastShown = [], queue = [], miss = new Set(), seen = new Set(), recent = [], done = 0, total = 0, size = 0, timer = null, endless = false, cfg = null;
+  // Раунд на время (настройка «Раунд: по времени»): вопросы идут без конца, пока не выйдет время; полоска тает
+  let deadline = 0, span = 0, clock = null;
   const R = {cur: null, answered: false, t0: 0};
 
-  const bar = () => { $("prog").style.width = (total ? done / total * 100 : 0) + "%" };
+  const bar = () => { $("prog").style.width = (deadline ? Math.max(0, deadline - Date.now()) / span * 100 : total ? done / total * 100 : 0) + "%" };
   // «Завершить» есть только в бесконечном раунде: иконка 終 в шапке рядом с ↻, в кружке число ответов
   const labels = () => { $("next").textContent = t("next"); $("fin").innerHTML = "終" + (done ? `<em>${done}</em>` : ""); $("fin").title = t("finish"); $("fin").setAttribute("aria-label", t("finish")) };
   const placeFin = () => { const hr = document.querySelector(".top .hr"); if (hr && $("fin").parentNode !== hr) { $("fin").className = "ib fin jp"; hr.prepend($("fin")) } };
   const buttons = on => { $("next").hidden = !on; if (!on) $("fin").hidden = true };
 
-  // Экран настроек перед раундом. Длину раунда по умолчанию берём из старой общей настройки
-  const lenRow = () => ({key: "n", label: "roundLen", opts: [[10, "10"], [20, "20"], [0, "∞"]], def: NH.LS.get("round", 10)});
+  // Экран настроек перед раундом. Длина раунда: степпер − 20 +, в вопросах или минутах (настройка «Раунд»)
+  const lenRow = () => st.roundBy === "time"
+    ? {key: "t", label: "roundLen", step: true, values: [3, 5, 10, 15, 20, 30, 0], def: 5, unit: v => t(v ? "rbMin" : "rbEndless")}
+    : {key: "n", label: "roundLen", step: true, values: [5, 10, 15, 20, 30, 50, 0], def: 10, unit: v => t(v ? "rbQ" : "rbEndless")};
   function preScreen() {
-    clearTimeout(timer); R.cur = null; cfg = null; total = 0; buttons(false); bar();
+    clearTimeout(timer); clearInterval(clock); deadline = 0; R.cur = null; cfg = null; total = 0; buttons(false); bar();
     document.querySelector(".bar").style.visibility = "";
     // Незаконченный раунд: плитка «Продолжить» над настройками (только если в нём уже был хоть один ответ)
     const saved = keep && restore(true);
@@ -45,7 +49,7 @@ NH.round = function (o) {
   const keys = a => a.map(w => w[0]);
   // текущий вопрос сохраняем в начале очереди, пока на него не ответили
   function save() {
-    if (!keep || !cfg) return;
+    if (!keep || !cfg || cfg.t !== undefined) return; // раунд на время не сохраняем
     NH.mem.saveRun(o.mode, {cfg, q: keys(R.cur && !R.answered ? [R.cur, ...queue] : queue), miss: keys([...miss]), seen: keys([...seen]), done, total, size, endless});
   }
   // check: только проверить, можно ли продолжить (без запуска)
@@ -69,14 +73,17 @@ NH.round = function (o) {
   }
   R.start = words => {
     if (!cfg) return preScreen();
-    clearTimeout(timer);
-    endless = !words && cfg.n === 0;
+    clearTimeout(timer); clearInterval(clock); deadline = 0;
+    const mins = !words && cfg.t !== undefined ? cfg.t : null;
+    endless = !words && (cfg.n === 0 || mins !== null);
+    if (mins) { span = mins * 60000; deadline = Date.now() + span; clock = setInterval(bar, 1000) }
+    if (mins !== null && keep) NH.mem.saveRun(o.mode, null);
     const W = pool();
     queue = words ? NH.shuffle(words) : NH.pick(W, Math.min(endless ? 3 : cfg.n, W.length));
     // только что виденные слова (конец прошлого раунда) в начало нового не ставим
     queue = [...queue.filter(w => !lastShown.includes(w)), ...queue.filter(w => lastShown.includes(w))];
     total = size = queue.length; done = 0; miss = new Set(); seen = new Set(); recent = [];
-    placeFin(); $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
+    placeFin(); $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless && !deadline ? "hidden" : "";
     next();
   };
   // ===== Бэклог ошибок: слова, на которых ты последний раз ошибся (хранится в прогрессе, общий для всех раундов).
@@ -90,6 +97,7 @@ NH.round = function (o) {
   }
   function next() {
     clearTimeout(timer);
+    if (deadline && Date.now() >= deadline) { end(); return } // время вышло: заканчиваем после текущего вопроса
     if (endless) refill();
     // слово из бэклога занимает место очередной карточки, длина раунда не меняется
     const b = fromBacklog();
@@ -114,7 +122,7 @@ NH.round = function (o) {
   };
   R.forgive = () => { miss.delete(R.cur) };
   function end() {
-    clearTimeout(timer); R.cur = null;
+    clearTimeout(timer); clearInterval(clock); deadline = 0; R.cur = null;
     if (keep) NH.mem.saveRun(o.mode, null);
     if (endless) size = seen.size;
     buttons(false); $("prog").style.width = "100%";
@@ -142,6 +150,8 @@ NH.round = function (o) {
     e.preventDefault(); next();
   });
   window.onRestart = () => R.start();
+  // сменили «Раунд: вопросы / время» в настройках, пока открыт экран перед игрой: перерисовать степпер
+  document.addEventListener("nh-roundby", () => { if (!cfg) preScreen() });
   // облако подтянулось (вход, другое устройство): обновить плитку «Продолжить»
   document.addEventListener("nh-sync", () => { if (!cfg) preScreen() });
   return R;

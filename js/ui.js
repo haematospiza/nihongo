@@ -36,7 +36,7 @@
   // Настройки: всплывающее окно под кнопкой. 注 в углу показывает короткие пояснения под строками.
   function settings(btn) {
     const pop = document.createElement("div"); pop.className = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
-    let help = false;
+    let help = false, vopen = false; // vopen: список голосов раскрыт (своё меню вместо системного select)
     const hd = key => help ? `<div class="hd">${esc(t(key + "H"))}</div>` : "";
     const toggle = (k, label) => `<button class="tg" data-k="${k}" role="switch" aria-checked="${!!st[k]}" title="${esc(t(label + "H"))}"><span>${esc(t(label))}</span><i></i></button>${hd(label)}`;
     const row = (key, ctrl, withHelp) => `<div class="rl" ${withHelp ? `title="${esc(t(key + "H"))}"` : ""}><span>${esc(t(key))}</span>${ctrl}</div>${withHelp ? hd(key) : ""}`;
@@ -47,8 +47,10 @@
       const voices = NH.voices(), voice = NH.voice();
       pop.innerHTML = `<div class="ttl"><b>${esc(t("settings"))}</b><button class="chu" id="cfgh" aria-pressed="${help}">注</button></div>` +
         sec("secAnswers", toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("trans", "showTrans") + toggle("romaji", "romajiOpt")) +
+        sec("secRound", row("roundBy", seg("rb", [["count", t("rbCount")], ["time", t("rbTime")]], st.roundBy, "th"), true)) +
         sec("secSound", toggle("slow", "slowAudio") + toggle("rep", "repVoice") +
-          (voices.length > 1 ? row("voice", `<select id="vsel">${voices.map(v => `<option value="${esc(v.voiceURI)}" ${voice && v.voiceURI === voice.voiceURI ? "selected" : ""}>${esc(vLabel(v))}</option>`).join("")}</select>`) : "")) +
+          (voices.length > 1 ? row("voice", `<button class="vbtn" id="vbtn" aria-expanded="${vopen}">${esc(voice ? vLabel(voice) : "")}<i></i></button>`) +
+            (vopen ? `<div class="vlist" role="listbox">${voices.map(v => `<button role="option" data-vu="${esc(v.voiceURI)}" aria-selected="${!!voice && v.voiceURI === voice.voiceURI}">${esc(vLabel(v))}</button>`).join("")}</div>` : "") : "")) +
         sec("secLook", row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
           row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th")));
     }
@@ -57,6 +59,7 @@
     btn.onclick = e => {
       e.stopPropagation();
       if (!pop.hidden) { pop.hidden = true; return }
+      vopen = false;
       // под кнопкой, прижато к правому краю экрана (на телефоне иначе уезжает влево за край)
       draw(); const r = btn.getBoundingClientRect(), narrow = innerWidth < 520;
       pop.style.top = (r.bottom + scrollY + 8) + "px"; pop.style.right = (narrow ? 8 : Math.max(8, innerWidth - r.right)) + "px"; pop.hidden = false;
@@ -65,14 +68,16 @@
       e.stopPropagation();
       const q = s => e.target.closest(s);
       if (q("#cfgh")) help = !help;
+      else if (q("#vbtn")) vopen = !vopen;
+      else if (q("[data-vu]")) { NH.setVoice(q("[data-vu]").dataset.vu); vopen = false; NH.speak("こんにちは、ラーメンを ください", true) }
       else if (q("[data-ac]")) { set("accent", q("[data-ac]").dataset.ac); applyTheme() }
       else if (q("[data-th]")) { set("theme", q("[data-th]").dataset.th); applyTheme() }
+      else if (q("[data-rb]")) { set("roundBy", q("[data-rb]").dataset.rb); document.dispatchEvent(new Event("nh-roundby")) }
       else if (q(".tg")) { const k = q(".tg").dataset.k; set(k, !st[k]) }
       else return;
       draw();
       if (q(".tg") && window.onSettings) window.onSettings();
     });
-    pop.addEventListener("change", e => { if (e.target.id === "vsel") { NH.setVoice(e.target.value); NH.speak("こんにちは、ラーメンを ください", true) } });
     document.addEventListener("click", () => { pop.hidden = true });
   }
 
@@ -123,18 +128,24 @@
     // multi: можно выбрать несколько вариантов (значение массив, хотя бы один)
     const val = r => {
       const v = LS.get(k(r), r.def);
+      if (r.step) return r.values.includes(v) ? v : r.def;
       if (r.multi) { const a = (Array.isArray(v) ? v : []).filter(x => r.opts.some(o => o[0] === x)); return a.length ? a : r.def }
       return r.opts.some(o => o[0] === v) ? v : r.def;
     };
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const draw = () => {
       // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
-      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
+      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
         <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
       if (top) top(el.querySelector(".pre"));
     };
+    // степпер: − значение +  (значения по списку r.values, 0 = без конца)
+    const stepRow = r => { const v = val(r), i = r.values.indexOf(v);
+      return `<div class="prr"><span>${esc(t(r.label))}</span><div class="stp"><button data-sk="${r.key}" data-d="-1" aria-label="−" ${i <= 0 ? "disabled" : ""}>−</button><div class="sv"><b>${v ? v : "∞"}</b><small>${esc(r.unit(v))}</small></div><button data-sk="${r.key}" data-d="1" aria-label="+" ${i >= r.values.length - 1 ? "disabled" : ""}>+</button></div></div>` };
     el.onclick = e => {
+      const sb = e.target.closest("[data-sk]");
+      if (sb && el.querySelector(".pre")) { const r = rows.find(x => x.key === sb.dataset.sk), i = r.values.indexOf(val(r)) + +sb.dataset.d; if (i >= 0 && i < r.values.length) { LS.set(k(r), r.values[i]); draw() } return }
       const b = e.target.closest("[data-v]"); if (!b || !el.querySelector(".pre")) return;
       const r = rows.find(x => x.key === b.dataset.k), v = r.opts.find(o => String(o[0]) === b.dataset.v)[0];
       if (r.multi) { const a = val(r), next = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; if (!next.length) return; LS.set(k(r), next) }
