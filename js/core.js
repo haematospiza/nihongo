@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-87";
+  const VERSION = "0.0-89";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -23,7 +23,7 @@
     accent: LS.get("accent", "shu"),
     name: LS.get("name", "")
   };
-  const LANGS = ["en", "uk"];
+  const LANGS = ["en", "uk", "es"];
   if (!LANGS.includes(st.lang)) st.lang = "en";
 
   const T = window.NH_STRINGS;

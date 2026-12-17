@@ -58,7 +58,7 @@
   const GROUPS = (() => {
     const G = (window.SET_GROUPS || []).map(g => ({...g, sets: g.sets.filter(id => NH.SETS.some(s => s.id === id))}));
     const rest = NH.SETS.filter(s => !G.some(g => g.sets.includes(s.id))).map(s => s.id);
-    if (rest.length) G.push({id: "other", ic: "他", name: {en: "Other", uk: "Інше"}, sets: rest});
+    if (rest.length) G.push({id: "other", ic: "他", name: {en: "Other", uk: "Інше", es: "Otros"}, sets: rest});
     return G.filter(g => g.sets.length);
   })();
   const openG = new Set();

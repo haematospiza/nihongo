@@ -85,7 +85,7 @@
     page = titleKey;
     el.className = "top";
     el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
-      <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option></select></div>`;
+      <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option><option value="es">ES</option></select></div>`;
     const $ = s => el.querySelector(s);
     settings($("#cfg"));
     const paint = () => {
