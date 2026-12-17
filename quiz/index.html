@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-90">
+<link rel="stylesheet" href="../css/site.css?v=0.0-93">
 </head>
 <body>
 <div class="wrap">
@@ -20,14 +20,14 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-90"></script>
-<script src="../data/words.js?v=0.0-90"></script>
-<script src="../js/strings.js?v=0.0-90"></script>
-<script src="../js/core.js?v=0.0-90"></script>
-<script src="../js/memory.js?v=0.0-90"></script>
-<script src="../js/sync.js?v=0.0-90"></script>
-<script src="../js/ui.js?v=0.0-90"></script>
-<script src="../js/round.js?v=0.0-90"></script>
+<script src="../config.js?v=0.0-93"></script>
+<script src="../data/words.js?v=0.0-93"></script>
+<script src="../js/strings.js?v=0.0-93"></script>
+<script src="../js/core.js?v=0.0-93"></script>
+<script src="../js/memory.js?v=0.0-93"></script>
+<script src="../js/sync.js?v=0.0-93"></script>
+<script src="../js/ui.js?v=0.0-93"></script>
+<script src="../js/round.js?v=0.0-93"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
@@ -39,7 +39,7 @@ const heard = () => mode !== "tr"; // слово уже прозвучало в 
 const R = NH.round({
   mode: "quiz", pool: W,
   // Экран перед раундом: направление и длина раунда
-  rows: () => { const L = st.lang.toUpperCase(); return [{key: "dir", label: "qDir", opts: [["jp", `JP → ${L}`], ["tr", `${L} → JP`], ["ear", t("ear")]], def: NH.LS.get("qmode", "jp")}] },
+  rows: () => { const F = NH.FLAG, L = F[st.lang]; return [{key: "dir", label: "qDir", opts: [["jp", `${F.jp} → ${L}`], ["tr", `${L} → ${F.jp}`], ["ear", t("ear")]], def: NH.LS.get("qmode", "jp")}] },
   setup(c) { mode = c.dir },
   ask(w) { const d = NH.distractors(w, W, 3, {dir: mode}); w.opts = NH.shuffle([w, ...d]); w.sc = d.scenario; w.open = false; render(); if (heard()) NH.say(w) },
   item: w => `<span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span>`

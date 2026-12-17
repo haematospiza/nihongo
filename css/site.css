@@ -37,7 +37,16 @@ svg.i{width:20px;height:20px}
 #rst svg,#cfg svg{width:18px;height:18px}
 #snd{color:var(--red)}
 #snd.off{color:var(--mute)}
-#lang{height:36px;margin:0;border:1px solid var(--line);border-radius:8px;appearance:none;-webkit-appearance:none;padding:0 28px 0 11px;font-size:14px;font-weight:600;line-height:34px;background-color:var(--card);background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat}
+/* Язык: кнопка с флагом и меню вниз */
+.ld{position:relative}
+.ib.lb{width:auto;padding:0 10px;gap:6px;font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+.fl{font-size:16px;line-height:1}
+.lm{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px #0006}
+.lm button{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--ink);font-size:15px;text-align:left}
+.lm button:hover{background:var(--card)}
+.lm button[aria-checked=true]{color:var(--red);font-weight:600}
+.lm button[aria-checked=true]::after{content:"✓";margin-left:auto}
+.tiles button .fl,.tiles button{font-variant-emoji:emoji}
 
 /* ===== 注: кнопка-примечание и всплывающий текст */
 .chu{width:20px;height:20px;flex:none;display:inline-grid;place-items:center;padding:0;margin-left:8px;border-radius:50%;border:1.5px solid var(--red);background:transparent;color:var(--red);font:700 11px/1 var(--jp);vertical-align:middle;cursor:pointer}

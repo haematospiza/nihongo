@@ -1,5 +1,11 @@
--- Аккаунты (имя + необязательный пароль), облачный прогресс и запись очков через функции.
--- Запускать в Supabase → SQL Editor целиком. Можно запускать повторно.
+-- Аккаунты (имя + пароль) и облачный прогресс через функции.
+-- Запускать в Supabase → SQL Editor целиком. Можно запускать повторно, прогресс не трогает.
+--
+-- Защита:
+--   • новый аккаунт только с паролем (от 6 символов); сохранить прогресс без пароля нельзя
+--   • старые аккаунты без пароля: прогресс читается, но сохранить его можно только после того, как задан пароль
+--   • 5 неверных паролей подряд: имя закрыто на 5 минут (даже для верного пароля), потом счётчик сначала
+--   • старые короткие пароли (3–5 символов) продолжают работать, новые и смена пароля только от 6
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -11,71 +17,81 @@ create table if not exists players (
   updated_at timestamptz not null default now()
 );
 create unique index if not exists players_name_lower on players (lower(name));
+alter table players add column if not exists fails int not null default 0;
+alter table players add column if not exists lock_until timestamptz;
 
 -- Без политик: напрямую таблицу players не прочитать и не изменить, только через функции ниже.
 alter table players enable row level security;
 
-create or replace function _pass_ok(p_name text, p_pass text) returns boolean
-language sql security definer set search_path = public, extensions as $$
-  select coalesce(
-    (select pass_hash is null or pass_hash = crypt(coalesce(p_pass, ''), pass_hash)
-       from players where lower(name) = lower(p_name)),
-    true)
-$$;
-
-create or replace function load_progress(p_name text, p_pass text) returns jsonb
+-- Проверка имени и пароля со счётчиком ошибок.
+-- free: имени нет · open: имя без пароля · ok: пароль верный · wrong: неверный · wait: закрыто после 5 ошибок
+drop function if exists _pass_ok(text, text);
+create or replace function _check(p_name text, p_pass text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare r players;
 begin
-  select * into r from players where lower(name) = lower(p_name);
-  if not found then return jsonb_build_object('status', 'free'); end if;
-  if r.pass_hash is not null and r.pass_hash <> crypt(coalesce(p_pass, ''), r.pass_hash) then
-    return jsonb_build_object('status', 'locked');
+  select * into r from players where lower(name) = lower(p_name) for update;
+  if not found then return 'free'; end if;
+  if r.lock_until is not null and r.lock_until > now() then return 'wait'; end if;
+  if r.pass_hash is null then return 'open'; end if;
+  if r.pass_hash = crypt(coalesce(p_pass, ''), r.pass_hash) then
+    if r.fails > 0 or r.lock_until is not null then update players set fails = 0, lock_until = null where id = r.id; end if;
+    return 'ok';
   end if;
-  return jsonb_build_object('status', case when r.pass_hash is null then 'open' else 'ok' end, 'data', r.data);
+  if r.fails + 1 >= 5 then
+    update players set fails = 0, lock_until = now() + interval '5 minutes' where id = r.id;
+  else
+    update players set fails = r.fails + 1 where id = r.id;
+  end if;
+  return 'wrong';
 end $$;
 
+-- status: free | open | ok | locked (неверный пароль) | wait (закрыто на 5 минут)
+create or replace function load_progress(p_name text, p_pass text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text := _check(p_name, p_pass);
+begin
+  if c = 'free' then return jsonb_build_object('status', 'free'); end if;
+  if c = 'wrong' then return jsonb_build_object('status', 'locked'); end if;
+  if c = 'wait' then return jsonb_build_object('status', 'wait'); end if;
+  return jsonb_build_object('status', c, 'data', (select data from players where lower(name) = lower(p_name)));
+end $$;
+
+-- Сохранять можно только в аккаунт с паролем и только с верным паролем
 create or replace function save_progress(p_name text, p_pass text, p_data jsonb) returns text
 language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
 begin
   if char_length(coalesce(p_name, '')) not between 1 and 20 then return 'bad_name'; end if;
-  if not _pass_ok(p_name, p_pass) then return 'locked'; end if;
   if octet_length(p_data::text) > 300000 then return 'too_big'; end if;
-  insert into players (name, data, updated_at) values (p_name, p_data, now())
-  on conflict ((lower(name))) do update set data = excluded.data, updated_at = now();
+  c := _check(p_name, p_pass);
+  if c in ('free', 'open') then return 'need_pass'; end if;
+  if c = 'wait' then return 'wait'; end if;
+  if c <> 'ok' then return 'locked'; end if;
+  update players set data = p_data, updated_at = now() where lower(name) = lower(p_name);
   return 'ok';
 end $$;
 
+-- Новое имя создаётся здесь (с паролем). Старое имя без пароля можно занять, задав пароль.
 create or replace function set_password(p_name text, p_old text, p_new text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
 begin
   if char_length(coalesce(p_name, '')) not between 1 and 20 then return 'bad_name'; end if;
-  if char_length(coalesce(p_new, '')) < 3 then return 'short'; end if;
-  if not _pass_ok(p_name, p_old) then return 'locked'; end if;
+  if char_length(coalesce(p_new, '')) < 6 then return 'short'; end if;
+  c := _check(p_name, p_old);
+  if c = 'wait' then return 'wait'; end if;
+  if c not in ('free', 'open', 'ok') then return 'locked'; end if;
   insert into players (name, pass_hash) values (p_name, crypt(p_new, gen_salt('bf')))
-  on conflict ((lower(name))) do update set pass_hash = crypt(p_new, gen_salt('bf'));
+  on conflict ((lower(name))) do update set pass_hash = crypt(p_new, gen_salt('bf')), fails = 0, lock_until = null;
   return 'ok';
 end $$;
 
--- Очки пишутся только через эту функцию: проверка пароля и правдоподобных пределов.
-create or replace function add_score(p_name text, p_pass text, p_mode text, p_sets text, p_score int) returns text
-language plpgsql security definer set search_path = public, extensions as $$
-begin
-  if char_length(coalesce(p_name, '')) not between 1 and 20 then return 'bad_name'; end if;
-  if not _pass_ok(p_name, p_pass) then return 'locked'; end if;
-  if p_mode = 'match' and p_score < 2000 then return 'implausible'; end if;
-  if p_mode = 'blitz' and p_score > 400 then return 'implausible'; end if;
-  if p_mode = 'survival' and p_score > 500 then return 'implausible'; end if;
-  insert into scores (name, mode, sets, score) values (p_name, p_mode, coalesce(p_sets, ''), p_score);
-  return 'ok';
-end $$;
+-- Таблица лидеров больше не используется: убираем функцию и таблицу очков
+drop function if exists add_score(text, text, text, text, int);
+drop table if exists scores;
 
--- Права: читать таблицу очков можно всем, писать только через функции.
-drop policy if exists "anyone can add a score" on scores;
-revoke insert on scores from anon;
-revoke all on function _pass_ok(text, text) from public, anon, authenticated;
-revoke all on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text), add_score(text, text, text, text, int) from public;
-grant execute on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text), add_score(text, text, text, text, int) to anon;
-
--- Старая запись без набора больше никуда не попадает
-delete from scores where sets = '';
+-- Права: снаружи доступны только три функции
+revoke all on function _check(text, text) from public, anon, authenticated;
+revoke all on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text) from public;
+grant execute on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text) to anon;

@@ -81,25 +81,37 @@
   // Иконки режимов (как плитки на главной): крупно на экране перед игрой
   const MODE_IC = {quiz: "問", match: "対", blitz: "速", survival: "命", type: "書", dict: "聞", where: "猫", kanji: "漢", write: "筆", nums: "数", kana: "あ", verbs: "活", parts: "助"};
   let page = "";
+  const LANG_NAME = {en: "English", uk: "Українська", es: "Español"};
   function header(el, titleKey, back) {
     page = titleKey;
     el.className = "top";
     el.innerHTML = `<div class="l">${back ? `<a class="back" href="../" aria-label="Home">←</a>` : ""}<h1 id="ttl"></h1></div>
-      <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><select id="lang" aria-label="Language"><option value="en">EN</option><option value="uk">UK</option><option value="es">ES</option></select></div>`;
+      <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><div class="ld"><button class="ib lb" id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Language"></button><div class="lm" id="lm" role="menu" hidden></div></div></div>`;
     const $ = s => el.querySelector(s);
     settings($("#cfg"));
     const paint = () => {
       document.documentElement.lang = st.lang;
       $("#ttl").textContent = titleKey ? t(titleKey) : "";
       if (titleKey && T.en[titleKey + "D"]) info($("#ttl"), titleKey + "D");
-      $("#lang").value = st.lang;
+      $("#lang").innerHTML = `<span class="fl">${NH.FLAG[st.lang]}</span>${st.lang.toUpperCase()}`;
+      $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span>${LANG_NAME[l]}</button>`).join("");
       const s = $("#snd"); s.innerHTML = st.sound ? ICON.speaker : ICON.mute; s.classList.toggle("off", !st.sound);
       s.title = t(st.sound ? "son" : "soff"); s.setAttribute("aria-label", s.title);
       const r = $("#rst"); if (r) { r.title = t("restart"); r.setAttribute("aria-label", r.title) }
     };
     if ($("#rst")) $("#rst").onclick = () => window.onRestart && window.onRestart();
     $("#snd").onclick = () => { st.sound = !st.sound; LS.set("sound", st.sound); if (!st.sound) NH.hush(); paint() };
-    $("#lang").onchange = e => { st.lang = e.target.value; LS.set("lang", st.lang); paint(); if (window.onLang) window.onLang() };
+    // Язык: своё выпадающее меню в стиле сайта (флаг + название), открывается вниз, прижато вправо
+    const lm = $("#lm"), lb = $("#lang");
+    const closeL = () => { lm.hidden = true; lb.setAttribute("aria-expanded", "false") };
+    lb.onclick = e => { e.stopPropagation(); lm.hidden = !lm.hidden; lb.setAttribute("aria-expanded", String(!lm.hidden)) };
+    lm.onclick = e => {
+      e.stopPropagation(); const b = e.target.closest("[data-l]"); if (!b) return;
+      closeL(); if (b.dataset.l === st.lang) return;
+      st.lang = b.dataset.l; LS.set("lang", st.lang); paint(); if (window.onLang) window.onLang();
+    };
+    document.addEventListener("click", closeL);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeL() });
     paint();
   }
 
@@ -117,7 +129,7 @@
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const draw = () => {
       // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
-      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
+      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
         <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
       if (top) top(el.querySelector(".pre"));

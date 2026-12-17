@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-90";
+  const VERSION = "0.0-93";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -24,6 +24,8 @@
     name: LS.get("name", "")
   };
   const LANGS = ["en", "uk", "es"];
+  // флаги языков: в переключателе языка и в направлениях Квиза (🇯🇵 → 🇬🇧)
+  const FLAG = {jp: "🇯🇵", en: "🇬🇧", uk: "🇺🇦", es: "🇪🇸"};
   if (!LANGS.includes(st.lang)) st.lang = "en";
 
   const T = window.NH_STRINGS;
@@ -152,6 +154,6 @@
   const root = (document.currentScript && document.currentScript.src || "").replace(/js\/core\.js.*$/, "");
   if ("serviceWorker" in navigator && root && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register(root + "sw.js?v=" + VERSION).catch(() => {});
 
-  window.NH = {VERSION, LS, st, T, t, mean, esc, shuffle, plural, tag, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
+  window.NH = {VERSION, LS, st, LANGS, FLAG, T, t, mean, esc, shuffle, plural, tag, ACCENTS, applyTheme, ICON, SPK: ICON.speaker, toRomaji, ro,
     speak, say, hush, setVoice, vQuality, voices: () => voices, voice: () => voice};
 })();

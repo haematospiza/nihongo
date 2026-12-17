@@ -12,7 +12,8 @@
   }
   const synced = () => document.dispatchEvent(new Event("nh-sync"));
 
-  // acct: unknown (не вошёл), ok, open/free (имя без пароля), locked (пароль на устройстве не подходит), offline
+  // acct: unknown (не вошёл), ok, open (старое имя без пароля: сохранить нельзя, пока не задан пароль),
+  // locked (пароль на устройстве не подходит), wait (5 неверных паролей: имя закрыто на 5 минут), offline
   st.pass = LS.get("pass", ""); st.acct = "unknown";
   const setUser = (name, pass) => { st.name = name; LS.set("name", name); st.pass = pass; LS.set("pass", pass) };
 
@@ -20,8 +21,9 @@
     if (!ready || !st.name) { st.acct = "unknown"; return st.acct }
     try {
       const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
-      st.acct = r.status;
-      if (r.status !== "locked") { mem.merge(r.data); push(true) }
+      st.acct = r.status === "free" ? "open" : r.status;
+      if (r.data) mem.merge(r.data);
+      if (st.acct === "ok") push(true);
     } catch (e) { st.acct = "offline" }
     synced();
     return st.acct;
@@ -30,19 +32,21 @@
   // Сохранение: сначала забираем то, что в облаке (могли играть с другого устройства), сливаем, потом пишем
   let timer = null;
   function push(now) {
-    if (!ready || !st.name || ["locked", "unknown", "offline"].includes(st.acct)) return;
+    if (!ready || !st.name || st.acct !== "ok") return;
     clearTimeout(timer);
     timer = setTimeout(async () => {
       try {
         const r = await rpc("load_progress", {p_name: st.name, p_pass: st.pass});
-        if (r.status === "locked") { st.acct = "locked"; return }
+        if (r.status !== "ok") { st.acct = r.status === "free" ? "open" : r.status; synced(); return }
         mem.merge(r.data);
-        await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats: mem.stats(), hist2: mem.hist(), runs: mem.runs()}});
+        const res = await rpc("save_progress", {p_name: st.name, p_pass: st.pass, p_data: {stats: mem.stats(), hist2: mem.hist(), runs: mem.runs()}});
+        if (res !== "ok") { st.acct = {need_pass: "open", wait: "wait"}[res] || "locked"; synced() }
       } catch (e) {}
     }, now ? 0 : 1500);
   }
 
-  // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем, занятое открывается только верным паролем.
+  // Вход: имя + пароль сразу. Новое имя создаётся с этим паролем (от 6 символов), занятое открывается только верным.
+  // Старые короткие пароли (3–5) продолжают работать. 5 ошибок подряд: имя закрыто на 5 минут (сервер).
   async function signIn(name, pass) {
     name = name.trim().slice(0, 20);
     if (!name) return "name";
@@ -51,7 +55,12 @@
     try {
       const r = await rpc("load_progress", {p_name: name, p_pass: pass});
       if (r.status === "locked") return "wrong";
-      if (r.status === "free" || r.status === "open") { if ((await rpc("set_password", {p_name: name, p_old: "", p_new: pass})) !== "ok") return "wrong" }
+      if (r.status === "wait") return "wait";
+      if (r.status === "free" || r.status === "open") {
+        if (pass.length < 6) return "short";
+        const c = await rpc("set_password", {p_name: name, p_old: "", p_new: pass});
+        if (c !== "ok") return c === "wait" || c === "short" ? c : "wrong";
+      }
       const fromAnon = !st.name, anon = mem.stats(), anonHist = mem.hist();
       setUser(name, pass); mem.reload();
       if (fromAnon) mem.adopt(anon, anonHist);
@@ -62,8 +71,9 @@
   }
   function signOut() { setUser("", ""); st.acct = "unknown"; mem.reload(); synced() }
   async function setPassword(np) {
+    if (np.length < 6) return "short";
     const r = await rpc("set_password", {p_name: st.name, p_old: st.pass, p_new: np});
-    if (r === "ok") { st.pass = np; LS.set("pass", np); st.acct = "ok" }
+    if (r === "ok") { st.pass = np; LS.set("pass", np); st.acct = "ok"; push(true); synced() }
     return r;
   }
 

@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-90">
+<link rel="stylesheet" href="../css/site.css?v=0.0-93">
 <style>
 .wp{font-size:20px;font-weight:600}
 .wr{font-size:16px;color:var(--mute);margin-top:2px}
@@ -37,15 +37,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-90"></script>
-<script src="../data/words.js?v=0.0-90"></script>
-<script src="../data/strokes.js?v=0.0-90"></script>
-<script src="../js/strings.js?v=0.0-90"></script>
-<script src="../js/core.js?v=0.0-90"></script>
-<script src="../js/memory.js?v=0.0-90"></script>
-<script src="../js/sync.js?v=0.0-90"></script>
-<script src="../js/ui.js?v=0.0-90"></script>
-<script src="../js/round.js?v=0.0-90"></script>
+<script src="../config.js?v=0.0-93"></script>
+<script src="../data/words.js?v=0.0-93"></script>
+<script src="../data/strokes.js?v=0.0-93"></script>
+<script src="../js/strings.js?v=0.0-93"></script>
+<script src="../js/core.js?v=0.0-93"></script>
+<script src="../js/memory.js?v=0.0-93"></script>
+<script src="../js/sync.js?v=0.0-93"></script>
+<script src="../js/ui.js?v=0.0-93"></script>
+<script src="../js/round.js?v=0.0-93"></script>
 <script>
 {
 // 筆: пишешь кандзи пальцем по порядку черт. Сверху значение и чтение.
@@ -55,13 +55,20 @@
 // слово не засчитано, если хоть одной черте понадобилась подсказка.
 const {t, esc, st} = NH, $ = id => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg", N = 24;
-const ITEMS = window.STROKES.map(x => Object.assign(["筆:" + x.k, {en: x.en, uk: x.uk, es: x.es}, x.r], x));
-let groups = ["num", "ten"], how = "trace";
+// Каждый кандзи один раз, со списками, где он есть: «Мои» (из уроков), N5, N4
+const ITEMS = [];
+for (const x of window.STROKES) {
+  const lv = /^n[45]$/.test(x.g) ? x.g : "mine", have = ITEMS.find(w => w.k === x.k);
+  if (have) { if (!have.lvls.includes(lv)) have.lvls.push(lv); continue }
+  ITEMS.push(Object.assign(["筆:" + x.k, {en: x.en, uk: x.uk, es: x.es}, x.r], x, {lvls: [lv]}));
+}
+const count = l => ITEMS.filter(w => w.lvls.includes(l)).length;
+let groups = ["mine"], how = "trace";
 
 const R = NH.round({
-  mode: "write", pool: () => { const seen = new Set(); return ITEMS.filter(w => groups.includes(w.g) && !seen.has(w.k) && seen.add(w.k)) },
+  mode: "write", pool: () => ITEMS.filter(w => w.lvls.some(l => groups.includes(l))),
   rows: () => [
-    {key: "groups", label: "wKanji", multi: true, cols: 3, opts: [["num", "一〜十"], ["big", "百千万"], ["ten", "日月火"], ["n5", "N5"], ["n4", "N4"]], def: ["num", "ten"]},
+    {key: "groups", label: "wKanji", multi: true, cols: 3, opts: [["mine", t("kMine") + " · " + count("mine")], ["n5", "N5 · " + count("n5")], ["n4", "N4 · " + count("n4")]], def: ["mine"]},
     {key: "how", label: "qDir", opts: [["trace", t("wTrace")], ["memory", t("wMemory")]], def: "trace"}
   ],
   setup(c) { groups = c.groups; how = c.how },

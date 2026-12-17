@@ -11,7 +11,7 @@
     const b = document.createElement("button");
     b.id = "who"; b.className = "who" + (st.name ? " set" : "");
     b.textContent = st.name || t("login");
-    if (st.acct === "locked") b.classList.add("bad");
+    if (["locked", "wait", "open"].includes(st.acct)) b.classList.add("bad");
     if (st.name && st.acct === "offline") { b.classList.add("off"); b.title = t("cloudOff") }
     b.onclick = e => { e.stopPropagation(); $("pw").hidden ? openPw() : closePw() };
     document.querySelector(".hr").prepend(b);
@@ -19,25 +19,25 @@
   const closePw = () => { $("pw").hidden = true };
   const say = (m, text, bad) => { m.textContent = text; m.className = "msg" + (bad ? " bad" : "") };
   function openPw() {
-    const locked = st.acct === "locked";
+    const locked = st.acct === "locked" || st.acct === "wait";
     if (st.name && !locked) {
       // вошёл: смена пароля и выход
-      $("pw").innerHTML = `<form id="pwf"><input id="p2" type="password" autocomplete="new-password" placeholder="${esc(t("chPass"))}" aria-label="${esc(t("chPass"))}"><button>${esc(t("ok"))}</button><button type="button" class="out" id="out">${esc(t("logout"))}</button></form><div class="msg" id="pwm"></div>`;
+      $("pw").innerHTML = `<form id="pwf"><input id="p2" type="password" autocomplete="new-password" placeholder="${esc(t("chPass"))}" aria-label="${esc(t("chPass"))}"><button>${esc(t("ok"))}</button><button type="button" class="out" id="out">${esc(t("logout"))}</button></form><div class="msg ${st.acct === "open" ? "bad" : ""}" id="pwm">${st.acct === "open" ? esc(t("setPassNow")) : ""}</div>`;
       $("pwf").onsubmit = async e => {
         e.preventDefault(); const v = $("p2").value, m = $("pwm");
-        if (v.length < 3) return say(m, t("passShort"), true);
-        try { const r = await NH.setPassword(v); say(m, t(r === "ok" ? "passSet" : "wrongPass"), r !== "ok"); $("p2").value = "" } catch (err) { say(m, t("cloudOff"), true) }
+        if (v.length < 6) return say(m, t("passShort"), true);
+        try { const r = await NH.setPassword(v); say(m, t({ok: "passSet", short: "passShort", wait: "tooMany"}[r] || "wrongPass"), r !== "ok"); $("p2").value = "" } catch (err) { say(m, t("cloudOff"), true) }
       };
       $("out").onclick = () => { NH.signOut(); closePw() };
     } else {
       // не вошёл (или пароль на этом устройстве не подходит): имя + пароль сразу
-      $("pw").innerHTML = `<form id="pwf"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${locked ? esc(t("enterPass")) : ""}</div>`;
+      $("pw").innerHTML = `<form id="pwf"><input id="n2" maxlength="20" autocomplete="username" placeholder="${esc(t("name"))}" aria-label="${esc(t("name"))}" value="${esc(st.name)}"><input id="p2" type="password" autocomplete="current-password" placeholder="${esc(t("pass"))}" aria-label="${esc(t("pass"))}"><button>${esc(t("login"))}</button></form><div class="msg" id="pwm">${st.acct === "wait" ? esc(t("tooMany")) : locked ? esc(t("enterPass")) : ""}</div>`;
       if (!locked) NH.info($("pwf"), "signHint");
       $("pwf").onsubmit = async e => {
         e.preventDefault(); const m = $("pwm"); say(m, "…");
         const r = await NH.signIn($("n2").value, $("p2").value);
         if (r === "ok") return closePw();
-        say(m, t({short: "passShort", wrong: "wrongPass", name: "name"}[r] || "cloudOff"), true);
+        say(m, t({short: "passShort", wrong: "wrongPass", wait: "tooMany", name: "name"}[r] || "cloudOff"), true);
       };
     }
     $("pw").hidden = false;
@@ -45,7 +45,7 @@
   }
   $("pw").addEventListener("click", e => e.stopPropagation());
   document.addEventListener("click", closePw);
-  document.addEventListener("nh-sync", () => { nameChip(); progress(); if (st.acct === "locked") openPw() });
+  document.addEventListener("nh-sync", () => { nameChip(); progress(); if (["locked", "wait", "open"].includes(st.acct)) openPw() });
 
   // ===== Наборы: выпадающий список с галочками, больше двух выбрано: просто «N наборов»
   function pickLabel() {
@@ -66,7 +66,7 @@
   const count = ids => new Set(NH.SETS.filter(s => ids.includes(s.id)).flatMap(s => s.words.map(w => w[0]))).size; // без повторов, как в игре
   function menu() {
     const all = NH.SETS.map(s => s.id);
-    const setRowH = s => { const on = st.sets.includes(s.id); return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang])}<span class="n">${s.words.length}</span></div>` };
+    const setRowH = s => { const on = st.sets.includes(s.id); return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${s.words.length}</span></div>` }; // внутри группы JLPT уровень уже в заголовке
     $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
       (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
         return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +

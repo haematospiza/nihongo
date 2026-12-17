@@ -76,9 +76,11 @@ window.NH_STRINGS = (() => {
     enterPass: ["Enter the password for this name", "Введи пароль для цього імені", "Escribe la contraseña de este nombre"],
     wrongPass: ["Wrong password", "Невірний пароль", "Contraseña incorrecta"],
     passSet: ["Password saved", "Пароль збережено", "Contraseña guardada"],
-    passShort: ["At least 3 characters", "Щонайменше 3 символи", "Al menos 3 caracteres"],
+    passShort: ["At least 6 characters", "Щонайменше 6 символів", "Al menos 6 caracteres"],
+    tooMany: ["Too many wrong passwords. Try again in 5 minutes.", "Забагато неправильних паролів. Спробуй за 5 хвилин.", "Demasiadas contraseñas incorrectas. Prueba en 5 minutos."],
+    setPassNow: ["Set a password: without it your progress isn't saved to the cloud.", "Задай пароль: без нього прогрес не зберігається в хмару.", "Pon una contraseña: sin ella tu progreso no se guarda en la nube."],
     ok: ["OK", "ОК", "OK"],
-    signHint: ["New name: pick a password and your account is created. Existing name: enter its password.", "Нове імʼя: придумай пароль, і акаунт створиться. Існуюче імʼя: введи його пароль.", "Nombre nuevo: elige una contraseña y se crea tu cuenta. Nombre existente: escribe su contraseña."],
+    signHint: ["New name: pick a password (6+ characters) and your account is created. Existing name: enter its password. After 5 wrong passwords the name is closed for 5 minutes.", "Нове імʼя: придумай пароль (від 6 символів), і акаунт створиться. Існуюче імʼя: введи його пароль. Після 5 неправильних паролів імʼя закривається на 5 хвилин.", "Nombre nuevo: elige una contraseña (6+ caracteres) y se crea tu cuenta. Nombre existente: escribe su contraseña. Tras 5 contraseñas incorrectas el nombre se bloquea 5 minutos."],
     cloudOff: ["No connection to the server. Progress is kept on this device and will sync later.", "Немає звʼязку з сервером. Прогрес зберігається на цьому пристрої і синхронізується пізніше.", "Sin conexión con el servidor. El progreso se guarda en este dispositivo y se sincronizará después."],
     // Раунды: Квиз, Набор, Кандзи, Где
     next: ["Next", "Далі", "Siguiente"],
