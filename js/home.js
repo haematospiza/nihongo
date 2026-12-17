@@ -139,8 +139,10 @@
   $("sqs").addEventListener("mouseout", e => { const el = e.target.closest("[data-d]"); if (el && !el.contains(e.relatedTarget)) tipHide() });
 
   // ===== Прогресс: строка на каждый набор (раскрывается в слова с точками) + строка 漢
+  // Тап по иконке: тема серая и не считается в общем прогрессе (список в LS "progOff"); тап по остальной строке раскрывает слова
+  const offList = () => NH.LS.get("progOff", []), isOff = id => offList().includes(id);
   function setRow(id, ic, name, list, k, n, d) {
-    const row = `<button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button>`;
+    const row = `<div class="psw${isOff(id) ? " off" : ""}"><button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!isOff(id)}" title="${esc(t("progToggle"))}">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button></div>`;
     return row + (openSet === id ? `<div class="wl">${list()}</div>` : "");
   }
   // Ключи как в режимах 活 и 助 (verbs/, particles/): у каждой пары «глагол + форма» и каждого предложения свои точки
@@ -159,7 +161,7 @@
     // Показываем только наборы, которые выбраны или уже встречались (иначе 1800 слов JLPT в прогрессе)
     const S = NH.mem.stats(), seen = w => !!S[w[0]];
     const SETS = NH.SETS.filter(s => st.sets.includes(s.id) || s.words.some(seen));
-    const uniq = new Map(); for (const s of SETS) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
+    const uniq = new Map(); for (const s of SETS) if (!isOff(s.id)) for (const w of s.words) if (!uniq.has(w[0])) uniq.set(w[0], w);
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
@@ -180,7 +182,10 @@
         () => PS.map(w => `<div><span><span class="jp">${esc(w.plain)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known({words: PS}), PS.length, 0) : "");
   }
-  $("prog").addEventListener("click", e => { const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
+  $("prog").addEventListener("click", e => {
+    const o = e.target.closest("[data-off]");
+    if (o) { const id = o.dataset.off, a = offList(); NH.LS.set("progOff", a.includes(id) ? a.filter(x => x !== id) : [...a, id]); progress(); return }
+    const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 
   function paint() {
     pickLabel(); if (!$("menu").hidden) menu();
