@@ -216,3 +216,4 @@ svg.i{width:20px;height:20px}
 .vlist button[aria-selected=true]{color:var(--red);font-weight:600}
 .vlist button[aria-selected=true]::after{content:"✓";margin-left:auto}
 .cdn{font-size:96px;font-weight:700;color:var(--red);text-align:center;line-height:1;padding:56px 0;font-variant-numeric:tabular-nums}
+.chs.kg .ch{min-height:clamp(96px,28vw,140px);font-size:clamp(48px,15vw,72px);font-weight:500;line-height:1}

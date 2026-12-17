@@ -150,6 +150,12 @@
   // ===== Прогресс: строка на каждый набор (раскрывается в слова с точками) + строка 漢
   // Тап по иконке: тема серая и не считается в общем прогрессе (список в LS "progOff"); тап по остальной строке раскрывает слова
   const offList = () => NH.LS.get("progOff", []), isOff = id => offList().includes(id);
+  const openPG = new Set();
+  // Группа выключена, если выключены все её темы; тап по иконке группы выключает / включает их все
+  function groupRow(g, gs, k, n, d) {
+    const id = "g:" + g.id, off = gs.every(s => isOff(s.id)), op = openPG.has(g.id);
+    return `<div class="psw grp${off ? " off" : ""}"><button class="ps" data-g="${esc(g.id)}" data-sets="${esc(gs.map(s => s.id).join(","))}" aria-expanded="${op}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!off}" title="${esc(t("progToggle"))}">${esc(g.ic)}</span><span class="nm">${esc(g.name[st.lang])}</span><span class="br"><i style="width:${n ? k / n * 100 : 0}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button></div>`;
+  }
   function setRow(id, ic, name, list, k, n, d) {
     const row = `<div class="psw${isOff(id) ? " off" : ""}"><button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!isOff(id)}" title="${esc(t("progToggle"))}">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button></div>`;
     return row + (openSet === id ? `<div class="wl">${list()}</div>` : "");
@@ -175,9 +181,17 @@
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
     const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
-    $("prog").innerHTML = SETS.map(s => setRow(s.id, s.ic || "語", s.name[st.lang],
+    const one = s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known(s), s.words.length, NH.trend(s))).join("") +
+        NH.known(s), s.words.length, NH.trend(s));
+    // Наборы по группам, как в меню наборов: строка группы со сводкой, стрелка раскрывает её темы
+    $("prog").innerHTML = GROUPS.map(g => {
+      const gs = SETS.filter(s => g.sets.includes(s.id)); if (!gs.length) return "";
+      if (gs.length === 1) return one(gs[0]);
+      const on = gs.filter(s => !isOff(s.id)), live = on.length ? on : gs, u = new Map(); for (const s of live) for (const w of s.words) u.set(w[0], w);
+      const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = live.reduce((a, s) => a + NH.trend(s), 0);
+      return groupRow(g, gs, k, u.size, d) + (openPG.has(g.id) ? `<div class="pgk">${gs.map(one).join("")}</div>` : "");
+    }).join("") +
       (K.length ? setRow("kanji-read", "漢", t("kanji"),
         () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known({words: K}), K.length, 0) : "") +
@@ -193,7 +207,15 @@
   }
   $("prog").addEventListener("click", e => {
     const o = e.target.closest("[data-off]");
-    if (o) { const id = o.dataset.off, a = offList(); NH.LS.set("progOff", a.includes(id) ? a.filter(x => x !== id) : [...a, id]); progress(); return }
+    if (o) {
+      const id = o.dataset.off, a = offList();
+      if (id.startsWith("g:")) { const ids = o.closest(".ps").dataset.sets.split(","), allOff = ids.every(x => a.includes(x));
+        NH.LS.set("progOff", allOff ? a.filter(x => !ids.includes(x)) : [...new Set([...a, ...ids])]) }
+      else NH.LS.set("progOff", a.includes(id) ? a.filter(x => x !== id) : [...a, id]);
+      progress(); return
+    }
+    const gb = e.target.closest(".ps[data-g]");
+    if (gb) { const g = gb.dataset.g; openPG.has(g) ? openPG.delete(g) : openPG.add(g); progress(); return }
     const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 
   function paint() {

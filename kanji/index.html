@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-105">
+<link rel="stylesheet" href="../css/site.css?v=0.0-107">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -21,16 +21,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-105"></script>
-<script src="../data/words.js?v=0.0-105"></script>
-<script src="../data/kanji.js?v=0.0-105"></script>
-<script src="../js/strings.js?v=0.0-105"></script>
-<script src="../js/core.js?v=0.0-105"></script>
-<script src="../js/memory.js?v=0.0-105"></script>
-<script src="../js/sync.js?v=0.0-105"></script>
-<script src="../js/ui.js?v=0.0-105"></script>
-<script src="../js/round.js?v=0.0-105"></script>
-<script src="../js/romaji.js?v=0.0-105"></script>
+<script src="../config.js?v=0.0-107"></script>
+<script src="../data/words.js?v=0.0-107"></script>
+<script src="../data/kanji.js?v=0.0-107"></script>
+<script src="../js/strings.js?v=0.0-107"></script>
+<script src="../js/core.js?v=0.0-107"></script>
+<script src="../js/memory.js?v=0.0-107"></script>
+<script src="../js/sync.js?v=0.0-107"></script>
+<script src="../js/ui.js?v=0.0-107"></script>
+<script src="../js/round.js?v=0.0-107"></script>
+<script src="../js/romaji.js?v=0.0-107"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -38,7 +38,7 @@
 const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const W = window.KANJI, LOOK = window.KANJI_LOOK;
 const shown = w => w.shown, reads = w => w[3];
-let typing = false;
+let typing = false, dir = "read"; // read: 漢 → чтение, pick: значение → выбрать кандзи
 
 // Ловушки: похожие на вид кандзи, общие кандзи (日曜日 / 月曜日), тот же тип (один знак или слово)
 function distractors(w) {
@@ -94,12 +94,13 @@ const lvRow = () => { const b = base(), o = LV.map(([v, l]) => [v, l + " · " + 
 const pool = () => { const b = base(), f = lvls ? b.filter(w => { const l = lvOf(KEY(w)); return !l || lvls.includes(l) }) : b; return f.length >= 4 ? f : b };
 const R = NH.round({
   mode: "kanji", pool, autoMs: 1200,
-  rows: () => lvRow(),
-  setup(c) { lvls = c.lvl || null },
+  rows: () => [{key: "dir", label: "qDir", opts: [["read", "漢 → あ"], ["pick", NH.FLAG[st.lang] + " → 漢"]], def: "read"}, ...lvRow()],
+  setup(c) { lvls = c.lvl || null; dir = c.dir || "read" },
   preExtra: pre => { if (inPlay().length < 4) pre.querySelector(".prs").insertAdjacentHTML("afterbegin", `<p class="mute pnote">${esc(t("noKanjiSel"))}</p>`) },
   ask(w) {
-    typing = NH.lvl(w) >= 3;
-    if (!typing) {
+    typing = dir === "read" && NH.lvl(w) >= 3;
+    if (dir === "pick") { w.opts = NH.shuffle([w, ...distractors(w).slice(0, 3)]); w.open = false } // похожие на вид, с другим значением
+    else if (!typing) {
       // новое слово: одно ложное чтение, знакомое: два, остальное другие слова
       const f = fakes(w).slice(0, NH.lvl(w) >= 1 ? 2 : 1);
       w.opts = NH.shuffle([w, ...f, ...distractors(w).slice(0, 3 - f.length)]); w.open = false;
@@ -111,6 +112,14 @@ const R = NH.round({
 
 function render() {
   const w = R.cur;
+  if (dir === "pick") {
+    // как в Kanji Go: значение сверху, 4 крупных кандзи плитками
+    const hide = st.think && !w.open;
+    $("card").innerHTML = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(w))}</div>` +
+      (hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs kg" hidden>` : `<div class="chs kg">`) +
+      w.opts.map((o, i) => `<button class="ch jp" data-i="${i}">${esc(shown(o))}</button>`).join("") + `</div>` + (hide ? "" : NH.idk()) + `<div class="ex" id="ex"></div>`;
+    return;
+  }
   let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q kj jp">${esc(shown(w))}</div>` + NH.trLine(mean(w));
   if (typing) h += NH.answerBox(t("kReading"));
   else {
@@ -123,7 +132,8 @@ function render() {
 }
 // После ответа: значение и чтение вслух (до ответа не читаем, иначе подсказка)
 function reveal(ok) {
-  $("ex").textContent = mean(R.cur);
+  if (dir === "pick") $("ex").innerHTML = `<span class="fix"><b class="jp">${esc(shown(R.cur))}</b> <span class="jp">${esc(reads(R.cur).slice(0, 2).join(" · "))}</span>${NH.ro(reads(R.cur)[0])}</span>`;
+  else $("ex").textContent = mean(R.cur);
   $("say").hidden = false; NH.speak(reads(R.cur)[0]);
   R.answer(ok);
 }
@@ -132,7 +142,7 @@ function choose(i) {
   if (!w || typing || (st.think && !w.open) || !R.lock()) return;
   const ok = i >= 0 && w.opts[i] === w; // i = -1: «не знаю»
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  if (R.first()) NH.record(w, ok, {mode: "mc", ms: performance.now() - R.t0, picked: ok || i < 0 || w.opts[i].fake ? null : w.opts[i], shown: w.opts.filter(x => !x.fake)});
+  if (R.first()) NH.record(w, ok, {mode: "mc", dir: dir === "pick" ? "tr" : undefined, ms: performance.now() - R.t0, picked: ok || i < 0 || w.opts[i].fake ? null : w.opts[i], shown: w.opts.filter(x => !x.fake)});
   reveal(ok);
 }
 function check(idk) {
