@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-85">
+<link rel="stylesheet" href="../css/site.css?v=0.0-87">
 </head>
 <body>
 <div class="wrap">
@@ -20,15 +20,15 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-85"></script>
-<script src="../data/words.js?v=0.0-85"></script>
-<script src="../js/strings.js?v=0.0-85"></script>
-<script src="../js/core.js?v=0.0-85"></script>
-<script src="../js/memory.js?v=0.0-85"></script>
-<script src="../js/sync.js?v=0.0-85"></script>
-<script src="../js/ui.js?v=0.0-85"></script>
-<script src="../js/round.js?v=0.0-85"></script>
-<script src="../js/romaji.js?v=0.0-85"></script>
+<script src="../config.js?v=0.0-87"></script>
+<script src="../data/words.js?v=0.0-87"></script>
+<script src="../js/strings.js?v=0.0-87"></script>
+<script src="../js/core.js?v=0.0-87"></script>
+<script src="../js/memory.js?v=0.0-87"></script>
+<script src="../js/sync.js?v=0.0-87"></script>
+<script src="../js/ui.js?v=0.0-87"></script>
+<script src="../js/round.js?v=0.0-87"></script>
+<script src="../js/romaji.js?v=0.0-87"></script>
 <script>
 {
 // Набор (?m=type): видишь значение, пишешь слово. Диктант (?m=dict): слышишь слово, пишешь его.
@@ -52,7 +52,7 @@ const R = NH.round({
 function render() {
   const prompt = mode === "type"
     ? `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button><div class="q tr">${esc(mean(R.cur))}</div>`
-    : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>` + (st.trans ? `<div class="mute tr1">${esc(mean(R.cur))}</div>` : "");
+    : `<button class="ear" id="ear" aria-label="Play again">${SPK}</button>` + NH.trLine(mean(R.cur));
   $("card").innerHTML = prompt + NH.answerBox(t("typeHere"));
   $("in").focus();
 }

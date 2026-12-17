@@ -19,7 +19,9 @@ NH.round = function (o) {
   const R = {cur: null, answered: false, t0: 0};
 
   const bar = () => { $("prog").style.width = (total ? done / total * 100 : 0) + "%" };
-  const labels = () => { $("next").textContent = t("next"); $("fin").innerHTML = esc(t("finish")) + (done ? `<em>${done}</em>` : "") };
+  // «Завершить» есть только в бесконечном раунде: иконка 終 в шапке рядом с ↻, в кружке число ответов
+  const labels = () => { $("next").textContent = t("next"); $("fin").innerHTML = "終" + (done ? `<em>${done}</em>` : ""); $("fin").title = t("finish"); $("fin").setAttribute("aria-label", t("finish")) };
+  const placeFin = () => { const hr = document.querySelector(".top .hr"); if (hr && $("fin").parentNode !== hr) { $("fin").className = "ib fin jp"; hr.prepend($("fin")) } };
   const buttons = on => { $("next").hidden = !on; if (!on) $("fin").hidden = true };
 
   // Экран настроек перед раундом. Длину раунда по умолчанию берём из старой общей настройки
@@ -57,7 +59,7 @@ NH.round = function (o) {
     cfg = s.cfg; if (o.setup) o.setup(cfg);
     queue = q; miss = new Set(get(s.miss)); seen = new Set(get(s.seen)); recent = [];
     done = s.done || 0; total = Math.max(s.total || 0, done + queue.length); size = s.size || total; endless = !!s.endless;
-    $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
+    placeFin(); $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
   }
 
@@ -74,7 +76,7 @@ NH.round = function (o) {
     // только что виденные слова (конец прошлого раунда) в начало нового не ставим
     queue = [...queue.filter(w => !lastShown.includes(w)), ...queue.filter(w => lastShown.includes(w))];
     total = size = queue.length; done = 0; miss = new Set(); seen = new Set(); recent = [];
-    $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
+    placeFin(); $("fin").hidden = !endless; document.querySelector(".bar").style.visibility = endless ? "hidden" : "";
     next();
   };
   // ===== Бэклог ошибок: слова, на которых ты последний раз ошибся (хранится в прогрессе, общий для всех раундов).
@@ -93,7 +95,7 @@ NH.round = function (o) {
     const b = fromBacklog();
     if (b) { const i = queue.indexOf(b); queue.splice(i >= 0 ? i : 0, 1) }
     R.cur = b || queue.shift() || null; R.back = !!b; R.answered = false;
-    $("next").hidden = false; $("next").disabled = true; labels();
+    $("next").hidden = false; $("next").disabled = false; $("next").classList.add("wait"); labels();
     if (!R.cur) { end(); return }
     seen.add(R.cur); recent = [R.cur, ...recent].slice(0, Math.min(4, pool().length - 1)); lastShown = [R.cur, ...lastShown].slice(0, GAP);
     bar(); o.ask(R.cur); R.t0 = performance.now();
@@ -106,10 +108,9 @@ NH.round = function (o) {
   // Ошибка не возвращается в этот раунд принудительно: она уходит в бэклог (см. выше) и в список ошибок в конце
   R.answer = ok => {
     if (!ok) miss.add(R.cur);
-    if ($("idk")) $("idk").hidden = true;
     done++; bar(); labels(); save();
     if (ok && st.auto) timer = setTimeout(next, o.autoMs || 1100);
-    $("next").disabled = false;
+    $("next").disabled = false; $("next").classList.remove("wait");
   };
   R.forgive = () => { miss.delete(R.cur) };
   function end() {
@@ -127,12 +128,17 @@ NH.round = function (o) {
   R.onPre = () => !cfg;
   R.pre = preScreen;
 
-  $("next").onclick = next;
+  // «Дальше» без ответа работает как «Не знаю»: страница показывает правильный ответ (её скрытая кнопка #idk),
+  // а следующее нажатие идёт дальше. Варианты спрятаны («сначала подумай»): сначала открываем их
+  function skip() {
+    if ($("reveal")) $("reveal").click();
+    const b = $("idk"); if (b) b.click();
+  }
+  $("next").onclick = () => { if (R.cur && !R.answered) skip(); else next() };
   $("fin").onclick = end;
-  $("card").before($("fin")); // «Завершить» сверху над карточкой: внизу его легко задеть вместо «Дальше»
   // Enter: дальше, если уже ответил (пока не ответил, Enter отправляет поле ввода)
   document.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.target.closest("select") || $("next").hidden || $("next").disabled) return;
+    if (e.key !== "Enter" || e.target.closest("select") || $("next").hidden || !R.answered) return;
     e.preventDefault(); next();
   });
   window.onRestart = () => R.start();
@@ -143,6 +149,10 @@ NH.round = function (o) {
 
 // Поле ввода ответа: ромадзи на лету превращаются в кану под полем. Общая разметка для Набора и Кандзи.
 // «Не знаю»: показать ответ и засчитать ошибку, без угадывания (угадывание записало бы ложную путаницу)
-NH.idk = () => `<button class="idk" id="idk" type="button">${NH.esc(NH.t("idk"))}</button>`;
+// Невидимая кнопка «не знаю»: её нажимает «Дальше», если ответа ещё нет (страницы слушают клик по #idk)
+NH.idk = () => `<button id="idk" type="button" hidden></button>`;
+// Перевод по настройке «Показывать перевод»: размытая строка, тап открывает. Выключено: перевода нет
+NH.trLine = text => NH.st.trans ? `<button class="trb" type="button" aria-label="${NH.esc(NH.t("trShow"))}"><span>${NH.esc(text)}</span></button>` : "";
+document.addEventListener("click", e => { const b = e.target.closest(".trb"); if (b) { b.classList.add("on"); b.removeAttribute("aria-label") } });
 NH.answerBox = placeholder => `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${NH.esc(placeholder)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${NH.esc(NH.t("answer"))}"><button id="go" aria-label="${NH.esc(NH.t("check"))}" title="${NH.esc(NH.t("check"))}">${NH.ICON.arrow}</button></form>${NH.idk()}<div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
 NH.liveKana = card => card.addEventListener("input", e => { if (e.target.id === "in") document.getElementById("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });

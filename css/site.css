@@ -119,7 +119,10 @@ svg.i{width:20px;height:20px}
 .btn.red{background:var(--red);color:#fff}
 /* «Дальше»: приглушённая, пока не ответил */
 .btn.nx{background:transparent;color:var(--ink);border:1px solid var(--line);transition:background .15s,color .15s,border-color .15s}
-.btn.nx:not(:disabled){background:var(--red);border-color:var(--red);color:#fff}
+.btn.nx:not(:disabled):not(.wait){background:var(--red);border-color:var(--red);color:#fff}
+/* до ответа «Дальше» тихая (нажатие = «не знаю»), после ответа красная */
+.btn.nx.wait{color:var(--mute)}
+.btn.nx.wait:hover{color:var(--ink);border-color:var(--mute)}
 .btn.nx:disabled{color:var(--mute);cursor:default;opacity:.6}
 /* «Завершить» в бесконечном раунде: тихая кнопка-таблетка со счётчиком ответов */
 .fin{display:flex;align-items:center;gap:8px;margin:-4px 0 -6px auto;height:36px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:14px;transition:color .15s,border-color .15s}
@@ -167,6 +170,17 @@ svg.i{width:20px;height:20px}
 .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
 .chips button{height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 20px/1 var(--jp)}
 .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.tr1{margin-top:8px;font-size:16px;text-align:center}
-.tsh{display:block;margin:4px auto 0;height:30px;padding:0 12px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--mute);font-size:13px}
-.tsh:hover{color:var(--ink);border-color:var(--mute)}
+/* Размытый перевод: тап открывает */
+.trb{display:block;margin:6px auto 0;padding:2px 8px;border:0;background:none;color:var(--mute);font-size:15px;cursor:pointer;max-width:100%}
+.trb span{filter:blur(6px);transition:filter .2s;user-select:none}
+.trb.on{cursor:default}
+.trb.on span{filter:none;user-select:text}
+/* 終 в шапке: закончить бесконечный раунд */
+.ib.fin{position:relative;font-size:17px;font-weight:700;color:var(--red)}
+.ib.fin em{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:600 10.5px/18px system-ui,sans-serif;font-style:normal}
+/* Плитки выбора на экране перед игрой */
+.tiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;width:100%}
+.tiles button{min-height:62px;padding:6px 4px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px/1.15 var(--jp);transition:border-color .15s,background .15s,color .15s}
+.tiles button.sm{font-size:15px;font-weight:600}
+.tiles button:hover{border-color:var(--mute)}
+.tiles button[aria-pressed=true]{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 13%,var(--bg));color:var(--red)}

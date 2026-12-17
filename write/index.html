@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing · 日本語</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-title" content="日本語">
+<link rel="stylesheet" href="../css/site.css?v=0.0-87">
+<style>
+.wp{font-size:20px;font-weight:600}
+.wr{font-size:16px;color:var(--mute);margin-top:2px}
+.board{display:block;width:min(100%,340px);aspect-ratio:1;margin:14px auto 0;background:var(--bg);border:1px solid var(--line);border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board .grid{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 2}
+.board path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board .ghost path{stroke:color-mix(in srgb,var(--mute) 22%,transparent);stroke-width:7}
+.board .done path{stroke:var(--ink);stroke-width:5}
+.board .done path.miss{stroke:var(--red)}
+.board .ink{stroke:var(--ink);stroke-width:5}
+.board .hint{stroke:var(--red);stroke-width:5;opacity:.85}
+.board .s0{fill:var(--ok)}
+.board .s1{fill:var(--red)}
+.board.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sc{font-size:13px;color:var(--mute);margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="top"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="card" id="card"></div>
+<button class="btn nx" id="next" disabled></button>
+<button class="fin" id="fin" hidden></button>
+</div>
+<script src="../config.js?v=0.0-87"></script>
+<script src="../data/words.js?v=0.0-87"></script>
+<script src="../data/strokes.js?v=0.0-87"></script>
+<script src="../js/strings.js?v=0.0-87"></script>
+<script src="../js/core.js?v=0.0-87"></script>
+<script src="../js/memory.js?v=0.0-87"></script>
+<script src="../js/sync.js?v=0.0-87"></script>
+<script src="../js/ui.js?v=0.0-87"></script>
+<script src="../js/round.js?v=0.0-87"></script>
+<script>
+{
+// 筆: пишешь кандзи пальцем по порядку черт. Сверху значение и чтение.
+// «Обводка»: бледный силуэт и точки начала (зелёная) и конца (красная) текущей черты. «По памяти»: пустая клетка.
+// Черта засчитана, если похожа на нужную и идёт в ту же сторону. Не та: клетка трясётся;
+// после второй ошибки на черте показываем её, после третьей рисуем сами. Одна промашка на черте прощается,
+// слово не засчитано, если хоть одной черте понадобилась подсказка.
+const {t, esc, st} = NH, $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg", N = 24;
+const ITEMS = window.STROKES.map(x => Object.assign(["筆:" + x.k, {en: x.en, uk: x.uk}, x.r], x));
+let groups = ["num", "ten"], how = "trace";
+
+const R = NH.round({
+  mode: "write", pool: () => ITEMS.filter(w => groups.includes(w.g)),
+  rows: () => [
+    {key: "groups", label: "wKanji", multi: true, cols: 3, opts: [["num", "一〜十"], ["big", "百千万"], ["ten", "日月火"]], def: ["num", "ten"]},
+    {key: "how", label: "qDir", opts: [["trace", t("wTrace")], ["memory", t("wMemory")]], def: "trace"}
+  ],
+  setup(c) { groups = c.groups; how = c.how },
+  ask(w) { w.i = 0; w.miss = 0; w.fails = 0; w.bad = []; render() },
+  item: w => `<span class="jp">${esc(w.k)}</span> <span class="mute">${esc(w.r)} · ${esc(NH.mean(w))}</span>`
+});
+
+// точки черты по длине пути (браузер считает сам)
+let probe;
+function samples(d) {
+  probe.setAttribute("d", d);
+  const L = probe.getTotalLength();
+  return Array.from({length: N}, (_, i) => { const p = probe.getPointAtLength(L * i / (N - 1)); return [p.x, p.y] });
+}
+function resample(pts) {
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), L = seg.reduce((a, b) => a + b, 0);
+  if (L < 1) return Array(N).fill(pts[0]);
+  const out = []; let j = 0, acc = 0;
+  for (let i = 0; i < N; i++) {
+    const want = L * i / (N - 1);
+    while (j < seg.length - 1 && acc + seg[j] < want) acc += seg[j++];
+    const f = seg[j] ? Math.min(1, (want - acc) / seg[j]) : 0, a = pts[j], b = pts[j + 1] || a;
+    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+  }
+  return out;
+}
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// похожа ли нарисованная черта на нужную: средняя близость, начало и конец на своих местах
+function matches(user, want) {
+  const u = resample(user), mean = u.reduce((s, p, i) => s + dist(p, want[i]), 0) / N;
+  return mean < 15 && dist(u[0], want[0]) < 22 && dist(u[N - 1], want[N - 1]) < 22;
+}
+
+function render() {
+  const w = R.cur;
+  $("card").innerHTML = `<div class="wp">${esc(NH.mean(w))}</div><div class="wr jp">${esc(w.r)}</div>
+    <svg class="board" id="bd" viewBox="0 0 109 109" aria-label="${esc(t("write"))}">
+      <line class="grid" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="grid" x1="0" y1="54.5" x2="109" y2="54.5"/>
+      <g class="ghost">${how === "trace" ? w.s.map(d => `<path d="${d}"/>`).join("") : ""}</g>
+      <g class="done" id="done"></g><path class="hint" id="hint" d=""/><g id="dots"></g><path class="ink" id="ink" d=""/>
+      <path id="probe" d="" style="display:none"/>
+    </svg><div class="sc" id="sc"></div>${NH.idk()}`;
+  probe = $("probe");
+  w.want = w.want || w.s.map(samples);
+  drawState();
+}
+// готовые черты, точки текущей (в «обводке») и счёт
+function drawState() {
+  const w = R.cur;
+  $("done").innerHTML = w.s.slice(0, w.i).map((d, k) => `<path d="${d}" class="${w.bad.includes(k) ? "miss" : ""}"/>`).join("");
+  const p = w.want[w.i];
+  $("dots").innerHTML = how === "trace" && p ? `<circle class="s0" cx="${p[0][0]}" cy="${p[0][1]}" r="3.6"/><circle class="s1" cx="${p[N - 1][0]}" cy="${p[N - 1][1]}" r="3.6"/>` : "";
+  $("sc").textContent = w.i < w.s.length ? `${w.i} / ${w.s.length}` : "";
+}
+function showHint(d) {
+  const h = $("hint"); h.setAttribute("d", d);
+  const L = h.getTotalLength(); h.style.transition = "none"; h.style.strokeDasharray = L; h.style.strokeDashoffset = L;
+  h.getBoundingClientRect(); h.style.transition = "stroke-dashoffset .6s ease"; h.style.strokeDashoffset = 0;
+  setTimeout(() => h.setAttribute("d", ""), 1100);
+}
+function accept(missed) {
+  const w = R.cur;
+  if (missed) w.bad.push(w.i);
+  w.i++; w.fails = 0; drawState();
+  if (w.i >= w.s.length) finish(w.miss === 0);
+}
+function finish(ok) {
+  const w = R.cur;
+  if (!R.lock()) return;
+  $("dots").innerHTML = "";
+  // время делим на число черт: медленным считается больше ~7 секунд на черту
+  if (R.first()) NH.record(w, ok, {mode: "type", ms: (performance.now() - R.t0) / Math.max(1, w.s.length / 3)});
+  NH.speak(w.r.split(" · ")[0]);
+  R.answer(ok);
+}
+
+// рисование: точки пальца в координатах клетки
+let pts = null;
+const at = (svg, e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y] };
+$("card").addEventListener("pointerdown", e => {
+  const svg = e.target.closest("#bd"); if (!svg || !R.cur || R.answered) return;
+  e.preventDefault(); svg.setPointerCapture(e.pointerId); pts = [at(svg, e)];
+});
+$("card").addEventListener("pointermove", e => {
+  if (!pts) return; const svg = $("bd"); pts.push(at(svg, e));
+  $("ink").setAttribute("d", "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"));
+});
+function up() {
+  if (!pts) return; const w = R.cur, user = pts; pts = null; $("ink").setAttribute("d", "");
+  if (!w || R.answered || user.length < 2 && w.s.length) { if (user.length < 2) return }
+  if (matches(user.length > 1 ? user : [user[0], user[0]], w.want[w.i])) return accept(false);
+  w.fails++;
+  const b = $("bd"); b.classList.remove("shake"); b.getBoundingClientRect(); b.classList.add("shake");
+  if (w.fails === 2) { showHint(w.s[w.i]); w.miss++ } // понадобилась подсказка: слово уже не верно
+  if (w.fails >= 3) accept(true);
+}
+$("card").addEventListener("pointerup", up);
+$("card").addEventListener("pointercancel", () => { pts = null; $("ink") && $("ink").setAttribute("d", "") });
+
+// «Дальше» без ответа: дорисовываем оставшиеся черты, слово не засчитано
+$("card").addEventListener("click", e => {
+  if (!e.target.closest("#idk") || !R.cur || R.answered) return;
+  const w = R.cur; while (w.i < w.s.length) { w.bad.push(w.i); w.i++ } w.miss++; drawState(); finish(false);
+});
+NH.header($("top"), "write", true);
+window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur) render(); else R.end() };
+R.labels(); R.pre();
+}
+</script>
+<script>
+// Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
+window.NH || (function () {
+  try { if (!sessionStorage.getItem("nh-reloaded")) { sessionStorage.setItem("nh-reloaded", "1"); return location.reload() } sessionStorage.removeItem("nh-reloaded") } catch (e) {}
+  document.body.insertAdjacentHTML("afterbegin", '<div class="wrap" style="text-align:center;padding-top:30vh"><p style="color:#a59c8e">No connection</p><a class="btn red" href="" style="max-width:220px;margin:12px auto">Reload</a></div>');
+})();
+</script>
+</body>
+</html>

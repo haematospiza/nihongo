@@ -4,8 +4,8 @@
 const CACHE = "nihongo";
 
 // Сразу при установке кладём все страницы и файлы, чтобы без сети открывался и режим, где ещё не был
-const PAGES = ["./", "quiz/", "kana/", "type/", "kanji/", "numbers/", "match/", "blitz/", "survival/", "where/", "verbs/", "particles/"];
-const FILES = ["config.js", "manifest.webmanifest", "img/icon.svg", "img/apple-touch-icon.png", "css/site.css", "data/words.js", "data/kanji.js", "data/kana.js", "data/grammar.js",
+const PAGES = ["./", "quiz/", "kana/", "type/", "kanji/", "numbers/", "match/", "blitz/", "survival/", "where/", "verbs/", "particles/", "write/"];
+const FILES = ["config.js", "manifest.webmanifest", "img/icon.svg", "img/apple-touch-icon.png", "css/site.css", "data/words.js", "data/kanji.js", "data/kana.js", "data/grammar.js", "data/strokes.js",
   ...["strings", "core", "memory", "sync", "ui", "round", "arcade", "home", "romaji"].map(f => "js/" + f + ".js")];
 // Каждая версия сайта регистрирует sw.js?v=… заново (см. core.js), поэтому установка проходит при каждом обновлении
 // и перекладывает все файлы свежими, мимо HTTP-кэша. Без сети тогда открывается любая страница новой версии.

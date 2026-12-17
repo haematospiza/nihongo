@@ -10,12 +10,11 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-85">
+<link rel="stylesheet" href="../css/site.css?v=0.0-87">
 <style>
 .q.vb{font-size:clamp(44px,14vw,64px);font-weight:600}
 .vf{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;background:var(--red);color:#fff;font-weight:600;font-size:16px}
 .ch.jp{font-size:17px;white-space:nowrap;padding:6px 4px}
-#card .chips{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rule{font-size:15px;color:var(--mute)}
 </style>
 </head>
@@ -27,16 +26,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-85"></script>
-<script src="../data/words.js?v=0.0-85"></script>
-<script src="../data/grammar.js?v=0.0-85"></script>
-<script src="../js/strings.js?v=0.0-85"></script>
-<script src="../js/core.js?v=0.0-85"></script>
-<script src="../js/memory.js?v=0.0-85"></script>
-<script src="../js/sync.js?v=0.0-85"></script>
-<script src="../js/ui.js?v=0.0-85"></script>
-<script src="../js/round.js?v=0.0-85"></script>
-<script src="../js/romaji.js?v=0.0-85"></script>
+<script src="../config.js?v=0.0-87"></script>
+<script src="../data/words.js?v=0.0-87"></script>
+<script src="../data/grammar.js?v=0.0-87"></script>
+<script src="../js/strings.js?v=0.0-87"></script>
+<script src="../js/core.js?v=0.0-87"></script>
+<script src="../js/memory.js?v=0.0-87"></script>
+<script src="../js/sync.js?v=0.0-87"></script>
+<script src="../js/ui.js?v=0.0-87"></script>
+<script src="../js/round.js?v=0.0-87"></script>
+<script src="../js/romaji.js?v=0.0-87"></script>
 <script>
 {
 // 活: глагол в словарной форме + нужная форма (ます / ません / ました / ませんでした). Выбрать из 4 или написать.
@@ -71,7 +70,7 @@ function options(w) {
 const R = NH.round({
   mode: "verbs", pool,
   rows: () => [
-    {key: "forms", label: "vForms", multi: true, opts: FORMS.map(f => [f[0], f[1]]), def: FORMS.map(f => f[0])},
+    {key: "forms", label: "vForms", multi: true, cols: 2, opts: FORMS.map(f => [f[0], f[1]]), def: FORMS.map(f => f[0])},
     {key: "how", label: "vHow", opts: [["mc", t("vPick")], ["type", t("vType")]], def: "mc"}
   ],
   setup(c) { forms = c.forms; how = c.how },
@@ -82,7 +81,7 @@ const R = NH.round({
 function render() {
   const w = R.cur;
   let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button>
-    <div class="q vb jp">${esc(w.verb)}</div>${st.trans ? `<div class="mute">${esc(NH.mean(w))}</div>` : ""}<div class="vf">${esc(t(LABEL[w.form]))}</div>`;
+    <div class="q vb jp">${esc(w.verb)}</div>${NH.trLine(NH.mean(w))}<div class="vf">${esc(t(LABEL[w.form]))}</div>`;
   if (how === "type") h += NH.answerBox(t("typeHere"));
   else {
     const hide = st.think && !w.open;

@@ -66,7 +66,7 @@ with sync_playwright() as p:
     o = out["quiz"] = {}
     pg.goto(B + "quiz/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(200)
     o["title"] = pg.inner_text("#ttl"); o["pre"] = pg.inner_text("#card"); go(pg)
-    o["opts"] = pg.locator(".ch").count(); o["next_disabled"] = pg.is_disabled("#next"); o["fin_hidden"] = pg.is_hidden("#fin")
+    o["opts"] = pg.locator(".ch").count(); o["next_wait"] = pg.evaluate("document.getElementById('next').classList.contains('wait')"); o["fin_hidden"] = pg.is_hidden("#fin")
     o["said_start"] = len(pg.evaluate("__said"))
     shot(pg, "quiz")
     n = 0

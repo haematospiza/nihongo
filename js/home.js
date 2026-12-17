@@ -1,7 +1,7 @@
 // 日本語 · главная: вход, выбор наборов и редактор слов, плитки режимов, прогресс.
 (function () {
   const {t, esc, mean, st} = NH, $ = id => document.getElementById(id);
-  const GAMES = [["quiz", "問", "quiz/"], ["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
+  const GAMES = [["quiz", "問", "quiz/"], ["match", "対", "match/"], ["blitz", "速", "blitz/"], ["survival", "命", "survival/"], ["type", "書", "type/?m=type"], ["dict", "聞", "type/?m=dict"], ["where", "猫", "where/"], ["kanji", "漢", "kanji/"], ["write", "筆", "write/"], ["nums", "数", "numbers/"], ["kana", "あ", "kana/"], ["verbs", "活", "verbs/"], ["parts", "助", "particles/"]];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
   let openSet = null;
 
