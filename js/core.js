@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-107";
+  const VERSION = "0.0-113";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -114,19 +114,32 @@
   // iPhone (Safari) пускает речь только если первая фраза прозвучала прямо по нажатию пользователя.
   // Поэтому при первом касании говорим пустую тихую фразу: дальше речь разрешена и по таймеру.
   const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // iPhone после блокировки экрана или возврата во вкладку часто «залипает»: речь висит на паузе или очередь занята,
+  // и дальше не звучит ничего. Поэтому: каждый раз при возвращении на страницу чистим очередь и заново ждём касания,
+  // перед каждой фразой снимаем паузу, а если фраза не началась за 1.2 с, сбрасываем движок и говорим её ещё раз.
+  let unlocked = false;
+  const unlock = () => {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u) } catch (e) {}
+    unlocked = true; pickVoice(); removeEventListener("pointerdown", unlock, true); removeEventListener("keydown", unlock, true);
+  };
+  const arm = () => { if (!canSpeak) return; unlocked = false; addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true) };
   if (canSpeak) {
-    const unlock = () => {
-      try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u) } catch (e) {}
-      pickVoice(); removeEventListener("pointerdown", unlock, true); removeEventListener("keydown", unlock, true);
-    };
-    addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
+    arm();
+    addEventListener("pageshow", e => { if (e.persisted) { try { speechSynthesis.cancel() } catch (x) {} arm() } });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { try { speechSynthesis.cancel() } catch (x) {} arm() } });
   }
-  function utter(s, slow) {
+  function utter(s, slow, retry) {
     try {
       // iPhone: cancel прямо перед speak иногда глотает фразу, поэтому отменяем только если что-то звучит
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      if (speechSynthesis.paused) speechSynthesis.resume();
       const u = new SpeechSynthesisUtterance(s); u.lang = "ja-JP"; if (voice) u.voice = voice; u.rate = st.slow || slow ? .5 : .9;
+      let started = false; u.onstart = () => { started = true };
+      // выбранный голос пропал из телефона (например, удалили улучшенный): говорим голосом по умолчанию
+      u.onerror = e => { u.done = true; if (!started && !retry && e.error !== "interrupted" && e.error !== "canceled") { voice = null; utter(s, slow, true) } };
       speechSynthesis.speak(u);
+      if (!retry) setTimeout(() => { if (!started && !u.done) { try { speechSynthesis.cancel(); speechSynthesis.resume() } catch (x) {} utter(s, slow, true) } }, 1500);
+      u.onend = () => { u.done = true };
     } catch (e) {}
   }
   // force: даже если звук выключен (кнопка «прослушать»); slow: эту фразу медленно
@@ -147,7 +160,7 @@
     if (document.getElementById("ver")) return;
     const v = document.createElement("div"); v.id = "ver"; v.textContent = "v" + VERSION; document.body.appendChild(v);
   };
-  const tag = opts => st.debug && opts && opts.scenario ? `<div class="dbg">${opts.scenario}</div>` : "";
+  const tag = () => ""; // подпись сценария ловушек (soft, mirror…) была для отладки, пользователю не нужна
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
 
   // Сайт хранит свои файлы на устройстве (sw.js в корне): открывается при плохой связи и без интернета

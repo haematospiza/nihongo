@@ -33,7 +33,9 @@ self.addEventListener("fetch", e => {
     const fixed = V && url.searchParams.get("v") === V;
     if (fixed) { const hit = await cache.match(req.url); if (hit) return hit } // файл этой версии уже есть: без сети
     try {
-      const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 4000))]);
+      // страницы всегда сверяем с сервером (no-cache: если не менялась, ответ 304 и почти ничего не качаем).
+      // Без этого телефон до 10 минут показывал старую страницу из HTTP-кэша GitHub Pages и не видел новую версию.
+      const res = await Promise.race([fetch(fixed ? req : req.url, fixed ? undefined : {cache: "no-cache", credentials: "same-origin"}), new Promise((_, no) => setTimeout(no, 4000))]);
       if (res.ok) cache.put(fixed ? req.url : plain(req.url), res.clone());
       return res;
     } catch (err) {

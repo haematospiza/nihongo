@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-107">
+<link rel="stylesheet" href="../css/site.css?v=0.0-113">
 </head>
 <body>
 <div class="wrap">
@@ -20,14 +20,14 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-107"></script>
-<script src="../data/words.js?v=0.0-107"></script>
-<script src="../js/strings.js?v=0.0-107"></script>
-<script src="../js/core.js?v=0.0-107"></script>
-<script src="../js/memory.js?v=0.0-107"></script>
-<script src="../js/sync.js?v=0.0-107"></script>
-<script src="../js/ui.js?v=0.0-107"></script>
-<script src="../js/round.js?v=0.0-107"></script>
+<script src="../config.js?v=0.0-113"></script>
+<script src="../data/words.js?v=0.0-113"></script>
+<script src="../js/strings.js?v=0.0-113"></script>
+<script src="../js/core.js?v=0.0-113"></script>
+<script src="../js/memory.js?v=0.0-113"></script>
+<script src="../js/sync.js?v=0.0-113"></script>
+<script src="../js/ui.js?v=0.0-113"></script>
+<script src="../js/round.js?v=0.0-113"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
@@ -60,8 +60,11 @@ function answer(i) {
   if (!w || (st.think && !w.open) || !R.lock()) return;
   const ok = i >= 0 && w.opts[i] === w; // i = -1: «не знаю»
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  // ошибся: правильный ответ крупно, с ромадзи и переводом, чтобы успел отложиться
-  $("ex").innerHTML = ok ? esc(w[2] || "") : `<span class="fix"><b class="jp">${esc(w[0])}</b>${NH.ro(w[0])} <span>${esc(mean(w))}</span></span>` + (w[2] ? `<div>${esc(w[2])}</div>` : "");
+  // Ошибся. Правильная пара и так видна (вопрос + зелёная кнопка), поэтому показываем то, чего на экране нет:
+  // что значит слово, которое ты выбрал (そこ = there, near you). На слух вопроса не видно: там показываем правильное слово.
+  const pair = x => `<span class="fix"><b class="jp">${esc(x[0])}</b>${NH.ro(x[0])} <span>${esc(mean(x))}</span></span>`;
+  const p = i >= 0 ? w.opts[i] : null;
+  $("ex").innerHTML = ok ? esc(w[2] || "") : (mode === "ear" ? pair(w) + (w[2] ? `<div>${esc(w[2])}</div>` : "") : p && p !== w ? pair(p) : esc(w[2] || "")); // форма (みます) у правильного слова: рядом с чужим словом путала бы
   $("say").hidden = false;
   if (!(ok && !st.rep && heard())) NH.say(w);
   if (R.first()) NH.record(w, ok, {mode: "mc", dir: mode, ms: performance.now() - R.t0, picked: ok || i < 0 ? null : w.opts[i], shown: w.opts});

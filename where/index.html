@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-107">
+<link rel="stylesheet" href="../css/site.css?v=0.0-113">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -31,20 +31,20 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=0.0-107"></script>
-<script src="../data/words.js?v=0.0-107"></script>
-<script src="../js/strings.js?v=0.0-107"></script>
-<script src="../js/core.js?v=0.0-107"></script>
-<script src="../js/memory.js?v=0.0-107"></script>
-<script src="../js/sync.js?v=0.0-107"></script>
-<script src="../js/ui.js?v=0.0-107"></script>
+<script src="../config.js?v=0.0-113"></script>
+<script src="../data/words.js?v=0.0-113"></script>
+<script src="../js/strings.js?v=0.0-113"></script>
+<script src="../js/core.js?v=0.0-113"></script>
+<script src="../js/memory.js?v=0.0-113"></script>
+<script src="../js/sync.js?v=0.0-113"></script>
+<script src="../js/ui.js?v=0.0-113"></script>
 <script>
 {
 // Где кошка? Картинка с кошкой и предметом, выбери слово места. 10 вопросов.
 const {t, esc, shuffle} = NH, $ = id => document.getElementById(id);
 // Слова места берём из набора от препода, чтобы прогресс шёл в те же слова
 const SRC = NH.SETS.find(s => s.id === "new10").words;
-const W = ["うえ", "した", "まえ", "うしろ", "となり", "なか"].map(k => SRC.find(w => w[0] === k));
+const W = ["うえ", "した", "まえ", "うしろ", "となり", "なか", "あいだ", "ひだり", "みぎ", "ちかく"].map(k => SRC.find(w => w[0] === k));
 
 // Кошка: (x, y) — середина нижнего края, s — масштаб
 function cat(x, y, s) {
@@ -66,9 +66,17 @@ const SCENES = {
   "まえ":   {obj: "テレビ", svg: () => tv + cat(150, 206, 1.15)},
   "うしろ": {obj: "テレビ", svg: () => cat(170, 98, 1.1) + tv},
   "となり": {obj: "テレビ", svg: () => tv + cat(245, 190, 1)},
+  // ひだり / みぎ: как видит смотрящий на картинку
+  "ひだり": {obj: "テレビ", svg: () => tv + cat(55, 190, 1)},
+  "みぎ":   {obj: "テレビ", svg: () => tv + cat(245, 190, 1)},
+  // ちかく: рядом, но не вплотную
+  "ちかく": {obj: "テレビ", svg: () => tv + cat(272, 190, .8)},
+  // あいだ: телевизор слева, коробка справа, кошка посередине
+  "あいだ": {obj: "テレビ", sent: "ねこは テレビと はこの あいだに います", svg: () => `<g transform="translate(-62 0)">${tv}</g><rect class="obj" x="200" y="120" width="84" height="70" rx="4"/>` + cat(163, 190, .8)},
   // なか: кошка в коробке, видна голова
   "なか":   {obj: "はこ", svg: () => `<rect class="obj" x="90" y="110" width="120" height="80" rx="4" style="fill:none"/>` + cat(150, 152, 1) + `<path class="obj" d="M90 130 L210 130 L210 190 L90 190 Z"/><path class="obj" d="M90 130 L72 112 M210 130 L228 112"/>`}
 };
+const CLASH = {"となり": ["みぎ", "ひだり", "ちかく"], "みぎ": ["となり", "ちかく"], "ひだり": ["となり", "ちかく"], "ちかく": ["となり", "みぎ", "ひだり"], "あいだ": ["となり", "ちかく"]};
 const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-label="${esc(k)}">${ground}${SCENES[k].svg()}</svg>`;
 
 let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false, timer = null;
@@ -77,7 +85,9 @@ function ask() {
   clearTimeout(timer); answered = false; $("next").hidden = false; $("next").disabled = false; $("next").classList.add("wait");
   if (i >= order.length) { end(); return }
   cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
-  opts = shuffle([cur, ...NH.distractors(cur, W).filter(x => W.includes(x)).concat(shuffle(W.filter(w => w !== cur))).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3)]);
+  // кошка справа от телевизора это и となり, и みぎ, и ちかく: такие слова не ставим вместе с правильным, иначе два верных ответа
+  const W2 = W.filter(w => !(CLASH[cur[0]] || []).includes(w[0]));
+  opts = shuffle([cur, ...NH.distractors(cur, W2).filter(x => W2.includes(x)).concat(shuffle(W2.filter(w => w !== cur))).filter((x, k, a) => a.indexOf(x) === k).slice(0, 3)]);
   shown = false; render();
   t0 = performance.now();
 }
@@ -89,7 +99,7 @@ function answer(j) {
   if (answered || (NH.st.think && !shown)) return; answered = true;
   const ok = j >= 0 && opts[j] === cur; // j = -1: «Дальше» без ответа, показываем верный
   document.querySelectorAll(".ch").forEach((b, k) => { if (opts[k] === cur) b.classList.add("ok"); else if (k === j) b.classList.add("bad") });
-  const sc = SCENES[cur[0]], sent = `ねこは ${sc.obj}の ${cur[0]}に います`;
+  const sc = SCENES[cur[0]], sent = sc.sent || `ねこは ${sc.obj}の ${cur[0]}に います`;
   $("sent").textContent = sent; NH.speak(sent);
   NH.record(cur, ok, {mode: "mc", ms: performance.now() - t0, picked: ok ? null : opts[j], shown: opts}); if (ok) score++; $("score").textContent = score;
   i++; $("next").classList.remove("wait");
