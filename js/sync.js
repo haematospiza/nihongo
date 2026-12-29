@@ -31,7 +31,7 @@
 
   // ===== Свои наборы (mysets.js). Сверяем только на главной: там они видны и правятся, остальные страницы берут с устройства.
   // cloud: ok, off (нет связи или база ещё без этой функции: наборы только на устройстве)
-  const HOME = !!document.getElementById("menu");
+  const HOME = !!document.getElementById("sqs");
   async function syncSets() {
     if (!HOME || st.acct !== "ok") return;
     try {

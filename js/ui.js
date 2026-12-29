@@ -86,7 +86,9 @@
   // Страница может задать window.onRestart, onSettings, onLang.
   // Иконки режимов (как плитки на главной): крупно на экране перед игрой
   const MODE_IC = {quiz: "問", match: "対", arcade: "速", blitz: "速", survival: "命", type: "書", dict: "聞", where: "猫", kanji: "漢", write: "筆", nums: "数", kana: "あ", verbs: "活", parts: "助"};
-  let page = "";
+  let page = "", picker = null;
+  // Режимы, которые берут слова или кандзи из выбранных наборов: у них на экране старта есть селектор
+  const USES_SETS = ["quiz", "match", "arcade", "blitz", "survival", "type", "dict", "kanji", "write"];
   const LANG_NAME = {en: "English", uk: "Українська", es: "Español"};
   function header(el, titleKey, back) {
     page = titleKey;
@@ -95,12 +97,19 @@
       <div class="hr">${back ? `<button class="ib" id="rst">${ICON.restart}</button>` : ""}<button class="ib" id="cfg" aria-haspopup="true">${ICON.sliders}</button><button class="ib" id="snd"></button><div class="ld"><button class="ib lb" id="lang" aria-haspopup="true" aria-expanded="false" aria-label="Language"></button><div class="lm" id="lm" role="menu" hidden></div></div></div>`;
     const $ = s => el.querySelector(s);
     settings($("#cfg"));
+    // Экран старта продолжает главную: 日本語 и селектор на тех же местах. Во время игры спрятаны (.prehead в site.css)
+    if (back) {
+      el.insertAdjacentHTML("afterend", `<div class="prehead"><div class="hero">日本語</div>${USES_SETS.includes(titleKey) ? `<div id="dd"></div>` : ""}</div>`);
+      // страница собрала слова при загрузке: сменили наборы, перечитываем её (настройки игры остаются открытыми, если были)
+      if (USES_SETS.includes(titleKey)) picker = NH.setPicker(document.getElementById("dd"), {onChange: () => { keepSettings(); location.reload() }});
+    }
     const paint = () => {
       document.documentElement.lang = st.lang;
       $("#ttl").textContent = titleKey ? t(titleKey) : "";
       if (titleKey && T.en[titleKey + "D"]) info($("#ttl"), titleKey + "D");
       $("#lang").innerHTML = `<span class="fl">${NH.FLAG[st.lang]}</span>`; $("#lang").title = LANG_NAME[st.lang]; // в шапке только флаг
       $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" aria-label="${LANG_NAME[l]}" title="${LANG_NAME[l]}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span></button>`).join(""); // только флаги
+      if (picker) picker.repaint();
       const s = $("#snd"); s.innerHTML = st.sound ? ICON.speaker : ICON.mute; s.classList.toggle("off", !st.sound);
       s.title = t(st.sound ? "son" : "soff"); s.setAttribute("aria-label", s.title);
       const r = $("#rst"); if (r) { r.title = t("restart"); r.setAttribute("aria-label", r.title) }

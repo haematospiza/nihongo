@@ -8,7 +8,7 @@
     ["secGrammar", [["verbs", "活", "verbs/"], ["parts", "助", "particles/"], ["where", "猫", "where/"]]]
   ];
   const dots = l => { l = Math.max(0, l); return `<span class="d ${l >= 3 ? "k" : ""}" title="${esc(t("lvl"))} ${l}/5">${"●".repeat(l)}${"○".repeat(5 - l)}</span>` };
-  let openSet = null, openS = null;
+  let openSet = null;
 
   // ===== Вход: кнопка с именем справа сверху (не вошёл: «Log in»), под шапкой полоска с полями
   function nameChip() {
@@ -52,67 +52,8 @@
   document.addEventListener("click", closePw);
   document.addEventListener("nh-sync", () => { nameChip(); progress(); if (["locked", "wait", "open"].includes(st.acct)) openPw() });
 
-  // ===== Наборы: выпадающий список с галочками, больше двух выбрано: просто «N наборов»
-  function pickLabel() {
-    const names = [...(st.sets.includes(NH.MISTAKES) ? [t("mistakes")] : []), ...NH.SETS.filter(s => st.sets.includes(s.id)).map(s => s.name[st.lang])], n = names.length;
-    const lab = n <= 2 ? names.join(", ") : t(n === NH.SETS.length ? "allSets" : "nSets").replace("{n}", n).replace(/\{(\S+?)\|(\S+?)\|(\S+?)\}/, (_, a, b, c) => NH.plural(n, a, b, c));
-    $("pick").innerHTML = `<div class="ic">語</div><span>${esc(lab)}</span><em>${NH.words().length}</em>`;
-  }
-  // Группы наборов (SET_GROUPS в words.js): сверху «Все», у группы своя галочка (вкл / частично / выкл)
-  // и стрелка, которая раскрывает её наборы. Раскрытые группы помним до перезагрузки.
-  const GROUPS = (() => {
-    const G = (window.SET_GROUPS || []).map(g => ({...g, sets: g.sets.filter(id => NH.SETS.some(s => s.id === id))}));
-    const rest = NH.SETS.filter(s => !G.some(g => g.sets.includes(s.id))).map(s => s.id);
-    if (rest.length) G.push({id: "other", ic: "他", name: {en: "Other", uk: "Інше", es: "Otros"}, sets: rest});
-    return G.filter(g => g.sets.length);
-  })();
-  const openG = new Set();
-  const state = ids => { const k = ids.filter(id => st.sets.includes(id)).length; return k === 0 ? "" : k === ids.length ? "on" : "part" };
-  const count = ids => new Set(NH.SETS.filter(s => ids.includes(s.id)).flatMap(s => s.words.map(w => w[0]))).size; // без повторов, как в игре
-  function menu() {
-    const all = NH.SETS.map(s => s.id);
-    // Набор: стрелка справа раскрывает его слова, каждое можно выключить (выключенные не попадают ни в один режим)
-    const offN = s => s.words.filter(w => NH.isOff(s.id, w)).length;
-    const setRowH = s => { const on = st.sets.includes(s.id), op = openS === s.id, off = offN(s);
-      return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${off ? (s.words.length - off) + " / " : ""}${s.words.length}</span><button class="chev ${op ? "open" : ""}" data-oset="${esc(s.id)}" aria-label="${esc(t("edit"))}" aria-expanded="${op}"></button></div>` +
-        (op ? (s.mine ? `<button class="edit in" data-my="${esc(s.id)}">${esc(t("myEdit"))}</button>` : "") + s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
-    $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
-      (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
-        return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
-      GROUPS.map(g => {
-        const st8 = state(g.sets), open = openG.has(g.id);
-        return `<div class="row grp ${st8}" role="menuitemcheckbox" aria-checked="${st8 === "on" ? "true" : st8 === "part" ? "mixed" : "false"}" tabindex="0" data-g="${esc(g.id)}"><span class="box"></span><span class="sic">${esc(g.ic)}</span>${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
-          (open ? NH.SETS.filter(s => g.sets.includes(s.id)).map(setRowH).join("") : "");
-      }).join("") +
-      `<button class="edit" data-my=""><span class="sic">＋</span>${esc(t("myNew"))}</button>`;
-  }
-  function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
-  function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
-  $("pick").onclick = e => { e.stopPropagation(); $("menu").hidden ? openMenu() : closeMenu() };
-  $("menu").addEventListener("click", e => {
-    e.stopPropagation();
-    const o = e.target.closest("[data-open]");
-    if (o) { const id = o.dataset.open; openG.has(id) ? openG.delete(id) : openG.add(id); menu(); return }
-    const os = e.target.closest("[data-oset]");
-    if (os) { openS = openS === os.dataset.oset ? null : os.dataset.oset; menu(); return }
-    const my = e.target.closest("[data-my]"); if (my) { closeMenu(); return myEditor(my.dataset.my) }
-    const wr = e.target.closest("[data-ws]");
-    if (wr) { const set = NH.SETS.find(x => x.id === wr.dataset.ws), w = set.words[+wr.dataset.wi], on = wr.classList.contains("on");
-      if (!NH.setWord(set.id, w, !on)) { $("mnote").textContent = t("minNote"); return }
-      const y = $("menu").scrollTop; menu(); $("menu").scrollTop = y; pickLabel(); return }
-    const r = e.target.closest(".row"); if (!r) return;
-    if (r.dataset.all) { const all = NH.SETS.map(s => s.id); NH.setSets(all, state(all) !== "on") }
-    // группа (и «Все»): если вся включена, выключаем, иначе включаем всю. Сняли всё: остаётся первый набор
-    else if (r.dataset.g) { const g = GROUPS.find(x => x.id === r.dataset.g); NH.setSets(g.sets, state(g.sets) !== "on") }
-    else NH.toggleSet(r.dataset.id);
-    menu(); pickLabel();
-  });
-  $("menu").addEventListener("keydown", e => {
-    const r = e.target.closest(".row"); if (!r || (e.key !== " " && e.key !== "Enter")) return;
-    e.preventDefault(); const sel = r.dataset.ws ? `[data-ws="${r.dataset.ws}"][data-wi="${r.dataset.wi}"]` : r.dataset.id ? `[data-id="${r.dataset.id}"]` : r.dataset.g ? `[data-g="${r.dataset.g}"]` : "[data-all]";
-    r.click(); const n = document.querySelector(".row" + sel); if (n) n.focus();
-  });
-  document.addEventListener("click", closeMenu);
+  // ===== Наборы: селектор общий со страницами игр (sets.js), здесь к нему добавлен редактор своих наборов
+  const {GROUPS, openG, openMenu, closeMenu, pickLabel, repaint} = NH.setPicker($("dd"), {my: id => myEditor(id)});
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeEditor() } });
 
   // ===== Редактор: выключить отдельные слова в выбранных наборах (минимум 4 должно остаться)
@@ -261,7 +202,7 @@
     const b = e.target.closest(".ps"); if (!b) return; openSet = openSet === b.dataset.id ? null : b.dataset.id; progress() });
 
   function paint() {
-    pickLabel(); if (!$("menu").hidden) menu();
+    repaint();
     $("sqs").innerHTML = SECTIONS.map(([h, items]) => `<div class="sh2">${esc(t(h))}</div>` +
       items.map(([m, ic, path]) => `<a class="sq" data-d="${m}D" href="${typeof path === "function" ? path() : path}"><div class="ic">${ic}</div><b>${esc(t(m))}</b></a>`).join("")).join("");
     progress(); nameChip();
