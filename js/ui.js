@@ -156,13 +156,14 @@
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const shown = () => rows.filter(r => !r.when || r.when(key => val(rows.find(x => x.key === key))));
     // Подпись над рядом только там, где кнопки сами не говорят, что это: голые цифры (пары, жизни, пропуски) или cap: true
+    const face = l => esc(l).replace("🔊", ICON.speaker); // 🔊 в подписи рисуем своим динамиком, а не эмодзи
     const cap = r => r.cap || r.opts.every(o => /^\d+$/.test(o[1])) ? `<span>${esc(t(r.label))}</span>` : "";
     const draw = () => {
       // «Начать» с иконкой режима, под ней настройки раунда карточками
       el.innerHTML = `<div class="pre">
         <button class="btn red go" id="startbtn">${MODE_IC[page] ? `<b class="jp" aria-hidden="true">${MODE_IC[page]}</b>` : ""}${esc(t("go"))}<span aria-hidden="true">→</span></button>
         <button class="gs" id="gsbtn" type="button" aria-expanded="${gsOpen}" aria-controls="gsrows">${ICON.sliders}${esc(t("gameSet"))}</button>
-        <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr" role="group" aria-label="${esc(t(r.label))}">${cap(r)}<div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
+        <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr" role="group" aria-label="${esc(t(r.label))}">${cap(r)}<div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}"${String(l).includes("🔊") ? ` aria-label="${esc(l.replace("🔊", t("ear")))}"` : ""}>${face(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); gsOpen = false; onStart(cfg) };
       el.querySelector("#gsbtn").onclick = e => { gsOpen = !gsOpen; e.currentTarget.setAttribute("aria-expanded", gsOpen); el.querySelector("#gsrows").hidden = !gsOpen };
       if (top) top(el.querySelector(".pre"));

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="日本語">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="../css/site.css?v=0.0-134">
+<link rel="stylesheet" href="../css/site.css?v=0.0-137">
 <style>
 .q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
 .q.rj{font-size:clamp(40px,12vw,60px)}
@@ -36,18 +36,18 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-134"></script>
-<script src="../data/words.js?v=0.0-134"></script>
-<script src="../data/kana.js?v=0.0-134"></script>
-<script src="../js/strings.js?v=0.0-134"></script>
-<script src="../js/core.js?v=0.0-134"></script>
-<script src="../js/mysets.js?v=0.0-134"></script>
-<script src="../js/memory.js?v=0.0-134"></script>
-<script src="../js/sync.js?v=0.0-134"></script>
-<script src="../js/sets.js?v=0.0-134"></script>
-<script src="../js/ui.js?v=0.0-134"></script>
-<script src="../js/round.js?v=0.0-134"></script>
-<script src="../js/romaji.js?v=0.0-134"></script>
+<script src="../config.js?v=0.0-137"></script>
+<script src="../data/words.js?v=0.0-137"></script>
+<script src="../data/kana.js?v=0.0-137"></script>
+<script src="../js/strings.js?v=0.0-137"></script>
+<script src="../js/core.js?v=0.0-137"></script>
+<script src="../js/mysets.js?v=0.0-137"></script>
+<script src="../js/memory.js?v=0.0-137"></script>
+<script src="../js/sync.js?v=0.0-137"></script>
+<script src="../js/sets.js?v=0.0-137"></script>
+<script src="../js/ui.js?v=0.0-137"></script>
+<script src="../js/round.js?v=0.0-137"></script>
+<script src="../js/romaji.js?v=0.0-137"></script>
 <script>
 {
 // かな: азбука отдельно от слов, по рядам. Знак → ромадзи (jp), ромадзи → знак (tr), знак → написать ромадзи (type).
@@ -56,10 +56,10 @@ const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 const ALL = window.KANA, LOOK = {};
 for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
 const ro = w => w[1].en;
-let script = "hira", rows = ["あ", "か"], dir = "jp", what = "one", src = "genki", made = null;
+let script = "hira", rows = ["あ", "か"], dir = "jp", what = "one", src = "genki", made = null, len = 0;
 const ROWS = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "が", "ざ", "だ", "ば", "ぱ"];
 const letters = () => ALL.filter(w => (script === "both" || w.script === script) && rows.includes(w.row));
-const pool = () => what === "one" ? letters() : made || (made = what === "three" ? threes(60) : wordPool());
+const pool = () => what === "one" ? letters() : made || (made = what === "three" ? threes(len || 60) : wordPool());
 
 // ===== Три знака подряд и слова. Карточка: letters = знаки азбуки, из которых она собрана.
 // Прогресс пишем по знакам (см. mark), самих троек и слов в прогрессе нет
@@ -68,12 +68,20 @@ const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeA
 const lettersOf = s => [...s].map(c => CH[c]).filter(Boolean);
 function three(ls) {
   const s = ls.map(l => l.shown).join(""), r = ls.map(ro).join(" ");
-  return Object.assign(["仮三:" + s, {en: r, uk: r}, s, [s]], {shown: s, letters: ls, say: [...s].join("、")});
+  return Object.assign(["仮三:" + s, {en: r, uk: r}, s, [s]], {shown: s, letters: ls, say: toKata(s)}); // слитно, а катаканой, чтобы は не прочиталось как частица «wa»
 }
+// Как колода: проходят все выбранные знаки, потом заново. Слабые (ошибка или меньше 2 точек) лежат в колоде дважды.
+// Не NH.pick: у него слабый знак в 13 раз чаще знакомого, и в тройках крутились бы одни и те же пять
 function threes(n) {
-  const out = new Map(), L = letters(), by = ["hira", "kata"].map(sc => L.filter(l => l.script === sc)).filter(a => a.length);
+  const L = letters(), by = ["hira", "kata"].map(sc => L.filter(l => l.script === sc)).filter(a => a.length), out = new Map();
+  const decks = by.map(() => []), st0 = NH.mem.stats(), weak = l => { const r = st0[l[0]]; return r && (r.ok === false || NH.lvl(l) < 2) };
   for (let i = 0; i < n * 6 && out.size < n; i++) {
-    const w = three(NH.shuffle(NH.pick(by[i % by.length], 3))); out.set(w[0], w); // pick: слабые знаки чаще
+    const k = i % by.length, d = decks[k], ls = [];
+    while (ls.length < 3) {
+      if (d.every(l => ls.includes(l))) d.push(...NH.shuffle(by[k]), ...NH.shuffle(by[k].filter(weak)).slice(0, Math.ceil(by[k].length / 4))); // повторов не больше четверти колоды
+      ls.push(...d.splice(d.findIndex(l => !ls.includes(l)), 1));
+    }
+    const w = three(ls); out.set(w[0], w);
   }
   return [...out.values()];
 }
@@ -160,7 +168,8 @@ function distractors(w) {
 }
 
 const R = NH.round({
-  mode: "kana", pool, find,
+  mode: "kana", pool, find, fresh() { made = null }, // новый раунд: новые тройки, ровно на раунд, чтобы вошли все знаки
+ 
   rows: () => [
     {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
     {key: "rows", label: "kRows", multi: true, opts: ROWS.map(r => [r, r]), def: ["あ", "か"]},
@@ -174,7 +183,7 @@ const R = NH.round({
     const b = document.createElement("button"); b.className = "btn alt"; b.id = "tbl"; b.innerHTML = `<span class="jp" style="color:var(--red);margin-right:8px">見</span>${esc(t("kTable"))}`;
     b.onclick = table; pre.appendChild(b);
   },
-  setup(c) { script = c.script; rows = c.rows; dir = c.dir; what = c.what === "known" ? "word" : c.what || "one"; src = c.src || (c.what === "known" ? "known" : "all"); made = null },
+  setup(c) { script = c.script; rows = c.rows; dir = c.dir; len = c.n || 0; what = c.what === "known" ? "word" : c.what || "one"; src = c.src || (c.what === "known" ? "known" : "all"); made = null },
   ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...(w.letters ? lineTraps(w) : distractors(w))]); w.open = false; render() },
   item: w => `<b class="jp">${esc(w.shown)}</b> <span class="mute">${esc(ro(w))}</span>`
 });
