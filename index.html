@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="css/site.css?v=0.0-131">
+<link rel="stylesheet" href="css/site.css?v=0.0-132">
 <style>
 .hero .chu{width:24px;height:24px;font-size:13px;margin-left:12px;vertical-align:middle;position:relative;top:-4px}
 /* Вход: полоска между шапкой и 日本語 */
@@ -76,6 +76,11 @@ summary .gain .up{color:var(--ok)}
 .psw.grp .nm{font-weight:600}
 .pgk{margin-left:18px;border-left:1px solid var(--line);padding-left:4px}
 .psw.off .ps{opacity:.38}.psw.off .ps .sic{color:var(--mute)}.psw.off .ps .br i{background:var(--mute)}
+.offb{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 6px;border:0;background:none;color:var(--mute);font-size:14px}
+.offb:hover{color:var(--ink)}
+.offb::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.offb[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+.offl .psw.off .ps{opacity:.6}
 .wl{padding:2px 6px 10px 38px}
 .wl div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
 .wl div > span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -121,19 +126,19 @@ summary .gain .up{color:var(--ok)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-131"></script>
-<script src="data/words.js?v=0.0-131"></script>
-<script src="data/kanji.js?v=0.0-131"></script>
-<script src="data/kana.js?v=0.0-131"></script>
-<script src="data/grammar.js?v=0.0-131"></script>
-<script src="js/strings.js?v=0.0-131"></script>
-<script src="js/core.js?v=0.0-131"></script>
-<script src="js/mysets.js?v=0.0-131"></script>
-<script src="js/memory.js?v=0.0-131"></script>
-<script src="js/sync.js?v=0.0-131"></script>
-<script src="js/sets.js?v=0.0-131"></script>
-<script src="js/ui.js?v=0.0-131"></script>
-<script src="js/home.js?v=0.0-131"></script>
+<script src="config.js?v=0.0-132"></script>
+<script src="data/words.js?v=0.0-132"></script>
+<script src="data/kanji.js?v=0.0-132"></script>
+<script src="data/kana.js?v=0.0-132"></script>
+<script src="data/grammar.js?v=0.0-132"></script>
+<script src="js/strings.js?v=0.0-132"></script>
+<script src="js/core.js?v=0.0-132"></script>
+<script src="js/mysets.js?v=0.0-132"></script>
+<script src="js/memory.js?v=0.0-132"></script>
+<script src="js/sync.js?v=0.0-132"></script>
+<script src="js/sets.js?v=0.0-132"></script>
+<script src="js/ui.js?v=0.0-132"></script>
+<script src="js/home.js?v=0.0-132"></script>
 <script>
 // Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
 window.NH || (function () {

@@ -129,7 +129,7 @@
   // ===== Прогресс: строка на каждый набор (раскрывается в слова с точками) + строка 漢
   // Тап по иконке: тема серая и не считается в общем прогрессе (список в LS "progOff"); тап по остальной строке раскрывает слова
   const offList = () => NH.LS.get("progOff", []), isOff = id => offList().includes(id);
-  const openPG = new Set();
+  const openPG = new Set(); let openOff = false;
   // Группа выключена, если выключены все её темы; тап по иконке группы выключает / включает их все
   function groupRow(g, gs, k, n, d) {
     const id = "g:" + g.id, off = gs.every(s => isOff(s.id)), op = openPG.has(g.id);
@@ -168,27 +168,31 @@
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known(s), s.words.length, NH.trend(s));
     // Наборы по группам, как в меню наборов: строка группы со сводкой, стрелка раскрывает её темы
-    $("prog").innerHTML = GROUPS.map(g => {
+    const rows = [...GROUPS.map(g => {
       const gs = SETS.filter(s => g.sets.includes(s.id)); if (!gs.length) return "";
       if (gs.length === 1) return one(gs[0]);
       const on = gs.filter(s => !isOff(s.id)), live = on.length ? on : gs, u = new Map(); for (const s of live) for (const w of s.words) u.set(w[0], w);
       const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = live.reduce((a, s) => a + NH.trend(s), 0);
       return groupRow(g, gs, k, u.size, d) + (openPG.has(g.id) ? `<div class="pgk">${gs.map(one).join("")}</div>` : "");
-    }).join("") +
+    }),
       (K.length ? setRow("kanji-read", "漢", t("kanji"),
         () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: K}), K.length, 0) : "") +
+        NH.known({words: K}), K.length, 0) : ""),
       (KN.length ? setRow("kana", "あ", t("kana"),
         () => KN.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[1].en)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: KN}), KN.length, 0) : "") +
+        NH.known({words: KN}), KN.length, 0) : ""),
       (VB.length ? setRow("verbs", "活", t("verbs"),
         () => VB.map(w => `<div><span><span class="jp">${esc(w.ans)}</span> <span class="mute">${esc(w.verb)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: VB}), VB.length, 0) : "") +
+        NH.known({words: VB}), VB.length, 0) : ""),
       (PS.length ? setRow("parts", "助", t("parts"),
         () => PS.map(w => `<div><span><span class="jp">${esc(w.plain)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: PS}), PS.length, 0) : "");
+        NH.known({words: PS}), PS.length, 0) : "")].filter(Boolean);
+    // включённые сверху, выключенные (серые) свёрнуты внизу под «Unchecked»; тап по иконке переносит строку туда и обратно
+    const off = rows.filter(r => /^<div class="psw( grp)? off"/.test(r)), on = rows.filter(r => !off.includes(r)), op = openOff || !on.length;
+    $("prog").innerHTML = on.join("") + (off.length ? `<button class="offb" id="offb" aria-expanded="${op}">${esc(t("progOff"))} · ${off.length}</button>${op ? `<div class="offl">${off.join("")}</div>` : ""}` : "");
   }
   $("prog").addEventListener("click", e => {
+    if (e.target.closest("#offb")) { openOff = !openOff; progress(); return }
     const o = e.target.closest("[data-off]");
     if (o) {
       const id = o.dataset.off, a = offList();
