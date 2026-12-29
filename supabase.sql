@@ -19,6 +19,7 @@ create table if not exists players (
 create unique index if not exists players_name_lower on players (lower(name));
 alter table players add column if not exists fails int not null default 0;
 alter table players add column if not exists lock_until timestamptz;
+alter table players add column if not exists my_sets jsonb not null default '{}'::jsonb; -- свои наборы слов
 
 -- Без политик: напрямую таблицу players не прочитать и не изменить, только через функции ниже.
 alter table players enable row level security;
@@ -72,6 +73,27 @@ begin
   return 'ok';
 end $$;
 
+-- Свои наборы слов: отдельно от прогресса, до 200 КБ на аккаунт (около 2000 слов)
+create or replace function load_sets(p_name text, p_pass text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text := _check(p_name, p_pass);
+begin
+  if c <> 'ok' then return jsonb_build_object('status', c); end if;
+  return jsonb_build_object('status', 'ok', 'data', (select my_sets from players where lower(name) = lower(p_name)));
+end $$;
+
+create or replace function save_sets(p_name text, p_pass text, p_data jsonb) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare c text;
+begin
+  if p_data is null or jsonb_typeof(p_data) <> 'object' then return 'bad'; end if;
+  if octet_length(p_data::text) > 200000 then return 'too_big'; end if;
+  c := _check(p_name, p_pass);
+  if c <> 'ok' then return c; end if;
+  update players set my_sets = p_data where lower(name) = lower(p_name);
+  return 'ok';
+end $$;
+
 -- Новое имя создаётся здесь (с паролем). Старое имя без пароля можно занять, задав пароль.
 create or replace function set_password(p_name text, p_old text, p_new text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
@@ -91,7 +113,7 @@ end $$;
 drop function if exists add_score(text, text, text, text, int);
 drop table if exists scores;
 
--- Права: снаружи доступны только три функции
+-- Права: снаружи доступны только эти функции
 revoke all on function _check(text, text) from public, anon, authenticated;
-revoke all on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text) from public;
-grant execute on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text) to anon;
+revoke all on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text), load_sets(text, text), save_sets(text, text, jsonb) from public;
+grant execute on function load_progress(text, text), save_progress(text, text, jsonb), set_password(text, text, text), load_sets(text, text), save_sets(text, text, jsonb) to anon;

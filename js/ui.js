@@ -49,8 +49,9 @@
         sec("secAnswers", toggle("auto", "autoNext") + toggle("think", "thinkFirst") + toggle("trans", "showTrans") + toggle("romaji", "romajiOpt")) +
         sec("secRound", row("roundBy", seg("rb", [["count", t("rbCount")], ["time", t("rbTime")]], st.roundBy, "th"), true)) +
         sec("secSound", toggle("slow", "slowAudio") + toggle("rep", "repVoice") +
-          (voices.length > 1 ? row("voice", `<button class="vbtn" id="vbtn" aria-expanded="${vopen}">${esc(voice ? vLabel(voice) : "")}<i></i></button>`) +
-            (vopen ? `<div class="vlist" role="listbox">${voices.map(v => `<button role="option" data-vu="${esc(v.voiceURI)}" aria-selected="${!!voice && v.voiceURI === voice.voiceURI}">${esc(vLabel(v))}</button>`).join("")}</div>` : "") : "")) +
+          // строка есть всегда: на телефоне голос часто один, но его можно послушать и узнать, где взять другие
+          (row("voice", `<button class="vbtn" id="vbtn" aria-expanded="${vopen}">${esc(voice ? vLabel(voice) : t("vNone"))}<i></i></button>`) +
+            (vopen ? `<div class="vlist" role="listbox">${voices.map(v => `<button role="option" data-vu="${esc(v.voiceURI)}" aria-selected="${!!voice && v.voiceURI === voice.voiceURI}">${esc(vLabel(v))}</button>`).join("")}${voices.length < 2 ? `<div class="vmore">${esc(t(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "vMoreIos" : "vMore"))}</div>` : ""}</div>` : ""))) +
         sec("secLook", row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
           row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th")));
     }
@@ -123,6 +124,12 @@
   // Экран перед игрой: пара коротких настроек (запоминаются) и «Старт».
   // rows: [{key, label, opts: [[value, label], ...], def, when}]; when(get): показывать ряд, только если верно (get(key) = выбранное в другом ряду)
   // top(box): дорисовать что-то над настройками (плитка «Продолжить»); вызывается после каждой перерисовки
+  // Настройки свёрнуты под нейтральной кнопкой «Game settings», раскрываются под «Начать». Открыто остаётся, пока не начал
+  // раунд (перерисовки из-за синхронизации не схлопывают); «Изменить настройки» после раунда открывает сразу
+  let gsOpen = false;
+  try { gsOpen = !!sessionStorage.getItem("nh-gs"); sessionStorage.removeItem("nh-gs") } catch (e) {}
+  // выбор в настройках ведёт на другую страницу (Писать, Аркада): там они тоже должны быть открыты
+  const keepSettings = () => { try { if (gsOpen) sessionStorage.setItem("nh-gs", "1") } catch (e) {} };
   function pre(el, mode, rows, onStart, top) {
     const k = r => "opt-" + mode + "-" + r.key;
     // multi: можно выбрать несколько вариантов (значение массив, хотя бы один)
@@ -136,9 +143,12 @@
     const shown = () => rows.filter(r => !r.when || r.when(key => val(rows.find(x => x.key === key))));
     const draw = () => {
       // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
-      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${shown().map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
-        <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button></div>`;
-      el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
+      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}
+        <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button>
+        <button class="gs" id="gsbtn" type="button" aria-expanded="${gsOpen}" aria-controls="gsrows">${ICON.sliders}${esc(t("gameSet"))}</button>
+        <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
+      el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); gsOpen = false; onStart(cfg) };
+      el.querySelector("#gsbtn").onclick = e => { gsOpen = !gsOpen; e.currentTarget.setAttribute("aria-expanded", gsOpen); el.querySelector("#gsrows").hidden = !gsOpen };
       if (top) top(el.querySelector(".pre"));
     };
     // степпер: − значение +  (значения по списку r.values, 0 = без конца)
@@ -167,7 +177,7 @@
     box.onclick = e => { const b = e.target.closest("[data-a]"); if (b) items[+b.dataset.a].go() };
     el.appendChild(box);
   }
-  const AGAIN = go => ({ic: "再", label: "aAgain", go}), CHANGE = go => ({ic: "設", label: "aChange", go}), HOME = {ic: "戻", label: "aHome", go: "../"};
+  const AGAIN = go => ({ic: "再", label: "aAgain", go}), CHANGE = go => ({ic: "設", label: "aChange", go: () => { gsOpen = true; go() }}), HOME = {ic: "戻", label: "aHome", go: "../"};
 
   // Экран конца игры: счёт, личный рекорд, «Ещё раз» / «Изменить настройки» / «На главную».
   // lower: меньше = лучше (время в Парах). variant: настройка игры, у каждой свой рекорд.
@@ -182,5 +192,5 @@
     actions(card, [AGAIN(again), ...(change ? [CHANGE(change)] : []), HOME]);
   }
 
-  Object.assign(NH, {info, header, pre, finish, secs, actions, AGAIN, CHANGE, HOME});
+  Object.assign(NH, {keepSettings, info, header, pre, finish, secs, actions, AGAIN, CHANGE, HOME});
 })();

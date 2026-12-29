@@ -75,10 +75,11 @@
     const offN = s => s.words.filter(w => NH.isOff(s.id, w)).length;
     const setRowH = s => { const on = st.sets.includes(s.id), op = openS === s.id, off = offN(s);
       return `<div class="row sub ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${esc(s.id)}"><span class="box"></span><span class="sic">${esc(s.ic || "語")}</span>${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${off ? (s.words.length - off) + " / " : ""}${s.words.length}</span><button class="chev ${op ? "open" : ""}" data-oset="${esc(s.id)}" aria-label="${esc(t("edit"))}" aria-expanded="${op}"></button></div>` +
-        (op ? s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
+        (op ? (s.mine ? `<button class="edit in" data-my="${esc(s.id)}">${esc(t("myEdit"))}</button>` : "") + s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
     $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
       (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
         return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
+      `<button class="edit" data-my=""><span class="sic">＋</span>${esc(t("myNew"))}</button>` +
       GROUPS.map(g => {
         const st8 = state(g.sets), open = openG.has(g.id);
         return `<div class="row grp ${st8}" role="menuitemcheckbox" aria-checked="${st8 === "on" ? "true" : st8 === "part" ? "mixed" : "false"}" tabindex="0" data-g="${esc(g.id)}"><span class="box"></span><span class="sic">${esc(g.ic)}</span>${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
@@ -95,6 +96,7 @@
     if (o) { const id = o.dataset.open; openG.has(id) ? openG.delete(id) : openG.add(id); menu(); return }
     const os = e.target.closest("[data-oset]");
     if (os) { openS = openS === os.dataset.oset ? null : os.dataset.oset; menu(); return }
+    const my = e.target.closest("[data-my]"); if (my) { closeMenu(); return myEditor(my.dataset.my) }
     const wr = e.target.closest("[data-ws]");
     if (wr) { const set = NH.SETS.find(x => x.id === wr.dataset.ws), w = set.words[+wr.dataset.wi], on = wr.classList.contains("on");
       if (!NH.setWord(set.id, w, !on)) { $("mnote").textContent = t("minNote"); return }
@@ -121,9 +123,38 @@
       s.words.map((w, i) => { const on = !NH.isOff(s.id, w); return `<div class="row ${on ? "on" : ""}" role="checkbox" aria-checked="${on}" tabindex="0" data-s="${esc(s.id)}" data-i="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("")).join("");
     $("sheet").hidden = false; $("ex").focus();
   }
-  function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; pickLabel() } }
+  // ===== Свой набор: имя и слова текстом, под ними сразу видно, как сайт их понял
+  let draft = null; // недописанный новый набор: закрыл случайно, открыл снова, текст на месте
+  function myEditor(id) {
+    const M = NH.mysets, s = id && M.all()[id], q = x => $("ebody").querySelector(x);
+    $("sheet").dataset.my = id || "new"; $("note").textContent = "";
+    $("eh").textContent = t(id ? "myEdit" : "myNew"); NH.info($("eh"), "myHint");
+    $("ebody").innerHTML = `<div class="my"><input id="myn" maxlength="${M.LIM.name}" placeholder="${esc(t("myName"))}" aria-label="${esc(t("myName"))}"><textarea id="myt" rows="7" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${esc(t("edit"))}" placeholder="さかな&#10;かぜを ひく - ${esc({en: "to catch a cold", uk: "застудитися", es: "resfriarse"}[st.lang])}&#10;食べる (たべる)"></textarea>
+      <div class="msg">${st.acct !== "ok" ? esc(t("myLogin")) : M.cloud === "off" ? esc(t("myLocal")) : ""}</div>
+      <div class="myb"><button class="btn red" id="mys"></button>${id ? `<button class="btn alt" id="myd">${esc(t("myDel"))}</button>` : ""}</div><div id="myp"></div></div>`;
+    q("#myn").value = s ? s.n : draft ? draft.n : ""; q("#myt").value = s ? M.text(s) : draft ? draft.t : "";
+    let P;
+    const show = () => {
+      P = M.parse(q("#myt").value); if (!id) draft = {n: q("#myn").value, t: q("#myt").value};
+      $("mys").textContent = t("mySave") + (P.words.length ? " · " + P.words.length : ""); $("mys").disabled = !P.words.length || !!P.bad.length;
+      $("myp").innerHTML = (P.bad.length ? `<h4 class="bad">${esc(t("myNeed"))}</h4>` + P.bad.map(b => `<div class="mr bad">${esc(b)}</div>`).join("") : "") +
+        P.words.map(w => `<div class="mr"><span class="jp">${esc(w[0])}</span>${w[2] ? `<span class="jp rd">${esc(w[2])}</span>` : ""}<span class="m">${esc(w[1])}</span></div>`).join("");
+    };
+    let tm; q("#myt").oninput = () => { clearTimeout(tm); tm = setTimeout(show, 150) }; q("#myn").oninput = () => { if (!id) draft = {n: q("#myn").value, t: q("#myt").value} };
+    const reopen = () => { try { sessionStorage.setItem("nh-mine", "1") } catch (e) {} location.reload() }; // наборы встраиваются при загрузке
+    $("mys").onclick = () => {
+      clearTimeout(tm); show(); if ($("mys").disabled) return;
+      const r = M.put(id, q("#myn").value.trim() || t("myNew"), P.words);
+      if (r !== "ok") { $("note").textContent = t({words: "myWords", sets: "mySets"}[r] || "myBytes"); return }
+      reopen();
+    };
+    if (id) $("myd").onclick = e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = t("myDel2"); return } M.remove(id); reopen() };
+    show(); $("sheet").hidden = false; q(id ? "#myt" : "#myn").focus();
+  }
+  function closeEditor() { if (!$("sheet").hidden) { $("sheet").hidden = true; delete $("sheet").dataset.my; pickLabel() } }
   $("ex").onclick = closeEditor;
   $("sheet").addEventListener("click", e => {
+    if ($("sheet").dataset.my) return; // свой набор закрывается только крестиком: мимо нажать легко, а текст жалко
     if (e.target === $("sheet")) return closeEditor();
     const a = e.target.closest("[data-all]");
     if (a) { const s = NH.SETS.find(x => x.id === a.dataset.all); s.words.forEach(w => NH.setWord(s.id, w, true)); return editor() }
@@ -230,7 +261,9 @@
   }
   NH.header($("top"), null, false);
   NH.info($("hero"), "howTo"); // как пользоваться сайтом
-  window.onLang = () => { paint(); if (!$("sheet").hidden) editor() };
+  window.onLang = () => { paint(); if (!$("sheet").hidden && !$("sheet").dataset.my) editor() };
   addEventListener("pageshow", e => { if (e.persisted) paint() });
   paint();
+  // сохранил свой набор: страница перечиталась, показываем его в открытом списке
+  try { if (sessionStorage.getItem("nh-mine")) { sessionStorage.removeItem("nh-mine"); openG.add("mine"); openMenu() } } catch (e) {}
 })();

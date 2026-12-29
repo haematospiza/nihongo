@@ -36,7 +36,7 @@ window.arcade = function (opts) {
   function preScreen() {
     stop(); run = null; opts.paint(null);
     NH.pre($("card"), "arcade", [gameRow, opts.row], c => { cfg = c; begin() },
-      () => { const g = NH.LS.get("opt-arcade-game", opts.mode); if (g !== opts.mode) location.replace("../" + g + "/") });
+      () => { const g = NH.LS.get("opt-arcade-game", opts.mode); if (g !== opts.mode) { NH.keepSettings(); location.replace("../" + g + "/") } });
   }
   function begin() {
     stop(); run = opts.init(cfg); run.start = performance.now() + LEAD; opts.paint(run);

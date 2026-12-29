@@ -6,7 +6,7 @@ const CACHE = "nihongo";
 // Сразу при установке кладём все страницы и файлы, чтобы без сети открывался и режим, где ещё не был
 const PAGES = ["./", "quiz/", "kana/", "type/", "kanji/", "numbers/", "match/", "blitz/", "survival/", "where/", "verbs/", "particles/", "write/"];
 const FILES = ["config.js", "manifest.webmanifest", "img/icon.svg", "img/apple-touch-icon.png", "css/site.css", "data/words.js", "data/kanji.js", "data/kana.js", "data/grammar.js", "data/strokes.js",
-  ...["strings", "core", "memory", "sync", "ui", "round", "arcade", "home", "romaji"].map(f => "js/" + f + ".js")];
+  ...["strings", "core", "mysets", "memory", "sync", "ui", "round", "arcade", "home", "romaji"].map(f => "js/" + f + ".js")];
 // Версия сайта = ?v=… у самого sw.js (core.js регистрирует sw.js?v=VERSION). Файлы с ?v=этой версии не меняются,
 // поэтому их отдаём сразу из кэша, без сети: переход между страницами и возврат на главную мгновенные.
 // Страницы (HTML) по-прежнему сначала из сети, чтобы новая версия приходила сразу.

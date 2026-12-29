@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="css/site.css?v=0.0-122">
+<link rel="stylesheet" href="css/site.css?v=0.0-124">
 <style>
 .hero .chu{width:24px;height:24px;font-size:13px;margin-left:12px;vertical-align:middle;position:relative;top:-4px}
 /* Вход: полоска между шапкой и 日本語 */
@@ -123,6 +123,18 @@ summary .gain .up{color:var(--ok)}
 .sheet h4 button{border:0;background:none;color:var(--red);font-size:13px;min-height:32px}
 .sheet .row .jp{font-size:18px}
 .sheet .row .m{color:var(--mute);font-size:14px;margin-left:auto;text-align:right}
+.menu .edit{display:flex;align-items:center;gap:12px;font-size:15px}
+.menu .edit .sic{width:22px;margin-left:32px;text-align:center}
+.menu .edit.in{padding-left:56px;font-size:14px}
+.my{display:flex;flex-direction:column;gap:10px;padding:0 6px}
+.my input,.my textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;line-height:1.5}
+.my textarea{resize:vertical;min-height:150px}
+.my input:focus-visible,.my textarea:focus-visible{outline:none;border-color:var(--mute)}
+.my .msg{font-size:13px;color:var(--mute)}.my .msg:empty{display:none}
+.myb{display:flex;gap:8px}.myb .btn{margin:0;flex:1}.myb .btn:disabled{opacity:.4}
+.mr{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.mr .rd{font-size:13px;color:var(--mute)}.mr .m{margin-left:auto;color:var(--mute);font-size:14px;text-align:right}
+.my .bad{color:var(--red)}
 .note{color:var(--red);font-size:13px;min-height:18px;padding:0 16px 8px}
 </style>
 </head>
@@ -139,17 +151,18 @@ summary .gain .up{color:var(--ok)}
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-122"></script>
-<script src="data/words.js?v=0.0-122"></script>
-<script src="data/kanji.js?v=0.0-122"></script>
-<script src="data/kana.js?v=0.0-122"></script>
-<script src="data/grammar.js?v=0.0-122"></script>
-<script src="js/strings.js?v=0.0-122"></script>
-<script src="js/core.js?v=0.0-122"></script>
-<script src="js/memory.js?v=0.0-122"></script>
-<script src="js/sync.js?v=0.0-122"></script>
-<script src="js/ui.js?v=0.0-122"></script>
-<script src="js/home.js?v=0.0-122"></script>
+<script src="config.js?v=0.0-124"></script>
+<script src="data/words.js?v=0.0-124"></script>
+<script src="data/kanji.js?v=0.0-124"></script>
+<script src="data/kana.js?v=0.0-124"></script>
+<script src="data/grammar.js?v=0.0-124"></script>
+<script src="js/strings.js?v=0.0-124"></script>
+<script src="js/core.js?v=0.0-124"></script>
+<script src="js/mysets.js?v=0.0-124"></script>
+<script src="js/memory.js?v=0.0-124"></script>
+<script src="js/sync.js?v=0.0-124"></script>
+<script src="js/ui.js?v=0.0-124"></script>
+<script src="js/home.js?v=0.0-124"></script>
 <script>
 // Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
 window.NH || (function () {

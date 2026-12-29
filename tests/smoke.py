@@ -17,8 +17,13 @@ def fresh(pg, extra=None):
     for k, v in base.items():
         pg.evaluate(f"localStorage.setItem({json.dumps(k)}, {json.dumps(v)})")
 
+def opened(pg):
+    """Настройки раунда свёрнуты под «Game settings»: раскрыть."""
+    if pg.locator("#gsrows").count() and pg.locator("#gsrows").is_hidden(): pg.click("#gsbtn")
+
 def go(pg, **pick):
     """Экран настроек перед раундом: выбрать опции (data-v) и нажать «Старт»."""
+    if pick: opened(pg)
     for key, v in pick.items():
         if key == "n" and v == 0:  # длина раунда теперь степпер: жмём «+» до ∞
             for _ in range(8):
@@ -155,7 +160,7 @@ with sync_playwright() as p:
     o = out["match"] = {}
     pg.goto(B + "match/index.html"); fresh(pg); pg.reload(); pg.wait_for_timeout(200)
     o["title"] = pg.inner_text("#ttl"); o["pre"] = pg.inner_text("#precard")
-    pg.click('[data-v="4"]'); pg.click("#startbtn"); pg.wait_for_timeout(150)
+    opened(pg); pg.click('[data-v="4"]'); pg.click("#startbtn"); pg.wait_for_timeout(150)
     o["tiles"] = pg.locator(".tl").count(); o["clock_neg"] = pg.inner_text("#clock").startswith("−")
     pg.click(".tl >> nth=0"); pg.wait_for_timeout(150); o["clock_after_click"] = pg.inner_text("#clock")
     shot(pg, "match")
@@ -166,7 +171,7 @@ with sync_playwright() as p:
     pg.clock.install()
     pg.goto(B + "blitz/index.html"); fresh(pg); pg.reload(); pg.clock.run_for(300)
     o["title"] = pg.inner_text("#ttl"); o["pre"] = pg.inner_text(".pre")
-    pg.click('[data-v="30"]'); pg.click("#startbtn"); pg.clock.run_for(200)
+    opened(pg); pg.click('[data-v="30"]'); pg.click("#startbtn"); pg.clock.run_for(200)
     o["clock_pre"] = pg.inner_text("#clock")
     pg.click(".ch >> nth=0"); pg.clock.run_for(1000)
     for _ in range(5):
@@ -180,7 +185,7 @@ with sync_playwright() as p:
     o = out["survival"] = {}
     pg.goto(B + "survival/index.html"); fresh(pg); pg.reload(); pg.clock.run_for(300)
     o["pre"] = pg.inner_text(".pre")
-    pg.click('[data-v="1"]'); pg.click("#startbtn"); pg.clock.run_for(200)
+    opened(pg); pg.click('[data-v="1"]'); pg.click("#startbtn"); pg.clock.run_for(200)
     o["score_pre"] = pg.inner_text("#score"); o["hearts"] = pg.locator("#hearts svg").count()
     pg.clock.run_for(15000)
     o["end"] = pg.inner_text("#card").split("\n")[:4]

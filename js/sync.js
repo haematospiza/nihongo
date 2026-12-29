@@ -25,8 +25,29 @@
       if (r.data) mem.merge(r.data);
       if (st.acct === "ok") push(true);
     } catch (e) { st.acct = "offline" }
-    synced();
+    synced(); syncSets();
     return st.acct;
+  }
+
+  // ===== Свои наборы (mysets.js). Сверяем только на главной: там они видны и правятся, остальные страницы берут с устройства.
+  // cloud: ok, off (нет связи или база ещё без этой функции: наборы только на устройстве)
+  const HOME = !!document.getElementById("menu");
+  async function syncSets() {
+    if (!HOME || st.acct !== "ok") return;
+    try {
+      const r = await rpc("load_sets", {p_name: st.name, p_pass: st.pass});
+      if (r.status !== "ok") throw new Error(r.status);
+      const m = NH.mysets.merge(r.data);
+      if (m.cloud) { const res = await rpc("save_sets", {p_name: st.name, p_pass: st.pass, p_data: m.data}); if (res !== "ok") throw new Error(res) }
+      NH.mysets.cloud = "ok";
+    } catch (e) { NH.mysets.cloud = "off" }
+    refresh();
+  }
+  // Наборы встраиваются при загрузке страницы: изменились (другое устройство, другой аккаунт), перечитываем её.
+  // Открыт редактор: не трогаем, подхватится потом
+  function refresh() {
+    if (!HOME || NH.mysets.now() === NH.mysets.shown || !document.getElementById("sheet").hidden) return;
+    location.reload();
   }
 
   // Сохранение: сначала забираем то, что в облаке (могли играть с другого устройства), сливаем, потом пишем
@@ -61,15 +82,15 @@
         const c = await rpc("set_password", {p_name: name, p_old: "", p_new: pass});
         if (c !== "ok") return c === "wait" || c === "short" ? c : "wrong";
       }
-      const fromAnon = !st.name, anon = mem.stats(), anonHist = mem.hist();
+      const fromAnon = !st.name, anon = mem.stats(), anonHist = mem.hist(), anonSets = NH.mysets.all("");
       setUser(name, pass); mem.reload();
-      if (fromAnon) mem.adopt(anon, anonHist);
+      if (fromAnon) { mem.adopt(anon, anonHist); NH.mysets.merge(anonSets); LS.set("mysets:", {}) } // свои наборы, сделанные до входа, переезжают в аккаунт
       st.acct = "ok"; mem.merge(r.data); push(true);
-      synced();
+      synced(); syncSets();
       return "ok";
     } catch (e) { return "offline" }
   }
-  function signOut() { setUser("", ""); st.acct = "unknown"; mem.reload(); synced() }
+  function signOut() { setUser("", ""); st.acct = "unknown"; mem.reload(); synced(); refresh() }
   async function setPassword(np) {
     if (np.length < 6) return "short";
     const r = await rpc("set_password", {p_name: st.name, p_old: st.pass, p_new: np});

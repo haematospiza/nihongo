@@ -10,7 +10,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-122">
+<link rel="stylesheet" href="../css/site.css?v=0.0-124">
 <style>.q.kj{font-size:clamp(56px,18vw,96px);font-weight:600}</style>
 </head>
 <body>
@@ -21,16 +21,17 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-122"></script>
-<script src="../data/words.js?v=0.0-122"></script>
-<script src="../data/kanji.js?v=0.0-122"></script>
-<script src="../js/strings.js?v=0.0-122"></script>
-<script src="../js/core.js?v=0.0-122"></script>
-<script src="../js/memory.js?v=0.0-122"></script>
-<script src="../js/sync.js?v=0.0-122"></script>
-<script src="../js/ui.js?v=0.0-122"></script>
-<script src="../js/round.js?v=0.0-122"></script>
-<script src="../js/romaji.js?v=0.0-122"></script>
+<script src="../config.js?v=0.0-124"></script>
+<script src="../data/words.js?v=0.0-124"></script>
+<script src="../data/kanji.js?v=0.0-124"></script>
+<script src="../js/strings.js?v=0.0-124"></script>
+<script src="../js/core.js?v=0.0-124"></script>
+<script src="../js/mysets.js?v=0.0-124"></script>
+<script src="../js/memory.js?v=0.0-124"></script>
+<script src="../js/sync.js?v=0.0-124"></script>
+<script src="../js/ui.js?v=0.0-124"></script>
+<script src="../js/round.js?v=0.0-124"></script>
+<script src="../js/romaji.js?v=0.0-124"></script>
 <script>
 {
 // 漢: кандзи или слово с ним → чтение. До 3 точек выбор из вариантов, дальше вводишь чтение сам.
@@ -96,7 +97,7 @@ const R = NH.round({
   mode: "kanji", pool, autoMs: 1200,
   rows: () => [{key: "dir", label: "qDir", opts: [["read", "漢 → あ"], ["pick", NH.FLAG[st.lang] + " → 漢"]], def: "read"}, ...lvRow()],
   setup(c) { lvls = c.lvl || null; dir = c.dir || "read" },
-  preExtra: pre => { if (inPlay().length < 4) pre.querySelector(".prs").insertAdjacentHTML("afterbegin", `<p class="mute pnote">${esc(t("noKanjiSel"))}</p>`) },
+  preExtra: pre => { if (inPlay().length < 4) pre.querySelector("#startbtn").insertAdjacentHTML("beforebegin", `<p class="mute pnote">${esc(t("noKanjiSel"))}</p>`) },
   ask(w) {
     typing = dir === "read" && NH.lvl(w) >= 3;
     if (dir === "pick") { w.opts = NH.shuffle([w, ...distractors(w).slice(0, 3)]); w.open = false } // похожие на вид, с другим значением
