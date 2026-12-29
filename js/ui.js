@@ -121,7 +121,7 @@
   }
 
   // Экран перед игрой: пара коротких настроек (запоминаются) и «Старт».
-  // rows: [{key, label, opts: [[value, label], ...], def}]
+  // rows: [{key, label, opts: [[value, label], ...], def, when}]; when(get): показывать ряд, только если верно (get(key) = выбранное в другом ряду)
   // top(box): дорисовать что-то над настройками (плитка «Продолжить»); вызывается после каждой перерисовки
   function pre(el, mode, rows, onStart, top) {
     const k = r => "opt-" + mode + "-" + r.key;
@@ -133,9 +133,10 @@
       return r.opts.some(o => o[0] === v) ? v : r.def;
     };
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
+    const shown = () => rows.filter(r => !r.when || r.when(key => val(rows.find(x => x.key === key))));
     const draw = () => {
       // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
-      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${rows.map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
+      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}<div class="prs">${shown().map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div>
         <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); onStart(cfg) };
       if (top) top(el.querySelector(".pre"));
