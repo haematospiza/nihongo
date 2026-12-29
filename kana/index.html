@@ -10,11 +10,13 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#16130f">
 <meta name="apple-mobile-web-app-title" content="日本語">
-<link rel="stylesheet" href="../css/site.css?v=0.0-115">
+<link rel="stylesheet" href="../css/site.css?v=0.0-118">
 <style>
 .q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
 .q.rj{font-size:clamp(40px,12vw,60px)}
+.q.kn.ln{white-space:nowrap;letter-spacing:.04em}
 .ch.big{font-size:30px}
+.ch.big.ln{font-size:clamp(20px,6vw,28px)}
 .ktbl{display:flex;flex-direction:column;gap:6px}
 .krow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .kc{height:64px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
@@ -32,16 +34,16 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-115"></script>
-<script src="../data/words.js?v=0.0-115"></script>
-<script src="../data/kana.js?v=0.0-115"></script>
-<script src="../js/strings.js?v=0.0-115"></script>
-<script src="../js/core.js?v=0.0-115"></script>
-<script src="../js/memory.js?v=0.0-115"></script>
-<script src="../js/sync.js?v=0.0-115"></script>
-<script src="../js/ui.js?v=0.0-115"></script>
-<script src="../js/round.js?v=0.0-115"></script>
-<script src="../js/romaji.js?v=0.0-115"></script>
+<script src="../config.js?v=0.0-118"></script>
+<script src="../data/words.js?v=0.0-118"></script>
+<script src="../data/kana.js?v=0.0-118"></script>
+<script src="../js/strings.js?v=0.0-118"></script>
+<script src="../js/core.js?v=0.0-118"></script>
+<script src="../js/memory.js?v=0.0-118"></script>
+<script src="../js/sync.js?v=0.0-118"></script>
+<script src="../js/ui.js?v=0.0-118"></script>
+<script src="../js/round.js?v=0.0-118"></script>
+<script src="../js/romaji.js?v=0.0-118"></script>
 <script>
 {
 // かな: азбука отдельно от слов, по рядам. Знак → ромадзи (jp), ромадзи → знак (tr), знак → написать ромадзи (type).
@@ -50,9 +52,94 @@ const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 const ALL = window.KANA, LOOK = {};
 for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
 const ro = w => w[1].en;
-let script = "hira", rows = ["あ", "か"], dir = "jp";
+let script = "hira", rows = ["あ", "か"], dir = "jp", what = "one", made = null;
 const ROWS = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "が", "ざ", "だ", "ば", "ぱ"];
-const pool = () => ALL.filter(w => (script === "both" || w.script === script) && rows.includes(w.row));
+const letters = () => ALL.filter(w => (script === "both" || w.script === script) && rows.includes(w.row));
+const pool = () => what === "one" ? letters() : made || (made = what === "three" ? threes(60) : wordPool());
+
+// ===== Три знака подряд и слова. Карточка: letters = знаки азбуки, из которых она собрана.
+// Прогресс пишем по знакам (см. mark), самих троек и слов в прогрессе нет
+const CH = {}; for (const w of ALL) CH[w.shown] = w;
+const toKata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const lettersOf = s => [...s].map(c => CH[c]).filter(Boolean);
+function three(ls) {
+  const s = ls.map(l => l.shown).join(""), r = ls.map(ro).join(" ");
+  return Object.assign(["仮三:" + s, {en: r, uk: r}, s, [s]], {shown: s, letters: ls, say: [...s].join("、")});
+}
+function threes(n) {
+  const out = new Map(), L = letters(), by = ["hira", "kata"].map(sc => L.filter(l => l.script === sc)).filter(a => a.length);
+  for (let i = 0; i < n * 6 && out.size < n; i++) {
+    const w = three(NH.shuffle(NH.pick(by[i % by.length], 3))); out.set(w[0], w); // pick: слабые знаки чаще
+  }
+  return [...out.values()];
+}
+// Слова из всех наборов сайта, чьё чтение целиком из знаков азбуки (っ, ゃゅょ, ー тоже можно)
+// BYK: чтение → все слова с таким чтением (かく: писать, 書く), нужно для «Знакомых»
+const WORDS = new Map(), BYK = {};
+for (const s of window.SETS) for (const w of s.words) {
+  const k = w[3] || w[0];
+  if (k.length < 2 || k.length > 6 || /^こん(にち|ばん)は$/.test(k) || !(/^[ぁ-ゖ]+$/.test(k) || /^[ァ-ヶー]+$/.test(k))) continue;
+  if ([...k].every(c => CH[c] || "っゃゅょッャュョー".includes(c)) && spots(k).length) { if (!WORDS.has(k)) WORDS.set(k, w); (BYK[k] = BYK[k] || []).push(w) }
+}
+// «Знакомые», как в «Писать»: хоть раз доходили до 3 точек. Возвращает само знакомое слово
+const knownOf = k => (BYK[k] || []).find(w => NH.best(w) >= 3);
+function word(k, src) {
+  const r = NH.toRomaji(k);
+  return Object.assign(["仮語:" + k, {en: r, uk: r}, k, [k]], {shown: k, letters: lettersOf(k), say: k, src});
+}
+function wordPool() {
+  const okc = c => CH[c] ? rows.includes(CH[c].row) : "っッ".includes(c) ? rows.includes("た") : "ゃゅょャュョ".includes(c) ? rows.includes("や") : c === "ー";
+  const fit = [...WORDS].map(([k, w]) => [k, what === "known" ? knownOf(k) : w]).filter(([k, w]) => w && [...k].every(okc)), isK = k => /[ァ-ヶ]/.test(k);
+  const hira = fit.filter(([k]) => !isK(k)), kata = fit.filter(([k]) => isK(k)), out = [];
+  if (script !== "kata") out.push(...hira.map(p => word(...p)));
+  if (script !== "hira") {
+    out.push(...kata.map(p => word(...p)));
+    // заимствованных слов мало: добавляем обычные слова, записанные катаканой
+    out.push(...NH.shuffle(hira).slice(0, script === "both" ? 0 : Math.max(0, 40 - kata.length)).map(([k, s]) => word(toKata(k), s)));
+  }
+  if (out.length < 10) out.push(...threes(10 - out.length));
+  return out;
+}
+// Карточка по ключу: «Продолжить» находит её, даже если сейчас выбраны другие ряды
+function find(key) {
+  const [p, s] = key.split(":");
+  if (p === "仮") return CH[s];
+  if (p === "仮三") return three(lettersOf(s));
+  const src = p === "仮語" && (WORDS.get(s) || WORDS.get(romaji.hira(s)));
+  return src ? word(s, src) : null;
+}
+// Где в слове можно подменить знак, чтобы его всё ещё можно было прочесть: не перед ゃゅょ и не после っ
+function spots(s) {
+  const a = [...s];
+  return a.map((c, i) => i).filter(i => CH[a[i]] && !/[ゃゅょャュョ]/.test(a[i + 1] || "") && !/[っッ]/.test(a[i - 1] || ""));
+}
+// Варианты для тройки и слова: меняем знак i, знак j и оба сразу. Так все четыре варианта похожи друг на друга
+// одинаково, и верный нельзя вычислить как «тот, что похож на все остальные»
+function lineTraps(w) {
+  const rd = s => w.src ? NH.toRomaji(s) : lettersOf(s).map(ro).join(" ");
+  const put = (s, i, c) => { const a = [...s]; a[i] = c; return a.join("") };
+  const alt = i => NH.shuffle(distractors(CH[[...w.shown][i]])).find(x => ro(x) !== "n" && ro(x) !== "wo") || distractors(CH[[...w.shown][i]])[0];
+  let best = [];
+  for (let n = 0; n < 30; n++) {
+    const [i, j] = NH.shuffle(spots(w.shown));
+    let c;
+    if (j === undefined) c = distractors(CH[[...w.shown][i]]).map(x => put(w.shown, i, x.shown));
+    else { const a = put(w.shown, i, alt(i).shown), b = put(w.shown, j, alt(j).shown); c = [a, b, put(a, j, [...b][j])] }
+    const seen = new Set([rd(w.shown)]); c = c.filter(s => !seen.has(rd(s)) && seen.add(rd(s)) && !(w.src && WORDS.has(s) && rd(s) === rd(w.shown)));
+    if (c.length > best.length) best = c;
+    if (best.length === 3) break;
+  }
+  return best.map(s => ({shown: s, 1: {en: rd(s)}, letters: lettersOf(s)}));
+}
+// Прогресс по знакам: верно = все знаки слова; ошибка = только те знаки, что перепутаны; «не знаю» не пишем
+function mark(w, ok, got, info) {
+  const a = [...w.shown], b = got ? [...got] : [], done = new Set();
+  a.forEach((c, i) => {
+    const l = CH[c]; if (!l || done.has(l)) return;
+    if (ok) { done.add(l); NH.record(l, true, info) }
+    else if (a.length === b.length && b[i] !== c) { done.add(l); NH.record(l, false, {...info, picked: CH[b[i]] || null}) }
+  });
+}
 
 // Ловушки: похожие на вид знаки, та же согласная или гласная (か / が / き / こ), всегда та же азбука.
 // Новый знак: в основном случайные, выученный: в основном похожие.
@@ -67,10 +154,11 @@ function distractors(w) {
 }
 
 const R = NH.round({
-  mode: "kana", pool,
+  mode: "kana", pool, find,
   rows: () => [
     {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
     {key: "rows", label: "kRows", multi: true, opts: ROWS.map(r => [r, r]), def: ["あ", "か"]},
+    {key: "what", label: "kWhat", opts: [["one", "あ"], ["three", "あかさ"], ["known", t("kKnown") + " · " + [...WORDS.keys()].filter(knownOf).length], ["word", t("kWords") + " · " + WORDS.size]], def: "one", cols: 2},
     {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["type", "あ → ⌨"]], def: "jp"}
   ],
   // кнопка «Таблица» под «Старт»: посмотреть знаки выбранных рядов перед тем, как отвечать
@@ -78,8 +166,8 @@ const R = NH.round({
     const b = document.createElement("button"); b.className = "btn alt"; b.id = "tbl"; b.innerHTML = `<span class="jp" style="color:var(--red);margin-right:8px">見</span>${esc(t("kTable"))}`;
     b.onclick = table; pre.appendChild(b);
   },
-  setup(c) { script = c.script; rows = c.rows; dir = c.dir },
-  ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...distractors(w)]); w.open = false; render() },
+  setup(c) { script = c.script; rows = c.rows; dir = c.dir; what = c.what || "one"; made = null },
+  ask(w) { if (dir !== "type") w.opts = NH.shuffle([w, ...(w.letters ? lineTraps(w) : distractors(w))]); w.open = false; render() },
   item: w => `<b class="jp">${esc(w.shown)}</b> <span class="mute">${esc(ro(w))}</span>`
 });
 
@@ -87,12 +175,12 @@ function render() {
   const w = R.cur;
   let h = `<button class="say" id="say" aria-label="Play" hidden>${SPK}</button>`;
   h += dir === "tr" ? `<div class="q rj">${esc(ro(w))}</div>`
-    : `<div class="q kn jp">${esc(w.shown)}</div>`;
+    : `<div class="q kn jp${w.letters ? " ln" : ""}"${w.letters ? ` style="font-size:clamp(34px,${Math.min(24, 62 / w.shown.length).toFixed(1)}vw,${Math.min(120, Math.floor(420 / w.shown.length))}px)"` : ""}>${esc(w.shown)}</div>`;
   if (dir === "type") h += NH.answerBox(t("kRomaji")).replace('class="jp"', "");
   else {
     const hide = st.think && !w.open;
     h += hide ? `<button class="reveal" id="reveal">${esc(t("showOpts"))}</button><div class="chs" hidden>` : `<div class="chs">`;
-    h += w.opts.map((o, i) => `<button class="ch ${dir === "tr" ? "jp big" : ""}" data-i="${i}">${esc(dir === "tr" ? o.shown : ro(o))}</button>`).join("") + `</div>` + (hide ? "" : NH.idk());
+    h += w.opts.map((o, i) => `<button class="ch ${dir === "tr" ? "jp big" + (w.letters ? " ln" : "") : ""}" data-i="${i}">${esc(dir === "tr" ? o.shown : ro(o))}</button>`).join("") + `</div>` + (hide ? "" : NH.idk());
   }
   $("card").innerHTML = h + `<div class="ex" id="ex"></div>`;
   if (dir === "type") $("in").focus();
@@ -120,8 +208,9 @@ $("card").addEventListener("click", e => { const k = e.target.closest("[data-say
 // после ответа: знак, его ромадзи и звук
 function after(ok) {
   const w = R.cur;
-  $("ex").innerHTML = `<span class="fix"><b class="jp">${esc(w.shown)}</b> <span>${esc(ro(w))}</span></span>`;
-  $("say").hidden = false; NH.speak(w.shown);
+  $("ex").innerHTML = `<span class="fix"><b class="jp">${esc(w.shown)}</b> <span>${esc(ro(w))}</span></span>` +
+    (w.src ? `<div class="mute" id="mean">${w.src[0] !== w.shown && /[一-鿿々]/.test(w.src[0]) ? `<span class="jp">${esc(w.src[0])}</span> ` : ""}${esc(NH.mean(w.src))}</div>` : "");
+  $("say").hidden = false; NH.speak(w.say || w.shown);
   R.answer(ok);
 }
 function choose(i) {
@@ -129,18 +218,22 @@ function choose(i) {
   if (!w || dir === "type" || (st.think && !w.open) || !R.lock()) return;
   const ok = i >= 0 && w.opts[i] === w; // i = -1: «не знаю»
   document.querySelectorAll(".ch").forEach((b, j) => { if (w.opts[j] === w) b.classList.add("ok"); else if (j === i) b.classList.add("bad") });
-  if (R.first()) NH.record(w, ok, {mode: "mc", dir, ms: performance.now() - R.t0, picked: ok || i < 0 ? null : w.opts[i], shown: w.opts});
+  if (w.letters) { if (R.first()) mark(w, ok, i < 0 ? "" : w.opts[i].shown, {mode: "mc", dir, ms: (performance.now() - R.t0) / w.letters.length}) }
+  else if (R.first()) NH.record(w, ok, {mode: "mc", dir, ms: performance.now() - R.t0, picked: ok || i < 0 ? null : w.opts[i], shown: w.opts});
   after(ok);
 }
 function check(idk) {
   const w = R.cur, v = idk ? "" : $("in").value.trim().toLowerCase();
   if ((!v && !idk) || !R.lock()) return;
   // ромадзи по Хэпберну, но принимаем и привычные варианты: si/ti/tu/hu/zi/wo→o
-  const alt = {shi: "si", chi: "ti", tsu: "tu", fu: "hu", ji: "zi", wo: "o"};
-  const ok = !idk && (v === ro(w) || v === alt[ro(w)] || romaji.same(v, w.shown));
+  const norm = s => s.replace(/[\s']/g, "").replace(/shi/g, "si").replace(/chi/g, "ti").replace(/tsu/g, "tu").replace(/fu/g, "hu").replace(/ji/g, "zi").replace(/wo/g, "o");
+  const ok = !idk && ((!w.src && norm(v) === norm(ro(w))) || romaji.same(v, w.shown));
   $("in").classList.add(ok ? "ok" : "bad"); $("in").readOnly = true; $("go").disabled = true;
   $("res").innerHTML = `<div class="big2 ${ok ? "ok" : "bad"}">${esc(ro(w))}</div>`;
-  if (R.first()) NH.record(w, ok, {mode: "type", ms: performance.now() - R.t0});
+  if (w.letters) {
+    const got = romaji.hira(romaji.toKana(v));
+    if (R.first()) mark(w, ok, w.shown === romaji.hira(w.shown) ? got : toKata(got), {mode: "type", ms: (performance.now() - R.t0) / w.letters.length});
+  } else if (R.first()) NH.record(w, ok, {mode: "type", ms: performance.now() - R.t0});
   after(ok);
 }
 
@@ -148,7 +241,7 @@ $("card").addEventListener("click", e => {
   if (e.target.closest("#reveal") && R.cur) { R.cur.open = true; render(); R.t0 = performance.now(); return }
   const c = e.target.closest(".ch"); if (c) { choose(+c.dataset.i); return }
   if (e.target.closest("#idk")) { dir === "type" ? check(true) : choose(-1); return }
-  if (e.target.closest("#say") && R.cur) NH.speak(R.cur.shown, true);
+  if (e.target.closest("#say") && R.cur) NH.speak(R.cur.say || R.cur.shown, true);
 });
 $("card").addEventListener("submit", e => { e.preventDefault(); check() });
 document.addEventListener("keydown", e => {

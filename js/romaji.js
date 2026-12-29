@@ -14,7 +14,8 @@ window.romaji = (function () {
     ja: "じゃ", ju: "じゅ", jo: "じょ", jya: "じゃ", jyu: "じゅ", jyo: "じょ", zya: "じゃ", zyu: "じゅ", zyo: "じょ",
     cha: "ちゃ", chu: "ちゅ", cho: "ちょ", tya: "ちゃ", tyu: "ちゅ", tyo: "ちょ",
     nya: "にゃ", nyu: "にゅ", nyo: "にょ", hya: "ひゃ", hyu: "ひゅ", hyo: "ひょ", bya: "びゃ", byu: "びゅ", byo: "びょ",
-    pya: "ぴゃ", pyu: "ぴゅ", pyo: "ぴょ", mya: "みゃ", myu: "みゅ", myo: "みょ", rya: "りゃ", ryu: "りゅ", ryo: "りょ"
+    pya: "ぴゃ", pyu: "ぴゅ", pyo: "ぴょ", mya: "みゃ", myu: "みゅ", myo: "みょ", rya: "りゃ", ryu: "りゅ", ryo: "りょ",
+    fa: "ふぁ", fi: "ふぃ", fe: "ふぇ", fo: "ふぉ", che: "ちぇ", she: "しぇ", je: "じぇ", we: "うぇ", thi: "てぃ", dhi: "でぃ"
   };
   const V = "aeiou";
   function toKana(s) {
@@ -25,6 +26,7 @@ window.romaji = (function () {
       if (c === "-") { out += "ー"; i++; continue }
       if (c === "'") { i++; continue }
       if (c === "n" && (n === undefined || n === "'" || (!V.includes(n) && n !== "y"))) { out += "ん"; i += n === "'" ? 2 : 1; continue }
+      if (s.startsWith("tch", i)) { out += "っ"; i++; continue } // matchi → まっち
       if (c === n && c !== "n" && !V.includes(c) && /[a-z]/.test(c)) { out += "っ"; i++; continue }
       let hit = false;
       for (const len of [3, 2, 1]) { const k = s.slice(i, i + len); if (T[k]) { out += T[k]; i += len; hit = true; break } }
@@ -46,6 +48,8 @@ window.romaji = (function () {
     return out;
   }
   function same(input, expected) {
+    // ti / di читаются как ち / ぢ, но в слове с ティ / ディ это ティ / ディ
+    if (/てぃ|でぃ/.test(hira(expected)) && /(^|[^t])ti|di/i.test(input) && same(input.replace(/ti/gi, "thi").replace(/di/gi, "dhi"), expected)) return true;
     let a = hira(toKana(input)).replace(/[\s・、。]/g, ""), b = hira(expected).replace(/[\s・、。]/g, "");
     if (/ー/.test(expected)) { a = collapse(a); b = collapse(b) }
     return a === b;

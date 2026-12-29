@@ -1,7 +1,7 @@
 // 日本語 · ядро: настройки, перевод, тема, ромадзи для показа, озвучка.
 // Каждый следующий файл (memory, sync, ui, round) дописывает свои функции в тот же window.NH.
 (function () {
-  const VERSION = "0.0-115";
+  const VERSION = "0.0-118";
 
   // localStorage с префиксом nh- и JSON внутри; без исключений, если хранилище недоступно
   const LS = {
@@ -72,6 +72,9 @@
       if (c === "っ") { const nx = RO[n] || ""; out += nx.startsWith("ch") ? "t" : nx[0] || ""; continue }
       if (c === "ー") { const v = out.slice(-1); if (MAC[v]) out = out.slice(0, -1) + MAC[v]; continue }
       if (SMALL[n] && RO[c]) { const b = RO[c]; out += (/^(shi|chi|ji)$/.test(b) ? b.slice(0, -1) : b.slice(0, -1) + "y") + SMALL[n]; i++; continue }
+      // ファ フィ チェ ティ в заимствованных словах: согласная + маленькая гласная
+      const sv = {"ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o"}[n];
+      if (sv && RO[c]) { out += (c === "う" ? "w" : RO[c].replace(/[aiueo]$/, "")) + sv; i++; continue }
       if (c === "ん" && n && /^[aiueoy]/.test(RO[n] || "")) { out += "n'"; continue }
       if ((c === "う" && /[ou]$/.test(out)) || (c === "お" && /o$/.test(out))) { out = out.slice(0, -1) + MAC[out.slice(-1)]; continue }
       out += RO[c] != null ? RO[c] : c;
@@ -162,6 +165,12 @@
   };
   const tag = () => ""; // подпись сценария ловушек (soft, mirror…) была для отладки, пользователю не нужна
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ver) : ver();
+
+  // Счётчик заходов GoatCounter (без кук и имён): haematospiza.goatcounter.com. Только на живом сайте, локальные проверки не считаем
+  if (location.hostname === "haematospiza.github.io") {
+    const g = document.createElement("script"); g.async = true; g.src = "https://gc.zgo.at/count.js";
+    g.dataset.goatcounter = "https://haematospiza.goatcounter.com/count"; document.head.appendChild(g);
+  }
 
   // Сайт хранит свои файлы на устройстве (sw.js в корне): открывается при плохой связи и без интернета
   try { sessionStorage.removeItem("nh-reloaded") } catch (e) {}

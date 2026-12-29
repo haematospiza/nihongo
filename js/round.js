@@ -6,6 +6,7 @@
 // Незаконченный раунд сохраняется после каждого вопроса (и в облако); на экране настроек плитка «Продолжить».
 //
 // const R = NH.round({mode, pool, rows, setup(cfg), ask(w), item(w), autoMs, keep})
+//   find(key): слово по ключу, если его нет в pool() (Кана: другие ряды, случайные тройки), чтобы «Продолжить» работало
 //   keep: false, если раунд не надо сохранять (Числа: задания случайные)
 //   mode: ключ для запоминания настроек;  rows(): доп. строки экрана настроек (как в NH.pre)
 //   setup(cfg): применить выбранные настройки;  ask(w): нарисовать вопрос;  item(w): строка в списке ошибок
@@ -55,7 +56,7 @@ NH.round = function (o) {
   // check: только проверить, можно ли продолжить (без запуска)
   function restore(check) {
     const s = NH.mem.run(o.mode); if (!s) return null;
-    const by = new Map(pool().map(w => [w[0], w])), get = a => (a || []).map(k => by.get(k)).filter(Boolean);
+    const by = new Map(pool().map(w => [w[0], w])), get = a => (a || []).map(k => by.get(k) || (o.find && o.find(k))).filter(Boolean);
     const q = get(s.q);
     if (!q.length && !s.endless) return null;
     if (check) return s;
