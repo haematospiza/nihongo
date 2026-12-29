@@ -158,8 +158,18 @@
   function snapshot() {
     const h = getHist(), d = day(new Date()); h[d] = {};
     for (const s of SETS) h[d][s.id] = known(s);
+    h[d]._all = knownAll(); // всего без повторов: одно слово бывает в нескольких наборах
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
     setHist(h);
+  }
+  const knownAll = () => { const u = new Map(); for (const s of SETS) for (const w of s.words) u.set(w[0], w); return known({words: [...u.values()]}) };
+  // На сколько слов стало больше: {today, week}. today = null, если сегодня ещё не занимался.
+  // За прошлые дни без _all (до v0.0-122) считаем по наборам, там слово из двух наборов считается дважды
+  function gains() {
+    const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now).sort(), wk = day(new Date(Date.now() - 7 * DAY));
+    const from = k => k && h[k]._all != null ? knownAll() - h[k]._all : SETS.reduce((a, s) => a + known(s) - (k && h[k][s.id] || 0), 0);
+    if (!keys.length) { const n = h[now] ? knownAll() : 0; return {today: h[now] ? n : null, week: n} }
+    return {today: h[now] ? from(keys[keys.length - 1]) : null, week: from(keys.filter(k => k <= wk).pop() || keys[0])};
   }
   function trend(set) {
     const h = getHist(), keys = Object.keys(h).sort(), wk = day(new Date(Date.now() - 7 * DAY));
@@ -322,5 +332,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, kanjiInPlay, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, kanjiInPlay, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, gains, pick, record, distractors, question, mem, SCENARIOS});
 })();

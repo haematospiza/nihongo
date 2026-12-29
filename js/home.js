@@ -180,6 +180,10 @@
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
+    // «+3 сегодня · +12 за неделю»: сегодня появляется после первого ответа за день, нули не показываем
+    const g = NH.gains(), sg = (n, key) => n ? `<span class="${n > 0 ? "up" : ""}">${n > 0 ? "+" : "−"}${Math.abs(n)} ${esc(t(key))}</span>` : "";
+    const gl = [sg(g.today, "today"), sg(g.week, "week")].filter(Boolean).join(" · ");
+    if (gl) $("lprog").insertAdjacentHTML("beforeend", `<small class="gain">${gl}</small>`);
     const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
     const one = s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
