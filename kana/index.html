@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="日本語">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="../css/site.css?v=0.0-145">
+<link rel="stylesheet" href="../css/site.css?v=0.0-147">
 <style>
 .q.kn{font-size:clamp(72px,24vw,120px);font-weight:600;line-height:1.1}
 .q.rj{font-size:clamp(40px,12vw,60px)}
@@ -36,18 +36,18 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-145"></script>
-<script src="../data/words.js?v=0.0-145"></script>
-<script src="../data/kana.js?v=0.0-145"></script>
-<script src="../js/strings.js?v=0.0-145"></script>
-<script src="../js/core.js?v=0.0-145"></script>
-<script src="../js/mysets.js?v=0.0-145"></script>
-<script src="../js/memory.js?v=0.0-145"></script>
-<script src="../js/sync.js?v=0.0-145"></script>
-<script src="../js/sets.js?v=0.0-145"></script>
-<script src="../js/ui.js?v=0.0-145"></script>
-<script src="../js/round.js?v=0.0-145"></script>
-<script src="../js/romaji.js?v=0.0-145"></script>
+<script src="../config.js?v=0.0-147"></script>
+<script src="../data/words.js?v=0.0-147"></script>
+<script src="../data/kana.js?v=0.0-147"></script>
+<script src="../js/strings.js?v=0.0-147"></script>
+<script src="../js/core.js?v=0.0-147"></script>
+<script src="../js/mysets.js?v=0.0-147"></script>
+<script src="../js/memory.js?v=0.0-147"></script>
+<script src="../js/sync.js?v=0.0-147"></script>
+<script src="../js/sets.js?v=0.0-147"></script>
+<script src="../js/ui.js?v=0.0-147"></script>
+<script src="../js/round.js?v=0.0-147"></script>
+<script src="../js/romaji.js?v=0.0-147"></script>
 <script>
 {
 // かな: азбука отдельно от слов, по рядам. Знак → ромадзи (jp), ромадзи → знак (tr), знак → написать ромадзи (type).
@@ -56,7 +56,7 @@ const {t, esc, st, SPK} = NH, $ = id => document.getElementById(id);
 const ALL = window.KANA, LOOK = {};
 for (const line of window.KANA_LOOK) for (const a of line.split(" ")) for (const b of line.split(" ")) if (a !== b) (LOOK[a] = LOOK[a] || []).push(b);
 const ro = w => w[1].en;
-let script = "hira", rows = ["あ", "か"], dir = "jp", what = "one", src = "genki", made = null, len = 0;
+let script = "hira", rows = ["あ", "か"], dir = "jp", what = "one", src = "core", made = null, len = 0;
 const ROWS = ["あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "が", "ざ", "だ", "ば", "ぱ"];
 const letters = () => ALL.filter(w => (script === "both" || w.script === script) && rows.includes(w.row));
 const pool = () => what === "one" ? letters() : made || (made = what === "three" ? threes(len || 60) : wordPool());
@@ -95,7 +95,7 @@ for (const s of window.SETS) for (const w of s.words) {
 }
 // «Знакомые», как в «Писать»: хоть раз доходили до 3 точек. Возвращает само знакомое слово
 const knownOf = k => (BYK[k] || []).find(w => NH.best(w) >= 3);
-const genkiOf = k => (BYK[k] || []).find(w => !window.NOT_GENKI.has(w[0]));
+const coreOf = k => (BYK[k] || []).find(w => !window.EXTRA_WORDS.has(w[0]));
 const count = f => [...WORDS.keys()].filter(f).length;
 function word(k, src) {
   const r = NH.toRomaji(k);
@@ -103,7 +103,7 @@ function word(k, src) {
 }
 function wordPool() {
   const okc = c => CH[c] ? rows.includes(CH[c].row) : "っッ".includes(c) ? rows.includes("た") : "ゃゅょャュョ".includes(c) ? rows.includes("や") : c === "ー";
-  const fit = [...WORDS].map(([k, w]) => [k, src === "known" ? knownOf(k) : src === "genki" ? genkiOf(k) : w]).filter(([k, w]) => w && [...k].every(okc)), isK = k => /[ァ-ヶ]/.test(k);
+  const fit = [...WORDS].map(([k, w]) => [k, src === "known" ? knownOf(k) : src === "core" ? coreOf(k) : w]).filter(([k, w]) => w && [...k].every(okc)), isK = k => /[ァ-ヶ]/.test(k);
   const hira = fit.filter(([k]) => !isK(k)), kata = fit.filter(([k]) => isK(k)), out = [];
   if (script !== "kata") out.push(...hira.map(p => word(...p)));
   if (script !== "hira") {
@@ -174,8 +174,8 @@ const R = NH.round({
     {key: "script", label: "kScript", opts: [["hira", "あ " + t("kHira")], ["kata", "ア " + t("kKata")], ["both", t("kBoth")]], def: "hira"},
     {key: "rows", label: "kRows", multi: true, opts: ROWS.map(r => [r, r]), def: ["あ", "か"]},
     {key: "what", label: "kWhat", opts: [["one", "あ"], ["three", "あかさ"], ["word", t("kWord")]], def: "one"},
-    {key: "src", label: "kPool", when: get => get("what") === "word", def: "genki",
-      opts: [["known", t("wKnown") + " · " + count(knownOf)], ["genki", "Genki · " + count(genkiOf)], ["all", t("kAll") + " · " + WORDS.size]]},
+    {key: "src", label: "kPool", when: get => get("what") === "word", def: "core",
+      opts: [["known", t("wKnown") + " · " + count(knownOf)], ["core", t("kCore") + " · " + count(coreOf)], ["all", t("kAll") + " · " + WORDS.size]]},
     {key: "dir", label: "qDir", opts: [["jp", "あ → a"], ["tr", "a → あ"], ["type", "あ → ⌨"]], def: "jp"}
   ],
   // кнопка «Таблица» под «Старт»: посмотреть знаки выбранных рядов перед тем, как отвечать

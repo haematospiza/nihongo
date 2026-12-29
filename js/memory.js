@@ -8,6 +8,18 @@
   // «Ошибки» (MISTAKES): не настоящий набор, а все слова из всех наборов, где последний ответ был ошибкой.
   // Ответил верно: слово уходит из списка.
   const MISTAKES = "mistakes";
+  // Наборы перерезали в v0.0-146: сохранённый выбор, выключенные слова и «не считать» один раз переводим на новые id (window.SET_MOVED)
+  const MOVED = window.SET_MOVED || {};
+  {
+    const old = LS.get("sets", []), off = LS.get("off", []), pOff = LS.get("progOff", []), uniq = a => [...new Set(a)], own = id => Object.hasOwn(MOVED, id);
+    if (old.some(own)) LS.set("sets", uniq(old.flatMap(id => own(id) ? MOVED[id] : [id])));
+    if (off.some(k => own(k.split(":")[0]))) LS.set("off", uniq(off.flatMap(k => {
+      const i = k.indexOf(":"), w = k.slice(i + 1); if (!own(k.slice(0, i))) return [k];
+      return SETS.filter(s => !s.mine && s.words.some(x => x[0] === w)).map(s => s.id + ":" + w) })));
+    // новый набор не считаем, только если не считались все старые, из которых он собран
+    if (pOff.some(own)) { const from = {}; for (const o in MOVED) for (const n of MOVED[o]) (from[n] = from[n] || []).push(o);
+      LS.set("progOff", uniq([...pOff.filter(x => !own(x)), ...Object.keys(from).filter(n => from[n].every(o => pOff.includes(o)))])) }
+  }
   st.sets = LS.get("sets", [SETS[0] && SETS[0].id]).filter(id => id === MISTAKES || SETS.some(s => s.id === id));
   if (!st.sets.length && SETS[0]) st.sets = [SETS[0].id];
   st.off = new Set(LS.get("off", []));
@@ -159,18 +171,25 @@
   const MODES = ["@仮", "@漢", "@活", "@助"];
   const knownAt = id => id[0] === "@" ? Object.keys(stats).filter(k => k.startsWith(id.slice(1) + ":") && lvl([k]) >= 3).length : known(SETS.find(s => s.id === id) || {words: []});
   function counts(pre) { const o = {}; for (const id of [...SETS.map(s => s.id), ...MODES]) { const n = knownAt(id); if (n) o[pre + id] = n } return o }
-  function dayStart() { const h = getHist(), d = day(new Date()); if (h[d]) return; h[d] = {...counts(""), ...counts("0:"), "0": 1}; setHist(h) }
+  // v: 2 у дня значит, что он записан уже с новой нарезкой (id вида a-, b-, n-). В днях без метки таких наборов просто нет, это не ноль
+  const isNew = id => /^[abn]-/.test(id), has = (T, id) => !!T && (!isNew(id) || T.v === 2);
+  const pickNew = o => Object.fromEntries(Object.entries(o).filter(([k]) => isNew(k.replace("0:", ""))));
+  function dayStart() {
+    const h = getHist(), d = day(new Date()); if (h[d] && h[d].v === 2) return;
+    h[d] = h[d] ? {...h[d], ...pickNew(counts("")), ...pickNew(counts("0:")), v: 2} : {...counts(""), ...counts("0:"), "0": 1, v: 2}; setHist(h);
+  }
   function snapshot() {
     const h = getHist(), d = day(new Date()), start = Object.fromEntries(Object.entries(h[d] || {}).filter(([k]) => k === "0" || k.startsWith("0:")));
-    h[d] = {...counts(""), ...start};
+    h[d] = {...counts(""), ...start, v: 2};
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
     for (const k of keys) if (k !== d && h[k] && h[k]["0"]) for (const x in h[k]) if (x === "0" || x.startsWith("0:")) delete h[k][x];
     setHist(h);
   }
   // На сколько больше знаю: week за 7 дней, today с первого ответа сегодня (что забылось за ночь, сюда не попадает)
   function gain(id) {
-    const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now).sort(), wk = day(new Date(Date.now() - 7 * DAY));
-    const k7 = keys.filter(k => k <= wk).pop() || keys[0], last = keys[keys.length - 1], n = knownAt(id), T = h[now];
+    const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now && has(h[k], id)).sort(), wk = day(new Date(Date.now() - 7 * DAY));
+    const k7 = keys.filter(k => k <= wk).pop() || keys[0], last = keys[keys.length - 1], n = knownAt(id), T = has(h[now], id) ? h[now] : null;
+    if (!keys.length && isNew(id)) { const x = T ? n - (T["0:" + id] || 0) : 0; return {week: x, today: x} } // первый день после перерезки
     return {week: n - (k7 && h[k7][id] || 0), today: !T ? 0 : n - ((T["0"] ? T["0:" + id] : last && h[last][id]) || 0)};
   }
   // Пора повторить: слово уже встречалось и его срок вышел (или была ошибка больше 10 минут назад)
@@ -206,7 +225,7 @@
   // выученное чаще злыми ловушками. Твои личные путаницы подмешиваются всегда. В конце добираем из группы.
   const SET_OF = {};
   for (const set of SETS) for (const w of set.words) if (!SET_OF[w[0]]) SET_OF[w[0]] = set.id;
-  const KIND = {numbers: "num", kanji: "kanji", phrases: "phrase", days: "day"};
+  const KIND = {kanji: "kanji", kn5: "kanji", kn4: "kanji"};
   const WK = window.WORD_KIND || {};
   const kind = w => WK[w[0]] || (/^to /.test(w[1].en) ? "verb" : KIND[SET_OF[w[0]]] || "noun");
   const ALL = []; { const seen = new Set(); for (const s of SETS) for (const w of s.words) if (!seen.has(w[0])) { seen.add(w[0]); ALL.push(w) } }
