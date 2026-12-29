@@ -141,19 +141,21 @@
     };
     const on = (r, v) => r.multi ? val(r).includes(v) : val(r) === v;
     const shown = () => rows.filter(r => !r.when || r.when(key => val(rows.find(x => x.key === key))));
+    // Подпись над рядом только там, где кнопки сами не говорят, что это: голые цифры (пары, жизни, пропуски) или cap: true
+    const cap = r => r.cap || r.opts.every(o => /^\d+$/.test(o[1])) ? `<span>${esc(t(r.label))}</span>` : "";
     const draw = () => {
       // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
       el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}
         <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button>
         <button class="gs" id="gsbtn" type="button" aria-expanded="${gsOpen}" aria-controls="gsrows">${ICON.sliders}${esc(t("gameSet"))}</button>
-        <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr"><span>${esc(t(r.label))}</span><div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
+        <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr" role="group" aria-label="${esc(t(r.label))}">${cap(r)}<div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); gsOpen = false; onStart(cfg) };
       el.querySelector("#gsbtn").onclick = e => { gsOpen = !gsOpen; e.currentTarget.setAttribute("aria-expanded", gsOpen); el.querySelector("#gsrows").hidden = !gsOpen };
       if (top) top(el.querySelector(".pre"));
     };
     // степпер: − значение +  (значения по списку r.values, 0 = без конца)
     const stepRow = r => { const v = val(r), i = r.values.indexOf(v);
-      return `<div class="prr"><span>${esc(t(r.label))}</span><div class="stp"><button data-sk="${r.key}" data-d="-1" aria-label="−" ${i <= 0 ? "disabled" : ""}>−</button><div class="sv"><b>${v ? v : "∞"}</b><small>${esc(r.unit(v))}</small></div><button data-sk="${r.key}" data-d="1" aria-label="+" ${i >= r.values.length - 1 ? "disabled" : ""}>+</button></div></div>` };
+      return `<div class="prr" role="group" aria-label="${esc(t(r.label))}"><div class="stp"><button data-sk="${r.key}" data-d="-1" aria-label="−" ${i <= 0 ? "disabled" : ""}>−</button><div class="sv"><b>${v ? v : "∞"}</b><small>${esc(r.unit(v))}</small></div><button data-sk="${r.key}" data-d="1" aria-label="+" ${i >= r.values.length - 1 ? "disabled" : ""}>+</button></div></div>` };
     el.onclick = e => {
       const sb = e.target.closest("[data-sk]");
       if (sb && el.querySelector(".pre")) { const r = rows.find(x => x.key === sb.dataset.sk), i = r.values.indexOf(val(r)) + +sb.dataset.d; if (i >= 0 && i < r.values.length) { LS.set(k(r), r.values[i]); draw() } return }
