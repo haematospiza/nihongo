@@ -2,7 +2,7 @@
 // ic — кандзи-иконка набора в списке.
 // Слово: [как показывать, {en, uk}, пример или подсказка, (необязательно) как произносить]
 window.SETS = [
-  {id: "new10", ic: "新", name: {en: "Tutor list: 10 new", uk: "Від викладача: 10 нових", es: "Del profesor: 10 nuevas"}, words: [
+  {id: "new10", ic: "新", name: {en: "First words", uk: "Перші слова", es: "Primeras palabras"}, words: [
     ["となり", {en: "next to", uk: "поруч"}, "がっこうの となり"],
     ["うしろ", {en: "behind", uk: "позаду"}, "テレビの うしろ"],
     ["まえ", {en: "in front", uk: "перед, попереду"}, "うちの まえ"],
@@ -39,7 +39,7 @@ window.SETS = [
     ["ある", {en: "there is (things)", uk: "є (про речі)"}, "ラーメンが あります"],
     ["いる", {en: "there is (living)", uk: "є (про живих)"}, "ねこが います"]
   ]},
-  {id: "g1", ic: "人", name: {en: "Genki 1: people & school", uk: "Генкі 1: люди й навчання", es: "Genki 1: personas y escuela"}, words: [
+  {id: "g1", ic: "人", name: {en: "People & school", uk: "Люди й навчання", es: "Personas y escuela"}, words: [
     ["わたし", {en: "I", uk: "я"}, "わたしは がくせいです"],
     ["がくせい", {en: "student", uk: "студент"}, ""],
     ["だいがくせい", {en: "university student", uk: "студент університету"}, ""],
@@ -61,7 +61,7 @@ window.SETS = [
     ["ごぜん", {en: "a.m.", uk: "до полудня"}, ""],
     ["ごご", {en: "p.m.", uk: "після полудня"}, ""]
   ]},
-  {id: "g2", ic: "円", name: {en: "Genki 2: this & that, shopping", uk: "Генкі 2: це-те, покупки", es: "Genki 2: esto y aquello, compras"}, words: [
+  {id: "g2", ic: "円", name: {en: "This & that, shopping", uk: "Це-те, покупки", es: "Esto y aquello, compras"}, words: [
     ["これ", {en: "this (near me)", uk: "це (біля мене)"}, ""],
     ["それ", {en: "that (near you)", uk: "те (біля тебе)"}, ""],
     ["あれ", {en: "that over there", uk: "он те"}, ""],
@@ -78,7 +78,7 @@ window.SETS = [
     ["きっさてん", {en: "café", uk: "кавʼярня"}, ""],
     ["レストラン", {en: "restaurant", uk: "ресторан"}, ""]
   ]},
-  {id: "g3", ic: "食", name: {en: "Genki 3: daily life", uk: "Генкі 3: розпорядок дня", es: "Genki 3: vida diaria"}, words: [
+  {id: "g3", ic: "食", name: {en: "Daily life", uk: "Розпорядок дня", es: "Vida diaria"}, words: [
     ["あさごはん", {en: "breakfast", uk: "сніданок"}, ""],
     ["ひるごはん", {en: "lunch", uk: "обід"}, ""],
     ["ばんごはん", {en: "dinner", uk: "вечеря"}, ""],
@@ -98,7 +98,7 @@ window.SETS = [
     ["すき", {en: "like", uk: "подобається"}, "〜が すきです"],
     ["だいすき", {en: "love", uk: "дуже подобається"}, ""]
   ]},
-  {id: "g5", ic: "形", name: {en: "Genki 5: adjectives", uk: "Генкі 5: прикметники", es: "Genki 5: adjetivos"}, words: [
+  {id: "g5", ic: "形", name: {en: "Adjectives", uk: "Прикметники", es: "Adjetivos"}, words: [
     ["げんき", {en: "healthy, energetic", uk: "здоровий, енергійний", es: "sano, enérgico"}, "げんきな ひと"],
     ["すき", {en: "like", uk: "подобається, улюблений", es: "gustar"}, "すきな ラーメン"],
     ["おおきい", {en: "big", uk: "великий", es: "grande"}, "おおきい うち"],
@@ -2201,7 +2201,7 @@ window.SETS = [
 // Группы наборов в списке выбора: галочка группы включает или выключает все её наборы.
 // Набор, которого нет ни в одной группе, попадает в «Другое».
 window.SET_GROUPS = [
-  {id: "course", ic: "教", name: {en: "Genki & tutor", uk: "Генкі й викладач", es: "Genki y profesor"}, sets: ["new10", "g1", "g2", "g3", "g5", "kanji", "kwords", "kata"]},
+  {id: "course", ic: "基", name: {en: "Basics", uk: "Основи", es: "Básico"}, sets: ["new10", "g1", "g2", "g3", "g5", "kanji", "kwords", "kata"]},
   {id: "topics", ic: "題", name: {en: "Topics", uk: "Теми", es: "Temas"}, sets: ["verbs", "family", "days", "time", "numbers", "phrases"]},
   {id: "jlpt5", ic: "五", name: {en: "JLPT N5", uk: "JLPT N5", es: "JLPT N5"}, sets: ["kn5", "w5-people", "w5-food", "w5-time", "w5-num", "w5-place", "w5-travel", "w5-things", "w5-body", "w5-nature", "w5-study", "w5-fun", "w5-adj", "w5-ask", "w5-words", "w5-vmove", "w5-vtalk", "w5-vlife", "w5-vother"]},
   {id: "jlpt4", ic: "四", name: {en: "JLPT N4", uk: "JLPT N4", es: "JLPT N4"}, sets: ["kn4", "w4-people", "w4-food", "w4-time", "w4-num", "w4-place", "w4-travel", "w4-things", "w4-body", "w4-nature", "w4-study", "w4-fun", "w4-adj", "w4-ask", "w4-words1", "w4-words2", "w4-vmove", "w4-vtalk", "w4-vlife", "w4-vother", "w4-vkeigo"]},

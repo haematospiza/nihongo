@@ -52,7 +52,7 @@ with sync_playwright() as p:
     o["quiz"] = pg.inner_text(".sq[href=\"quiz/\"]")
     o["pick"] = pg.inner_text("#pick")
     pg.click("#pick"); o["menu_rows"] = pg.locator(".menu .row").count()
-    pg.click(".menu .row >> nth=1"); pg.click(".menu .row >> nth=2"); o["pick3"] = pg.inner_text("#pick span")
+    pg.click(".menu .tile >> nth=1"); pg.click(".menu .tile >> nth=2"); o["pick3"] = pg.inner_text("#pick span")
     pg.locator("[data-open]").first.click(); pg.locator("[data-oset]").first.click(); o["menu_words"] = pg.locator(".row.wd").count(); pg.mouse.click(5, 5)
     o["who"] = pg.inner_text("#who")
     pg.click("#lprog"); pg.wait_for_timeout(50); o["prog_rows"] = pg.locator(".ps").count(); o["lprog"] = pg.inner_text("#lprog")
