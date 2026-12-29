@@ -97,6 +97,7 @@ NH.round = function (o) {
     return c.length ? c[Math.floor(Math.random() * c.length)] : null;
   }
   function next() {
+    $("card").classList.remove("skipped");
     clearTimeout(timer);
     if (deadline && Date.now() >= deadline) { end(); return } // время вышло: заканчиваем после текущего вопроса
     if (endless) refill();
@@ -141,7 +142,8 @@ NH.round = function (o) {
   // а следующее нажатие идёт дальше. Варианты спрятаны («сначала подумай»): сначала открываем их
   function skip() {
     if ($("reveal")) $("reveal").click();
-    const b = $("idk"); if (b) b.click();
+    // пропуск: ответ показываем серым, а не зелёным, чтобы не выглядел угаданным (.skipped в site.css)
+    const b = $("idk"); if (b) { $("card").classList.add("skipped"); b.click() }
   }
   $("next").onclick = () => { if (R.cur && !R.answered) skip(); else next() };
   $("fin").onclick = end;

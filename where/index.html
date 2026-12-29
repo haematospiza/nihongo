@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="日本語">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="../css/site.css?v=0.0-132">
+<link rel="stylesheet" href="../css/site.css?v=0.0-134">
 <style>
 .card{padding:18px 14px 18px}
 .q2{font-size:20px;font-weight:600}
@@ -33,15 +33,15 @@ svg.scene{width:100%;height:auto;display:block;margin:10px auto 0;max-width:420p
 <div class="card" id="card"></div>
 <button class="btn nx" id="next" disabled></button>
 </div>
-<script src="../config.js?v=0.0-132"></script>
-<script src="../data/words.js?v=0.0-132"></script>
-<script src="../js/strings.js?v=0.0-132"></script>
-<script src="../js/core.js?v=0.0-132"></script>
-<script src="../js/mysets.js?v=0.0-132"></script>
-<script src="../js/memory.js?v=0.0-132"></script>
-<script src="../js/sync.js?v=0.0-132"></script>
-<script src="../js/sets.js?v=0.0-132"></script>
-<script src="../js/ui.js?v=0.0-132"></script>
+<script src="../config.js?v=0.0-134"></script>
+<script src="../data/words.js?v=0.0-134"></script>
+<script src="../js/strings.js?v=0.0-134"></script>
+<script src="../js/core.js?v=0.0-134"></script>
+<script src="../js/mysets.js?v=0.0-134"></script>
+<script src="../js/memory.js?v=0.0-134"></script>
+<script src="../js/sync.js?v=0.0-134"></script>
+<script src="../js/sets.js?v=0.0-134"></script>
+<script src="../js/ui.js?v=0.0-134"></script>
 <script>
 {
 // Где кошка? Картинка с кошкой и предметом, выбери слово места. 10 вопросов.
@@ -86,7 +86,7 @@ const scene = k => `<svg class="scene" viewBox="0 0 300 215" role="img" aria-lab
 let shown = false, t0 = 0, order = [], i = 0, score = 0, cur = null, opts = [], answered = false, timer = null;
 function start() { order = NH.pick(W, 6).concat(NH.pick(W, 4)); i = 0; score = 0; ask() }
 function ask() {
-  clearTimeout(timer); answered = false; $("next").hidden = false; $("next").disabled = false; $("next").classList.add("wait");
+  clearTimeout(timer); answered = false; $("card").classList.remove("skipped"); $("next").hidden = false; $("next").disabled = false; $("next").classList.add("wait");
   if (i >= order.length) { end(); return }
   cur = order[i]; $("n").textContent = i + 1; $("score").textContent = score;
   // кошка справа от телевизора это и となり, и みぎ, и ちかく: такие слова не ставим вместе с правильным, иначе два верных ответа
@@ -115,7 +115,7 @@ function end() {
   NH.actions($("card"), [NH.AGAIN(start), NH.HOME]);
 }
 $("card").addEventListener("click", e => { if (e.target.closest("#reveal")) { shown = true; render(); t0 = performance.now(); return } const c = e.target.closest(".ch"); if (c) answer(+c.dataset.i) });
-$("next").onclick = () => { if (!answered && cur) { shown = true; if (NH.st.think) render(); answer(-1) } else ask() };
+$("next").onclick = () => { if (!answered && cur) { shown = true; if (NH.st.think) render(); $("card").classList.add("skipped"); answer(-1) } else ask() };
 document.addEventListener("keydown", e => { if (/^[1-4]$/.test(e.key)) answer(+e.key - 1); if ((e.key === "Enter" || e.key === " ") && !e.target.closest("select, input, .cfgp") && !$("next").hidden && answered) { e.preventDefault(); if (!e.repeat) ask() } });
 function labels() { $("lscore").textContent = t("score"); $("next").textContent = t("next") }
 NH.header($("top"), "where", true);

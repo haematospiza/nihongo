@@ -49,14 +49,13 @@ svg.i{width:20px;height:20px}
 #snd.off{color:var(--mute)}
 /* Язык: кнопка с флагом и меню вниз */
 .ld{position:relative}
-.ib.lb .fl{font-size:19px}
-.fl{font-size:16px;line-height:1}
+.fl{font:500 18px/1 var(--jp)}
 .lm{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px #0006}
-.lm button{display:grid;place-items:center;width:44px;height:40px;padding:0;border:0;border-radius:9px;background:none;color:var(--ink);font-size:15px;text-align:left}
+.lm button{display:flex;align-items:center;gap:10px;width:100%;height:42px;padding:0 14px 0 10px;white-space:nowrap;border:0;border-radius:9px;background:none;color:var(--ink);font-size:15px;text-align:left}
 .lm button:hover{background:var(--card)}
 .lm button[aria-checked=true]{color:var(--red);font-weight:600}
 .lm button[aria-checked=true]{background:color-mix(in srgb,var(--red) 18%,transparent)}
-.lm .fl{font-size:20px}
+.lm .fl{color:var(--red);width:22px;text-align:center}
 .tiles button .fl,.tiles button{font-variant-emoji:emoji}
 
 /* ===== 注: кнопка-примечание и всплывающий текст */
@@ -281,3 +280,7 @@ button.chev.open::after{transform:translateY(2px) rotate(-135deg)}
 .menu .edit{display:flex;align-items:center;gap:12px;font-size:15px}
 .menu .edit .sic{width:22px;margin-left:32px;text-align:center}
 .menu .edit.in{padding-left:56px;font-size:14px}
+/* Пропустил (Next без ответа): верный ответ серый. В прогресс это идёт как ошибка */
+.skipped .ch.ok{background:var(--line);border-color:var(--mute);color:var(--ink)}
+.skipped .gap.bad,.skipped .big2.bad{color:var(--mute);border-color:var(--mute)}
+.skipped #in.bad{border-color:var(--line)}

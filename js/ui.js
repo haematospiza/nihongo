@@ -110,8 +110,8 @@
       document.documentElement.lang = st.lang;
       $("#ttl").textContent = titleKey ? t(titleKey) : "";
       if (titleKey && T.en[titleKey + "D"]) info($("#ttl"), titleKey + "D");
-      $("#lang").innerHTML = `<span class="fl">${NH.FLAG[st.lang]}</span>`; $("#lang").title = LANG_NAME[st.lang]; // в шапке только флаг
-      $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" aria-label="${LANG_NAME[l]}" title="${LANG_NAME[l]}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span></button>`).join(""); // только флаги
+      $("#lang").innerHTML = `<span class="fl">${NH.FLAG[st.lang]}</span>`; $("#lang").title = LANG_NAME[st.lang]; // в шапке только кандзи
+      $("#lm").innerHTML = NH.LANGS.map(l => `<button role="menuitemradio" aria-checked="${l === st.lang}" aria-label="${LANG_NAME[l]}" title="${LANG_NAME[l]}" data-l="${l}"><span class="fl">${NH.FLAG[l]}</span>${LANG_NAME[l]}</button>`).join(""); // имя рядом: чужой язык по одному кандзи не узнать
       if (picker) picker.repaint();
       const s = $("#snd"); s.innerHTML = st.sound ? ICON.speaker : ICON.mute; s.classList.toggle("off", !st.sound);
       s.title = t(st.sound ? "son" : "soff"); s.setAttribute("aria-label", s.title);
@@ -121,7 +121,7 @@
     $("#snd").onclick = () => { st.sound = !st.sound; LS.set("sound", st.sound); if (st.sound) NH.speak("はい"); else NH.hush(); paint() }; // включил: сразу слышно, что звук есть
     // «Назад» в браузере достаёт страницу из памяти со старыми настройками: берём свежие
     addEventListener("pageshow", e => { if (e.persisted) { st.sound = LS.get("sound", false); paint() } });
-    // Язык: своё выпадающее меню в стиле сайта (флаг + название), открывается вниз, прижато вправо
+    // Язык: своё выпадающее меню в стиле сайта (кандзи + название), открывается вниз, прижато вправо
     const lm = $("#lm"), lb = $("#lang");
     const closeL = () => { lm.hidden = true; lb.setAttribute("aria-expanded", "false") };
     lb.onclick = e => { e.stopPropagation(); lm.hidden = !lm.hidden; lb.setAttribute("aria-expanded", String(!lm.hidden)) };
