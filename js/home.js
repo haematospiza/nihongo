@@ -167,33 +167,32 @@
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
     // «+3 сегодня · +12 за неделю»: сумма включённых строк, нули не показываем
-    const g = sum([...SETS.map(x => x.id), ...Object.entries({"kanji-read": "@漢", kana: "@仮", verbs: "@活", parts: "@助"}).filter(([id]) => !isOff(id)).map(x => x[1])].filter(id => !isOff(id))), sg = (n, key) => n ? `<span class="${n > 0 ? "up" : ""}">${signed(n)} ${esc(t(key))}</span>` : "";
+    const g = sum([...SETS.map(x => x.id), ...Object.entries({"kanji-read": "@漢", kana: "@仮", vforms: "@活", parts: "@助"}).filter(([id]) => !isOff(id)).map(x => x[1])].filter(id => !isOff(id))), sg = (n, key) => n ? `<span class="${n > 0 ? "up" : ""}">${signed(n)} ${esc(t(key))}</span>` : "";
     const gl = [sg(g.today, "today"), sg(g.week, "week")].filter(Boolean).join(" · ");
     if (gl) $("lprog").insertAdjacentHTML("beforeend", `<small class="gain">${gl}</small>`);
     const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
     const one = s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
         NH.known(s), s.words.length, sum([s.id]));
+    // Режимы со своими точками (кана, чтение кандзи, формы глаголов, частицы): те же группы, названия как у разделов на главной
+    const NAME = {kana: "kana", "kanji-read": "kanjiRead", vforms: "verbs", parts: "parts"}, SEC = {script: "secScript", grammar: "secGrammar"};
+    const modeGroup = (gid, ic, all) => {
+      const ms = all.filter(m => m[3].length); if (!ms.length) return "";
+      const on = ms.filter(m => !isOff(m[0])), live = on.length ? on : ms, tot = f => live.reduce((a, m) => a + f(m), 0);
+      return groupRow({id: gid, ic, name: {[st.lang]: t(SEC[gid])}}, ms.map(m => ({id: m[0]})), tot(m => NH.known({words: m[3]})), tot(m => m[3].length), sum(live.map(m => m[2])))
+        + (openPG.has(gid) ? `<div class="pgk">${ms.map(([id, ic, key, ws, show]) => setRow(id, ic, t(NAME[id]),
+          () => ws.map(w => { const [a, b] = show(w); return `<div><span><span class="jp">${esc(a)}</span> <span class="mute">${esc(b)}</span></span>${dots(NH.lvl(w))}</div>` }).join(""),
+          NH.known({words: ws}), ws.length, sum([key]))).join("")}</div>` : "");
+    };
     // Наборы по группам, как в меню наборов: строка группы со сводкой, стрелка раскрывает её темы
     const rows = [...GROUPS.map(g => {
       const gs = SETS.filter(s => g.sets.includes(s.id)); if (!gs.length) return "";
-      if (gs.length === 1) return one(gs[0]);
       const on = gs.filter(s => !isOff(s.id)), live = on.length ? on : gs, u = new Map(); for (const s of live) for (const w of s.words) u.set(w[0], w);
       const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = sum(live.map(s => s.id));
       return groupRow(g, gs, k, u.size, d) + (openPG.has(g.id) ? `<div class="pgk">${gs.map(one).join("")}</div>` : "");
     }),
-      (KN.length ? setRow("kana", "あ", t("kana"),
-        () => KN.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[1].en)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: KN}), KN.length, sum(["@仮"])) : ""),
-      (K.length ? setRow("kanji-read", "漢", t("kanjiRead"),
-        () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: K}), K.length, sum(["@漢"])) : ""),
-      (VB.length ? setRow("verbs", "活", t("verbs"),
-        () => VB.map(w => `<div><span><span class="jp">${esc(w.ans)}</span> <span class="mute">${esc(w.verb)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: VB}), VB.length, sum(["@活"])) : ""),
-      (PS.length ? setRow("parts", "助", t("parts"),
-        () => PS.map(w => `<div><span><span class="jp">${esc(w.plain)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: PS}), PS.length, sum(["@助"])) : "")].filter(Boolean);
+      modeGroup("script", "仮", [["kana", "あ", "@仮", KN, w => [w.shown, w[1].en]], ["kanji-read", "漢", "@漢", K, w => [w.shown, w[2]]]]),
+      modeGroup("grammar", "文", [["vforms", "活", "@活", VB, w => [w.ans, w.verb]], ["parts", "助", "@助", PS, w => [w.plain, ""]]])].filter(Boolean);
     // включённые сверху, выключенные (серые) свёрнуты внизу под «Unchecked»; тап по иконке переносит строку туда и обратно
     const off = rows.filter(r => /^<div class="psw( grp)? off"/.test(r)), on = rows.filter(r => !off.includes(r)), op = openOff || !on.length;
     $("prog").innerHTML = on.join("") + (off.length ? `<button class="offb" id="offb" aria-expanded="${op}">${esc(t("progOff"))} · ${off.length}</button>${op ? `<div class="offl">${off.join("")}</div>` : ""}` : "");

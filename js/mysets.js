@@ -30,8 +30,9 @@
       jp = p[i]; rest = p.filter((_, k) => k !== i).join(", ");
     }
     jp = jp.replace(/　/g, " ").trim();
+    // несколько чтений в скобках (みず, すい): берём первое
     // чтение в скобках или вторым словом: 食べる たべる (окончания совпадают, иначе это просто фраза: 薬を のむ)
-    const b = /^\s*[(（\[]([ぁ-ゖァ-ヺー ]+)[)）\]]/.exec(rest); if (b) { read = b[1].trim(); rest = rest.slice(b[0].length) }
+    const b = /^\s*[(（\[]([ぁ-ゖァ-ヺー ]+)(?:[,、，\/／・;][ぁ-ゖァ-ヺー ,、，\/／・;]*)?[)）\]]/.exec(rest); if (b) { read = b[1].trim(); rest = rest.slice(b[0].length) }
     const b2 = /^(.+?)\s*[(（]([ぁ-ゖァ-ヺー ]+)[)）]$/.exec(jp); if (b2) { jp = b2[1]; read = b2[2] }
     const tk = jp.split(/[\s、]+/).filter(Boolean);
     if (!read && tk.length === 2 && isKanji(tk[0]) && !isKanji(tk[1]) && tk[1].endsWith(/[ぁ-ゖ]*$/.exec(tk[0])[0])) [jp, read] = tk;

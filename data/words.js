@@ -2201,9 +2201,8 @@ window.SETS = [
 // Группы наборов в списке выбора: галочка группы включает или выключает все её наборы.
 // Набор, которого нет ни в одной группе, попадает в «Другое».
 window.SET_GROUPS = [
-  {id: "course", ic: "教", name: {en: "Genki & tutor", uk: "Генкі й викладач", es: "Genki y profesor"}, sets: ["new10", "g1", "g2", "g3", "g5"]},
+  {id: "course", ic: "教", name: {en: "Genki & tutor", uk: "Генкі й викладач", es: "Genki y profesor"}, sets: ["new10", "g1", "g2", "g3", "g5", "kanji", "kwords", "kata"]},
   {id: "topics", ic: "題", name: {en: "Topics", uk: "Теми", es: "Temas"}, sets: ["verbs", "family", "days", "time", "numbers", "phrases"]},
-  {id: "script", ic: "字", name: {en: "Kanji & katakana words", uk: "Слова кандзі й катаканою", es: "Palabras en kanji y katakana"}, sets: ["kanji", "kwords", "kata"]},
   {id: "jlpt5", ic: "五", name: {en: "JLPT N5", uk: "JLPT N5", es: "JLPT N5"}, sets: ["kn5", "w5-people", "w5-food", "w5-time", "w5-num", "w5-place", "w5-travel", "w5-things", "w5-body", "w5-nature", "w5-study", "w5-fun", "w5-adj", "w5-ask", "w5-words", "w5-vmove", "w5-vtalk", "w5-vlife", "w5-vother"]},
   {id: "jlpt4", ic: "四", name: {en: "JLPT N4", uk: "JLPT N4", es: "JLPT N4"}, sets: ["kn4", "w4-people", "w4-food", "w4-time", "w4-num", "w4-place", "w4-travel", "w4-things", "w4-body", "w4-nature", "w4-study", "w4-fun", "w4-adj", "w4-ask", "w4-words1", "w4-words2", "w4-vmove", "w4-vtalk", "w4-vlife", "w4-vother", "w4-vkeigo"]},
   {id: "more", ic: "増", name: {en: "More everyday words", uk: "Ще повсякденні слова", es: "Más palabras cotidianas"}, sets: ["x-food", "x-place", "x-things", "x-fun", "x-study", "x-people", "x-adj", "x-vother", "x-phrases", "x-words"]}
