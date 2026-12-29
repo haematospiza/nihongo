@@ -37,17 +37,19 @@
   function paintMenu() {
     const all = NH.SETS.map(s => s.id);
     // Набор: стрелка справа раскрывает его слова, каждое можно выключить (выключенные не попадают ни в один режим)
+    const editB = id => o.my ? `<button class="edit in" data-my="${esc(id)}">${esc(t("myEdit"))}</button>` : "";
     const offN = s => s.words.filter(w => NH.isOff(s.id, w)).length;
-    const setRowH = s => { const on = st.sets.includes(s.id), op = openS === s.id, off = offN(s);
-      return `<div class="row sub" data-id="${esc(s.id)}">${NH.tile(s.ic || "語", s.name[st.lang], on ? "on" : "", `data-tid="${esc(s.id)}"`)}${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${off ? (s.words.length - off) + " / " : ""}${s.words.length}</span><button class="chev ${op ? "open" : ""}" data-oset="${esc(s.id)}" aria-label="${esc(s.name[st.lang])}" aria-expanded="${op}"></button></div>` +
-        (op ? (s.mine && o.my ? `<button class="edit in" data-my="${esc(s.id)}">${esc(t("myEdit"))}</button>` : "") + s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
+    const setRowH = (s, top) => { const on = st.sets.includes(s.id), op = openS === s.id, off = offN(s);
+      return `<div class="row ${top === true ? "grp" : "sub"}" data-id="${esc(s.id)}">${NH.tile(s.ic || "語", s.name[st.lang], on ? "on" : "", `data-tid="${esc(s.id)}"`)}${esc(s.name[st.lang].replace(/^N[45] · /, ""))}<span class="n">${off ? (s.words.length - off) + " / " : ""}${s.words.length}</span><button class="chev ${op ? "open" : ""}" data-oset="${esc(s.id)}" aria-label="${esc(s.name[st.lang])}" aria-expanded="${op}"></button></div>` +
+        (op ? (top === true ? editB(s.id) : "") + s.words.map((w, i) => { const wo = !NH.isOff(s.id, w); return `<div class="row wd ${wo ? "on" : ""}" role="menuitemcheckbox" aria-checked="${wo}" tabindex="0" data-ws="${esc(s.id)}" data-wi="${i}"><span class="box"></span><span class="jp">${esc(w[0])}</span><span class="m">${esc(mean(w))}</span></div>` }).join("") + `<div class="mnote" id="mnote"></div>` : "") }; // внутри группы JLPT уровень уже в заголовке
     $("menu").innerHTML = `<div class="row grp" data-all="1">${NH.tile("全", t("all"), state(all), "data-tall")}${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
       (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
         return `<div class="row" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}">${NH.tile("誤", t("mistakes"), on ? "on" : "", `data-tid="${NH.MISTAKES}"`)}${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
       GROUPS.map(g => {
+        if (g.one) return setRowH(NH.SETS.find(s => s.id === g.sets[0]), true); // свой набор без тем
         const st8 = state(g.sets), open = openG.has(g.id);
         return `<div class="row grp" data-g="${esc(g.id)}">${NH.tile(g.ic, g.name[st.lang], st8, `data-tg="${esc(g.id)}"`)}${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
-          (open ? NH.SETS.filter(s => g.sets.includes(s.id)).map(setRowH).join("") : "");
+          (open ? (g.mine ? editB(g.id) : "") + NH.SETS.filter(s => g.sets.includes(s.id)).map(s => setRowH(s)).join("") : "");
       }).join("") +
       (o.my ? `<button class="edit" data-my=""><span class="sic">＋</span>${esc(t("myNew"))}</button>` : "");
   }

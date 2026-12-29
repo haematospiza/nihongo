@@ -171,25 +171,27 @@
   const MODES = ["@仮", "@漢", "@活", "@助"];
   const knownAt = id => id[0] === "@" ? Object.keys(stats).filter(k => k.startsWith(id.slice(1) + ":") && lvl([k]) >= 3).length : known(SETS.find(s => s.id === id) || {words: []});
   function counts(pre) { const o = {}; for (const id of [...SETS.map(s => s.id), ...MODES]) { const n = knownAt(id); if (n) o[pre + id] = n } return o }
-  // v: 2 у дня значит, что он записан уже с новой нарезкой (id вида a-, b-, n-). В днях без метки таких наборов просто нет, это не ноль
-  const isNew = id => /^[abn]-/.test(id), has = (T, id) => !!T && (!isNew(id) || T.v === 2);
+  // v: 4 у дня значит (число растёт, когда меняем состав наборов в words.js, иначе убранные слова дали бы ложный минус), что он записан уже с новой нарезкой (id вида a-, b-, n-). В днях без метки таких наборов просто нет, это не ноль
+  const isNew = id => /^([ab]|n[45])-/.test(id), BORN = Object.fromEntries(SETS.filter(s => s.born).map(s => [s.id, s.born]));
+  // свой набор: дни до его появления и сам день создания не в счёт, иначе знакомые слова показались бы выученными сегодня
+  const has = (T, id, d) => !!T && (!isNew(id) || T.v === 4) && (!BORN[id] || day(new Date(BORN[id])) < d);
   const pickNew = o => Object.fromEntries(Object.entries(o).filter(([k]) => isNew(k.replace("0:", ""))));
   function dayStart() {
-    const h = getHist(), d = day(new Date()); if (h[d] && h[d].v === 2) return;
-    h[d] = h[d] ? {...h[d], ...pickNew(counts("")), ...pickNew(counts("0:")), v: 2} : {...counts(""), ...counts("0:"), "0": 1, v: 2}; setHist(h);
+    const h = getHist(), d = day(new Date()); if (h[d] && h[d].v === 4) return;
+    h[d] = h[d] ? {...h[d], ...pickNew(counts("")), ...pickNew(counts("0:")), v: 4} : {...counts(""), ...counts("0:"), "0": 1, v: 4}; setHist(h);
   }
   function snapshot() {
     const h = getHist(), d = day(new Date()), start = Object.fromEntries(Object.entries(h[d] || {}).filter(([k]) => k === "0" || k.startsWith("0:")));
-    h[d] = {...counts(""), ...start, v: 2};
+    h[d] = {...counts(""), ...start, v: 4};
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
     for (const k of keys) if (k !== d && h[k] && h[k]["0"]) for (const x in h[k]) if (x === "0" || x.startsWith("0:")) delete h[k][x];
     setHist(h);
   }
   // На сколько больше знаю: week за 7 дней, today с первого ответа сегодня (что забылось за ночь, сюда не попадает)
   function gain(id) {
-    const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now && has(h[k], id)).sort(), wk = day(new Date(Date.now() - 7 * DAY));
-    const k7 = keys.filter(k => k <= wk).pop() || keys[0], last = keys[keys.length - 1], n = knownAt(id), T = has(h[now], id) ? h[now] : null;
-    if (!keys.length && isNew(id)) { const x = T ? n - (T["0:" + id] || 0) : 0; return {week: x, today: x} } // первый день после перерезки
+    const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now && has(h[k], id, k)).sort(), wk = day(new Date(Date.now() - 7 * DAY));
+    const k7 = keys.filter(k => k <= wk).pop() || keys[0], last = keys[keys.length - 1], n = knownAt(id), T = has(h[now], id, now) ? h[now] : null;
+    if (!keys.length && (isNew(id) || BORN[id])) { const x = T ? n - (T["0:" + id] || 0) : 0; return {week: x, today: x} } // первый день после перерезки
     return {week: n - (k7 && h[k7][id] || 0), today: !T ? 0 : n - ((T["0"] ? T["0:" + id] : last && h[last][id]) || 0)};
   }
   // Пора повторить: слово уже встречалось и его срок вышел (или была ошибка больше 10 минут назад)

@@ -86,13 +86,13 @@
       P = M.parse(q("#myt").value); if (!id) draft = {n: q("#myn").value, t: q("#myt").value};
       $("mys").textContent = t("mySave") + (P.words.length ? " · " + P.words.length : ""); $("mys").disabled = !P.words.length || !!P.bad.length;
       $("myp").innerHTML = (P.bad.length ? `<h4 class="bad">${esc(t("myNeed"))}</h4>` + P.bad.map(b => `<div class="mr bad">${esc(b)}</div>`).join("") : "") +
-        P.words.map(w => `<div class="mr"><span class="jp">${esc(w[0])}</span>${w[2] ? `<span class="jp rd">${esc(w[2])}</span>` : ""}<span class="m">${esc(w[1])}</span></div>`).join("");
+        P.words.map((w, i) => P.h.filter(x => x[0] === i && x[1]).map(x => `<h4>${esc(x[1])}</h4>`).join("") + `<div class="mr"><span class="jp">${esc(w[0])}</span>${w[2] ? `<span class="jp rd">${esc(w[2])}</span>` : ""}<span class="m">${esc(w[1])}</span></div>`).join("");
     };
     let tm; q("#myt").oninput = () => { clearTimeout(tm); tm = setTimeout(show, 150) }; q("#myn").oninput = () => { if (!id) draft = {n: q("#myn").value, t: q("#myt").value} };
-    const reopen = () => { try { sessionStorage.setItem("nh-mine", "1") } catch (e) {} location.reload() }; // наборы встраиваются при загрузке
+    const reopen = () => { try { sessionStorage.setItem("nh-mine", M.last || "1") } catch (e) {} location.reload() }; // наборы встраиваются при загрузке
     $("mys").onclick = () => {
       clearTimeout(tm); show(); if ($("mys").disabled) return;
-      const r = M.put(id, q("#myn").value.trim() || t("myNew"), P.words);
+      const r = M.put(id, q("#myn").value.trim() || t("myNew"), P.words, P.h);
       if (r !== "ok") { $("note").textContent = t({words: "myWords", sets: "mySets"}[r] || "myBytes"); return }
       reopen();
     };
@@ -141,9 +141,9 @@
   }
   const cnt = (id, off, sets) => `<button class="cnt" data-off="${esc(id)}"${sets ? ` data-sets="${esc(sets.map(s => s.id).join(","))}"` : ""}>${esc(t(off ? "progDo" : "progDont"))}</button>`;
   const line = (name, k, n, d, op) => `<span class="nm">${esc(name)}</span><span class="br"><i style="width:${n ? k / n * 100 : 0}%"></i></span><span class="pc">${k} / ${n}</span>${plus(d)}<button class="chev${op ? " open" : ""}" aria-label="${esc(name)}" aria-expanded="${op}"></button>`;
-  function setRow(id, name, list, k, n, d) {
+  function setRow(id, name, list, k, n, d, top) {
     const off = isOff(id), op = openSet === id;
-    return `<div class="psw${off ? " off" : ""}"><div class="ps" data-id="${esc(id)}">${line(name, k, n, d, op)}</div></div>` + (op ? `<div class="wl">${cnt(id, off)}${list()}</div>` : "");
+    return `<div class="psw${top === true ? " grp" : ""}${off ? " off" : ""}"><div class="ps" data-id="${esc(id)}">${line(name, k, n, d, op)}</div></div>` + (op ? `<div class="wl">${cnt(id, off)}${list()}</div>` : "");
   }
   // Ключи как в режимах 活 и 助 (verbs/, particles/): у каждой пары «глагол + форма» и каждого предложения свои точки
   const END = {masu: "ます", masen: "ません", mashita: "ました", masendeshita: "ませんでした"};
@@ -173,9 +173,9 @@
     const gl = [sg(g.today, "today"), sg(g.week, "week")].filter(Boolean).join(" · ");
     if (gl) $("lprog").insertAdjacentHTML("beforeend", `<small class="gain">${gl}</small>`);
     const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
-    const one = s => setRow(s.id, s.name[st.lang],
+    const one = (s, top) => setRow(s.id, s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known(s), s.words.length, sum([s.id]));
+        NH.known(s), s.words.length, sum([s.id]), top);
     // Режимы со своими точками (кана, чтение кандзи, формы глаголов, частицы): те же группы, названия как у разделов на главной
     const NAME = {kana: "kana", "kanji-read": "kanjiRead", vforms: "verbs", parts: "parts"}, SEC = {script: "secScript", grammar: "secGrammar"};
     const modeGroup = (gid, all) => {
@@ -189,6 +189,7 @@
     // Наборы по группам, как в меню наборов: строка группы со сводкой, стрелка раскрывает её темы
     const rows = [...GROUPS.map(g => {
       const gs = SETS.filter(s => g.sets.includes(s.id)); if (!gs.length) return "";
+      if (g.one) return one(gs[0], true);
       const on = gs.filter(s => !isOff(s.id)), live = on.length ? on : gs, u = new Map(); for (const s of live) for (const w of s.words) u.set(w[0], w);
       const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = sum(live.map(s => s.id));
       return groupRow(g, gs, k, u.size, d) + (openPG.has(g.id) ? `<div class="pgk">${cnt("g:" + g.id, !on.length, gs)}${gs.map(one).join("")}</div>` : "");
@@ -228,5 +229,5 @@
   addEventListener("pageshow", e => { if (e.persisted) paint() });
   paint();
   // сохранил свой набор: страница перечиталась, показываем его в открытом списке
-  try { if (sessionStorage.getItem("nh-mine")) { sessionStorage.removeItem("nh-mine"); openG.add("mine"); openMenu(); $("menu").scrollTop = $("menu").scrollHeight } } catch (e) {}
+  try { const m = sessionStorage.getItem("nh-mine"); if (m) { sessionStorage.removeItem("nh-mine"); openG.add(m); openMenu(); $("menu").scrollTop = $("menu").scrollHeight } } catch (e) {}
 })();
