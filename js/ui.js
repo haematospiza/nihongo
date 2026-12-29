@@ -34,6 +34,8 @@
   }
 
   // Настройки: всплывающее окно под кнопкой. 注 в углу показывает короткие пояснения под строками.
+  // Адрес собирается из кусков: простые сборщики почты ищут готовую строку с @ в коде
+  const MAIL = ["y300313+nihongo", "gmail.com"].join("@");
   function settings(btn) {
     const pop = document.createElement("div"); pop.className = "cfgp"; pop.hidden = true; document.body.appendChild(pop);
     let help = false, vopen = false; // vopen: список голосов раскрыт (своё меню вместо системного select)
@@ -53,7 +55,8 @@
           (row("voice", `<button class="vbtn" id="vbtn" aria-expanded="${vopen}">${esc(voice ? vLabel(voice) : t("vNone"))}<i></i></button>`) +
             (vopen ? `<div class="vlist" role="listbox">${voices.map(v => `<button role="option" data-vu="${esc(v.voiceURI)}" aria-selected="${!!voice && v.voiceURI === voice.voiceURI}">${esc(vLabel(v))}</button>`).join("")}${voices.length < 2 ? `<div class="vmore">${esc(t(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "vMoreIos" : "vMore"))}</div>` : ""}</div>` : ""))) +
         sec("secLook", row("color", `<div class="sw">${ACCENTS.map(([id, kj, c]) => `<button data-ac="${id}" title="${kj}" aria-label="${kj}" aria-pressed="${st.accent === id}" style="--c:${c}"></button>`).join("")}</div>`) +
-          row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th")));
+          row("theme", seg("th", [["auto", t("thAuto")], ["light", t("thLight")], ["dark", t("thDark")]], st.theme, "th"))) +
+        `<a class="mail" href="mailto:${MAIL.replace("+", "%2B")}?subject=${encodeURIComponent("日本語 v" + NH.VERSION)}"><span>${esc(t("contact"))}</span><b>${esc(MAIL)}</b></a>`;
     }
     const set = (k, v) => { st[k] = v; LS.set(k, v) };
     btn.setAttribute("aria-label", t("settings"));
@@ -115,7 +118,9 @@
       const r = $("#rst"); if (r) { r.title = t("restart"); r.setAttribute("aria-label", r.title) }
     };
     if ($("#rst")) $("#rst").onclick = () => window.onRestart && window.onRestart();
-    $("#snd").onclick = () => { st.sound = !st.sound; LS.set("sound", st.sound); if (!st.sound) NH.hush(); paint() };
+    $("#snd").onclick = () => { st.sound = !st.sound; LS.set("sound", st.sound); if (st.sound) NH.speak("はい"); else NH.hush(); paint() }; // включил: сразу слышно, что звук есть
+    // «Назад» в браузере достаёт страницу из памяти со старыми настройками: берём свежие
+    addEventListener("pageshow", e => { if (e.persisted) { st.sound = LS.get("sound", false); paint() } });
     // Язык: своё выпадающее меню в стиле сайта (флаг + название), открывается вниз, прижато вправо
     const lm = $("#lm"), lb = $("#lang");
     const closeL = () => { lm.hidden = true; lb.setAttribute("aria-expanded", "false") };

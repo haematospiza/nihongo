@@ -67,6 +67,7 @@ window.NH_STRINGS = (() => {
     romajiOptH: ["Shows romaji under Japanese words.", "Показує ромадзі під японськими словами.", "Muestra el romaji bajo las palabras japonesas."],
     roundLen: ["Round length", "Довжина раунду", "Duración de la ronda"],
     qDir: ["Mode", "Режим", "Modo"],
+    contact: ["Contact", "Написати", "Contacto"],
     vNone: ["None found", "Не знайдено", "No hay"],
     vMore: ["Voices come from your device. Add a Japanese one in its text-to-speech settings, then reopen the site.", "Голоси бере пристрій. Додай японський у налаштуваннях синтезу мовлення й відкрий сайт знову.", "Las voces son del dispositivo. Añade una japonesa en los ajustes de texto a voz y vuelve a abrir el sitio."],
     vMoreIos: ["More voices: iPhone Settings, Accessibility, Read & Speak, Voices, Japanese. Then close Safari and open the site again.", "Більше голосів: Параметри iPhone, Доступність, Read & Speak, Voices, Japanese. Потім закрий Safari й відкрий сайт знову.", "Más voces: Ajustes del iPhone, Accesibilidad, Read & Speak, Voices, Japanese. Luego cierra Safari y vuelve a abrir el sitio."],
