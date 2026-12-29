@@ -98,6 +98,30 @@ window.SETS = [
     ["すき", {en: "like", uk: "подобається"}, "〜が すきです"],
     ["だいすき", {en: "love", uk: "дуже подобається"}, ""]
   ]},
+  {id: "g5", ic: "形", name: {en: "Genki 5: adjectives", uk: "Генкі 5: прикметники", es: "Genki 5: adjetivos"}, words: [
+    ["げんき", {en: "healthy, energetic", uk: "здоровий, енергійний", es: "sano, enérgico"}, "げんきな ひと"],
+    ["すき", {en: "like", uk: "подобається, улюблений", es: "gustar"}, "すきな ラーメン"],
+    ["おおきい", {en: "big", uk: "великий", es: "grande"}, "おおきい うち"],
+    ["ちいさい", {en: "small", uk: "маленький", es: "pequeño"}, "ちいさい ねこ"],
+    ["あたらしい", {en: "new", uk: "новий", es: "nuevo"}, "あたらしい ほん"],
+    ["ふるい", {en: "old (things)", uk: "старий (про речі)", es: "viejo (cosas)"}, "ふるい とけい"],
+    ["やすい", {en: "cheap", uk: "дешевий", es: "barato"}, "やすい レストラン"],
+    ["おもしろい", {en: "interesting, funny", uk: "цікавий, смішний", es: "interesante, divertido"}, "おもしろい えいが"],
+    ["たのしい", {en: "fun", uk: "веселий, приємний", es: "divertido"}, "たのしい しゅうまつ"],
+    ["むずかしい", {en: "difficult", uk: "складний", es: "difícil"}, "むずかしい ほん"],
+    ["やさしい", {en: "easy; kind", uk: "легкий; добрий", es: "fácil; amable"}, "やさしい せんせい"],
+    ["きれい", {en: "pretty, clean", uk: "красивий, чистий", es: "bonito, limpio"}, "きれいな うち"],
+    ["いそがしい", {en: "busy", uk: "зайнятий", es: "ocupado"}, "いそがしい ひと"],
+    ["ひま", {en: "free (time)", uk: "вільний (про час)", es: "libre (tiempo)"}, "ひまな ひと"],
+    ["あつい", {en: "hot", uk: "спекотний, гарячий", es: "caliente, caluroso"}, "あつい おちゃ"],
+    ["さむい", {en: "cold (weather)", uk: "холодний (про погоду)", es: "frío (clima)"}, "さむい あさ"],
+    ["きらい", {en: "dislike, hate", uk: "не подобається, огидний", es: "no gustar, odiar"}, "きらいな たべもの"],
+    ["しずか", {en: "quiet", uk: "тихий, спокійний", es: "tranquilo"}, "しずかな きっさてん"],
+    ["にぎやか", {en: "lively, noisy", uk: "жвавий, гамірний", es: "animado"}, "にぎやかな レストラン"],
+    ["つまらない", {en: "boring", uk: "нудний", es: "aburrido"}, "つまらない えいが"],
+    ["かっこいい", {en: "cool, good-looking", uk: "крутий, гарний", es: "guay, atractivo"}, "かっこいい ひと"],
+    ["こわい", {en: "scary", uk: "страшний", es: "que da miedo"}, "こわい えいが"]
+  ]},
   {id: "family", ic: "家", name: {en: "Family & friends", uk: "Сімʼя й друзі", es: "Familia y amigos"}, words: [
     ["おかあさん", {en: "mother", uk: "мама"}, ""],
     ["おとうさん", {en: "father", uk: "тато"}, ""],
@@ -1922,7 +1946,7 @@ window.SETS = [
 // Группы наборов в списке выбора: галочка группы включает или выключает все её наборы.
 // Набор, которого нет ни в одной группе, попадает в «Другое».
 window.SET_GROUPS = [
-  {id: "course", ic: "教", name: {en: "Genki & tutor", uk: "Генкі й викладач", es: "Genki y profesor"}, sets: ["new10", "g1", "g2", "g3"]},
+  {id: "course", ic: "教", name: {en: "Genki & tutor", uk: "Генкі й викладач", es: "Genki y profesor"}, sets: ["new10", "g1", "g2", "g3", "g5"]},
   {id: "topics", ic: "題", name: {en: "Topics", uk: "Теми", es: "Temas"}, sets: ["verbs", "family", "days", "time", "numbers", "phrases"]},
   {id: "script", ic: "字", name: {en: "Kanji & katakana", uk: "Кандзі й катакана", es: "Kanji y katakana"}, sets: ["kanji", "kwords", "kata"]},
   {id: "jlpt5", ic: "五", name: {en: "JLPT N5", uk: "JLPT N5", es: "JLPT N5"}, sets: ["kn5", "w5-people", "w5-food", "w5-time", "w5-num", "w5-place", "w5-travel", "w5-things", "w5-body", "w5-nature", "w5-study", "w5-fun", "w5-adj", "w5-ask", "w5-words", "w5-vmove", "w5-vtalk", "w5-vlife", "w5-vother"]},

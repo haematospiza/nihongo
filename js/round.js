@@ -144,10 +144,12 @@ NH.round = function (o) {
   }
   $("next").onclick = () => { if (R.cur && !R.answered) skip(); else next() };
   $("fin").onclick = end;
-  // Enter: дальше, если уже ответил (пока не ответил, Enter отправляет поле ввода)
+  // Enter и пробел: дальше, если уже ответил (пока не ответил, Enter отправляет поле ввода, пробел открывает варианты).
+  // stopImmediatePropagation: иначе обработчик страницы тем же пробелом сразу откроет варианты следующего вопроса
   document.addEventListener("keydown", e => {
-    if (e.key !== "Enter" || e.target.closest("select") || $("next").hidden || !R.answered) return;
-    e.preventDefault(); next();
+    if (!NH.nextKey(e) || $("next").hidden || !R.answered) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat && !$("next").classList.contains("wait")) next(); // wait: результат ещё показывается (Частицы, 0,7 с)
   });
   window.onRestart = () => R.start();
   // сменили «Раунд: вопросы / время» в настройках, пока открыт экран перед игрой: перерисовать степпер
@@ -164,5 +166,7 @@ NH.idk = () => `<button id="idk" type="button" hidden></button>`;
 // Перевод по настройке «Показывать перевод»: размытая строка, тап открывает. Выключено: перевода нет
 NH.trLine = text => NH.st.trans ? `<button class="trb" type="button" aria-label="${NH.esc(NH.t("trShow"))}"><span>${NH.esc(text)}</span></button>` : "";
 document.addEventListener("click", e => { const b = e.target.closest(".trb"); if (b) { b.classList.add("on"); b.removeAttribute("aria-label") } });
+// Клавиша «Дальше»: Enter или пробел, но не в настройках, списках и полях, куда ещё печатают
+NH.nextKey = e => (e.key === "Enter" || e.key === " ") && !e.target.closest("select, textarea, .cfgp, input:not([readonly])");
 NH.answerBox = placeholder => `<form id="f" autocomplete="off"><input id="in" class="jp" placeholder="${NH.esc(placeholder)}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${NH.esc(NH.t("answer"))}"><button id="go" aria-label="${NH.esc(NH.t("check"))}" title="${NH.esc(NH.t("check"))}">${NH.ICON.arrow}</button></form>${NH.idk()}<div class="kana jp" id="kana"></div><div class="res jp" id="res"></div>`;
 NH.liveKana = card => card.addEventListener("input", e => { if (e.target.id === "in") document.getElementById("kana").textContent = /[a-z]/i.test(e.target.value) ? romaji.toKana(e.target.value) : "" });
