@@ -53,7 +53,7 @@
   document.addEventListener("nh-sync", () => { nameChip(); progress(); if (["locked", "wait", "open"].includes(st.acct)) openPw() });
 
   // ===== Наборы: селектор общий со страницами игр (sets.js), здесь к нему добавлен редактор своих наборов
-  const {GROUPS, openG, openMenu, closeMenu, pickLabel, repaint} = NH.setPicker($("dd"), {my: id => myEditor(id)});
+  const {GROUPS, openG, openMenu, closeMenu, pickLabel, repaint} = NH.setPicker($("dd"), {my: id => myEditor(id), onPaint: () => review()});
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeEditor() } });
 
   // ===== Редактор: выключить отдельные слова в выбранных наборах (минимум 4 должно остаться)
@@ -131,12 +131,16 @@
   const offList = () => NH.LS.get("progOff", []), isOff = id => offList().includes(id);
   const openPG = new Set(); let openOff = false;
   // Группа выключена, если выключены все её темы; тап по иконке группы выключает / включает их все
+  // Цифра в строке: изменение за сегодня; сегодня ничего, тогда бледнее за неделю. Плюс зелёный, минус серый
+  const signed = n => (n > 0 ? "+" : "−") + Math.abs(n);
+  const sum = ids => ids.map(NH.gain).reduce((a, g) => ({today: a.today + g.today, week: a.week + g.week}), {today: 0, week: 0});
+  const plus = d => { const k = d.today ? "today" : d.week ? "week" : ""; return `<span class="tr ${d[k] > 0 ? "up" : ""} ${k}" title="${k ? esc(t(k)) : ""}">${k ? signed(d[k]) : ""}</span>` };
   function groupRow(g, gs, k, n, d) {
     const id = "g:" + g.id, off = gs.every(s => isOff(s.id)), op = openPG.has(g.id);
-    return `<div class="psw grp${off ? " off" : ""}"><button class="ps" data-g="${esc(g.id)}" data-sets="${esc(gs.map(s => s.id).join(","))}" aria-expanded="${op}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!off}" title="${esc(t("progToggle"))}">${esc(g.ic)}</span><span class="nm">${esc(g.name[st.lang])}</span><span class="br"><i style="width:${n ? k / n * 100 : 0}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button></div>`;
+    return `<div class="psw grp${off ? " off" : ""}"><button class="ps" data-g="${esc(g.id)}" data-sets="${esc(gs.map(s => s.id).join(","))}" aria-expanded="${op}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!off}" title="${esc(t("progToggle"))}">${esc(g.ic)}</span><span class="nm">${esc(g.name[st.lang])}</span><span class="br"><i style="width:${n ? k / n * 100 : 0}%"></i></span><span class="pc">${k} / ${n}</span>${plus(d)}</button></div>`;
   }
   function setRow(id, ic, name, list, k, n, d) {
-    const row = `<div class="psw${isOff(id) ? " off" : ""}"><button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!isOff(id)}" title="${esc(t("progToggle"))}">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span><span class="tr ${d > 0 ? "up" : ""}" title="${esc(t("week"))}">${d ? (d > 0 ? "+" : "") + d : ""}</span></button></div>`;
+    const row = `<div class="psw${isOff(id) ? " off" : ""}"><button class="ps" data-id="${esc(id)}" aria-expanded="${openSet === id}"><span class="sic" data-off="${esc(id)}" role="switch" aria-checked="${!isOff(id)}" title="${esc(t("progToggle"))}">${esc(ic)}</span><span class="nm">${esc(name)}</span><span class="br"><i style="width:${k / n * 100}%"></i></span><span class="pc">${k} / ${n}</span>${plus(d)}</button></div>`;
     return row + (openSet === id ? `<div class="wl">${list()}</div>` : "");
   }
   // Ключи как в режимах 活 и 助 (verbs/, particles/): у каждой пары «глагол + форма» и каждого предложения свои точки
@@ -145,7 +149,10 @@
   const stem = x => x.g === "x" ? {"する": "し", "くる": "き"}[x.v] : x.g === "ru" ? x.v.slice(0, -1) : x.v.slice(0, -1) + I[x.v.slice(-1)];
   const verbItems = () => (window.VERBS || []).flatMap(x => Object.keys(END).map(f => Object.assign(["活:" + x.v + ":" + f], {verb: x.v, ans: stem(x) + END[f]})));
   const partItems = () => (window.PARTICLE_SENTENCES || []).map(x => Object.assign(["助:" + x.jp], {plain: x.jp.replace(/\[([^\]\/]+)[^\]]*\]/g, "$1")}));
+  // Кнопка «Повторить»: слова выбранных наборов, которым пора. Открывает Квиз сразу по ним (до 20 за раз)
+  function review() { const n = NH.due(NH.words()).length; $("rev").hidden = !n; $("rev").innerHTML = `<b class="jp" aria-hidden="true">復</b>${esc(t("review"))}<em>${n}</em>` }
   function progress() {
+    review();
     if (!st.name) {
       $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))}`;
       $("prog").innerHTML = `<p class="mute" style="margin:6px"><a href="#" id="needlogin">${esc(t("needName"))}</a></p>`;
@@ -159,34 +166,34 @@
     const kn = [...uniq.values()].filter(w => NH.lvl(w) >= 3).length;
     $("lprog").innerHTML = `<span class="pk">進</span>${esc(t("progress"))} · ${kn} / ${uniq.size}`;
     NH.info($("lprog"), "memHint");
-    // «+3 сегодня · +12 за неделю»: сегодня появляется после первого ответа за день, нули не показываем
-    const g = NH.gains(), sg = (n, key) => n ? `<span class="${n > 0 ? "up" : ""}">${n > 0 ? "+" : "−"}${Math.abs(n)} ${esc(t(key))}</span>` : "";
+    // «+3 сегодня · +12 за неделю»: сумма включённых строк, нули не показываем
+    const g = sum([...SETS.map(x => x.id), ...Object.entries({"kanji-read": "@漢", kana: "@仮", verbs: "@活", parts: "@助"}).filter(([id]) => !isOff(id)).map(x => x[1])].filter(id => !isOff(id))), sg = (n, key) => n ? `<span class="${n > 0 ? "up" : ""}">${signed(n)} ${esc(t(key))}</span>` : "";
     const gl = [sg(g.today, "today"), sg(g.week, "week")].filter(Boolean).join(" · ");
     if (gl) $("lprog").insertAdjacentHTML("beforeend", `<small class="gain">${gl}</small>`);
     const K = (window.KANJI || []).filter(w => w.lvls.includes("mine") || seen(w)), KN = window.KANA || [], VB = verbItems(), PS = partItems();
     const one = s => setRow(s.id, s.ic || "語", s.name[st.lang],
         () => s.words.map(w => `<div><span><span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known(s), s.words.length, NH.trend(s));
+        NH.known(s), s.words.length, sum([s.id]));
     // Наборы по группам, как в меню наборов: строка группы со сводкой, стрелка раскрывает её темы
     const rows = [...GROUPS.map(g => {
       const gs = SETS.filter(s => g.sets.includes(s.id)); if (!gs.length) return "";
       if (gs.length === 1) return one(gs[0]);
       const on = gs.filter(s => !isOff(s.id)), live = on.length ? on : gs, u = new Map(); for (const s of live) for (const w of s.words) u.set(w[0], w);
-      const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = live.reduce((a, s) => a + NH.trend(s), 0);
+      const k = [...u.values()].filter(w => NH.lvl(w) >= 3).length, d = sum(live.map(s => s.id));
       return groupRow(g, gs, k, u.size, d) + (openPG.has(g.id) ? `<div class="pgk">${gs.map(one).join("")}</div>` : "");
     }),
-      (K.length ? setRow("kanji-read", "漢", t("kanji"),
-        () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: K}), K.length, 0) : ""),
       (KN.length ? setRow("kana", "あ", t("kana"),
         () => KN.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[1].en)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: KN}), KN.length, 0) : ""),
+        NH.known({words: KN}), KN.length, sum(["@仮"])) : ""),
+      (K.length ? setRow("kanji-read", "漢", t("kanjiRead"),
+        () => K.map(w => `<div><span><span class="jp">${esc(w.shown)}</span> <span class="mute">${esc(w[2])}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
+        NH.known({words: K}), K.length, sum(["@漢"])) : ""),
       (VB.length ? setRow("verbs", "活", t("verbs"),
         () => VB.map(w => `<div><span><span class="jp">${esc(w.ans)}</span> <span class="mute">${esc(w.verb)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: VB}), VB.length, 0) : ""),
+        NH.known({words: VB}), VB.length, sum(["@活"])) : ""),
       (PS.length ? setRow("parts", "助", t("parts"),
         () => PS.map(w => `<div><span><span class="jp">${esc(w.plain)}</span></span>${dots(NH.lvl(w))}</div>`).join(""),
-        NH.known({words: PS}), PS.length, 0) : "")].filter(Boolean);
+        NH.known({words: PS}), PS.length, sum(["@助"])) : "")].filter(Boolean);
     // включённые сверху, выключенные (серые) свёрнуты внизу под «Unchecked»; тап по иконке переносит строку туда и обратно
     const off = rows.filter(r => /^<div class="psw( grp)? off"/.test(r)), on = rows.filter(r => !off.includes(r)), op = openOff || !on.length;
     $("prog").innerHTML = on.join("") + (off.length ? `<button class="offb" id="offb" aria-expanded="${op}">${esc(t("progOff"))} · ${off.length}</button>${op ? `<div class="offl">${off.join("")}</div>` : ""}` : "");

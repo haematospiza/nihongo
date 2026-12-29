@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="日本語">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="../css/site.css?v=0.0-137">
+<link rel="stylesheet" href="../css/site.css?v=0.0-140">
 </head>
 <body>
 <div class="wrap">
@@ -22,29 +22,33 @@
 <button class="btn nx" id="next" disabled></button>
 <button class="fin" id="fin" hidden></button>
 </div>
-<script src="../config.js?v=0.0-137"></script>
-<script src="../data/words.js?v=0.0-137"></script>
-<script src="../js/strings.js?v=0.0-137"></script>
-<script src="../js/core.js?v=0.0-137"></script>
-<script src="../js/mysets.js?v=0.0-137"></script>
-<script src="../js/memory.js?v=0.0-137"></script>
-<script src="../js/sync.js?v=0.0-137"></script>
-<script src="../js/sets.js?v=0.0-137"></script>
-<script src="../js/ui.js?v=0.0-137"></script>
-<script src="../js/round.js?v=0.0-137"></script>
+<script src="../config.js?v=0.0-140"></script>
+<script src="../data/words.js?v=0.0-140"></script>
+<script src="../js/strings.js?v=0.0-140"></script>
+<script src="../js/core.js?v=0.0-140"></script>
+<script src="../js/mysets.js?v=0.0-140"></script>
+<script src="../js/memory.js?v=0.0-140"></script>
+<script src="../js/sync.js?v=0.0-140"></script>
+<script src="../js/sets.js?v=0.0-140"></script>
+<script src="../js/ui.js?v=0.0-140"></script>
+<script src="../js/round.js?v=0.0-140"></script>
 <script>
 {
 // Квиз: слово → значение (jp), значение → слово (tr) или на слух (ear). 4 варианта.
 const {t, esc, mean, st, SPK} = NH, $ = id => document.getElementById(id);
 const W = NH.words();
 let mode = "jp";
+// ?review: сразу раунд по словам, которым пора (до 20). Направление с перевода на японский: узнавание точку выше 2 не поднимет
+let once = new URLSearchParams(location.search).has("review") ? NH.pick(NH.due(W), 20) : null;
+if (once) history.replaceState(null, "", location.pathname); // перезагрузил страницу: обычный экран
 const heard = () => mode !== "tr"; // слово уже прозвучало в вопросе
 
 const R = NH.round({
   mode: "quiz", pool: W,
   // Экран перед раундом: направление и длина раунда
   rows: () => { const F = NH.FLAG, L = F[st.lang]; return [{key: "dir", label: "qDir", opts: [["jp", `${F.jp} → ${L}`], ["tr", `${L} → ${F.jp}`], ["ear", t("ear")]], def: NH.LS.get("qmode", "jp")}] },
-  setup(c) { mode = c.dir },
+  setup(c) { if (once && c.dir === "jp") c.dir = "tr"; mode = c.dir },
+  only() { const x = once; once = null; return x && x.length ? x : null },
   ask(w) { const d = NH.distractors(w, W, 3, {dir: mode}); w.opts = NH.shuffle([w, ...d]); w.sc = d.scenario; w.open = false; render(); if (heard()) NH.say(w) },
   item: w => `<span class="jp">${esc(w[0])}</span> <span class="mute">${esc(mean(w))}</span>`
 });
@@ -90,6 +94,7 @@ NH.header($("top"), "quiz", true);
 window.onLang = () => { R.labels(); if (R.onPre()) R.pre(); else if (R.cur && !R.answered) render(); else if (!R.cur) R.end() };
 window.onSettings = () => { if (R.cur && !R.answered) render() };
 R.labels(); R.pre();
+if (once && once.length) $("startbtn").click();
 }
 </script>
 <script>

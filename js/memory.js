@@ -153,30 +153,28 @@
     return out;
   }
 
-  // История «сколько знаю» по дням, для «+N за неделю»
+  // История «сколько знаю» по дням: {день: {ключ: знаю}}. Ключ: набор или режим (@仮 кана, @漢 кандзи, @活 глаголы, @助 частицы).
+  // У сегодняшнего дня есть ещё «0:ключ»: сколько было до первого ответа. Нули не храним, вчерашние «0:» выбрасываем: место
   const day = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const MODES = ["@仮", "@漢", "@活", "@助"];
+  const knownAt = id => id[0] === "@" ? Object.keys(stats).filter(k => k.startsWith(id.slice(1) + ":") && lvl([k]) >= 3).length : known(SETS.find(s => s.id === id) || {words: []});
+  function counts(pre) { const o = {}; for (const id of [...SETS.map(s => s.id), ...MODES]) { const n = knownAt(id); if (n) o[pre + id] = n } return o }
+  function dayStart() { const h = getHist(), d = day(new Date()); if (h[d]) return; h[d] = {...counts(""), ...counts("0:"), "0": 1}; setHist(h) }
   function snapshot() {
-    const h = getHist(), d = day(new Date()); h[d] = {};
-    for (const s of SETS) h[d][s.id] = known(s);
-    h[d]._all = knownAll(); // всего без повторов: одно слово бывает в нескольких наборах
+    const h = getHist(), d = day(new Date()), start = Object.fromEntries(Object.entries(h[d] || {}).filter(([k]) => k === "0" || k.startsWith("0:")));
+    h[d] = {...counts(""), ...start};
     const keys = Object.keys(h).sort(); while (keys.length > 90) delete h[keys.shift()];
+    for (const k of keys) if (k !== d && h[k] && h[k]["0"]) for (const x in h[k]) if (x === "0" || x.startsWith("0:")) delete h[k][x];
     setHist(h);
   }
-  const knownAll = () => { const u = new Map(); for (const s of SETS) for (const w of s.words) u.set(w[0], w); return known({words: [...u.values()]}) };
-  // На сколько слов стало больше: {today, week}. today = null, если сегодня ещё не занимался.
-  // За прошлые дни без _all (до v0.0-122) считаем по наборам, там слово из двух наборов считается дважды
-  function gains() {
+  // На сколько больше знаю: week за 7 дней, today с первого ответа сегодня (что забылось за ночь, сюда не попадает)
+  function gain(id) {
     const h = getHist(), now = day(new Date()), keys = Object.keys(h).filter(k => k < now).sort(), wk = day(new Date(Date.now() - 7 * DAY));
-    const from = k => k && h[k]._all != null ? knownAll() - h[k]._all : SETS.reduce((a, s) => a + known(s) - (k && h[k][s.id] || 0), 0);
-    if (!keys.length) { const n = h[now] ? knownAll() : 0; return {today: h[now] ? n : null, week: n} }
-    return {today: h[now] ? from(keys[keys.length - 1]) : null, week: from(keys.filter(k => k <= wk).pop() || keys[0])};
+    const k7 = keys.filter(k => k <= wk).pop() || keys[0], last = keys[keys.length - 1], n = knownAt(id), T = h[now];
+    return {week: n - (k7 && h[k7][id] || 0), today: !T ? 0 : n - ((T["0"] ? T["0:" + id] : last && h[last][id]) || 0)};
   }
-  function trend(set) {
-    const h = getHist(), keys = Object.keys(h).sort(), wk = day(new Date(Date.now() - 7 * DAY));
-    const base = keys.filter(k => k <= wk).pop() || keys.find(k => k !== day(new Date())) || null;
-    const then = base && h[base][set.id] != null ? h[base][set.id] : 0;
-    return known(set) - then;
-  }
+  // Пора повторить: слово уже встречалось и его срок вышел (или была ошибка больше 10 минут назад)
+  const due = ws => ws.filter(w => stats[w[0]] && stats[w[0]].b != null && weight(w) > 1);
 
   // Запись ответа. info: {mode: "mc" | "type", ms: время ответа, picked: какое слово выбрал вместо верного, shown: показанные варианты}
   // Ошибки запоминаются как личные путаницы пары слов, верные ответы их постепенно гасят. Возвращает функцию отмены.
@@ -184,6 +182,7 @@
     const keys = [w[0], info.picked && info.picked[0]].filter(Boolean), prev = {};
     for (const k of keys) prev[k] = stats[k] ? JSON.stringify(stats[k]) : null;
     const undo = () => { for (const k of keys) { if (prev[k] === null) delete stats[k]; else stats[k] = JSON.parse(prev[k]) } saveStats() };
+    dayStart();
     const r = M.migrate(stats[w[0]] || {c: 0, x: 0});
     M.update(r, ok, info);
     ok ? r.c++ : r.x++; r.ok = ok; r.t = Date.now();
@@ -332,5 +331,5 @@
     }
   };
 
-  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, kanjiInPlay, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, trend, gains, pick, record, distractors, question, mem, SCENARIOS});
+  Object.assign(NH, {SETS, MIN, MISTAKES, wrongWords, best, kanjiInPlay, words, toggleSet, setSets, setWord, isOff, setsKey, lvl, known, gain, due, pick, record, distractors, question, mem, SCENARIOS});
 })();

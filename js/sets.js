@@ -11,6 +11,7 @@
   function pickLabel() {
     const names = [...(st.sets.includes(NH.MISTAKES) ? [t("mistakes")] : []), ...NH.SETS.filter(s => st.sets.includes(s.id)).map(s => s.name[st.lang])], n = names.length;
     const lab = n <= 2 ? names.join(", ") : t(n === NH.SETS.length ? "allSets" : "nSets").replace("{n}", n).replace(/\{(\S+?)\|(\S+?)\|(\S+?)\}/, (_, a, b, c) => NH.plural(n, a, b, c));
+    if (o.onPaint) o.onPaint();
     $("pick").innerHTML = `<div class="ic">語</div><span>${esc(lab)}</span><em>${NH.words().length}</em>`;
   }
   // Группы наборов (SET_GROUPS в words.js): сверху «Все», у группы своя галочка (вкл / частично / выкл)

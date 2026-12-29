@@ -8,6 +8,7 @@
 // const R = NH.round({mode, pool, rows, setup(cfg), ask(w), item(w), autoMs, keep})
 //   find(key): слово по ключу, если его нет в pool() (Кана: другие ряды, случайные тройки), чтобы «Продолжить» работало
 //   fresh(): перед каждым новым раундом (страница может собрать новый pool)
+//   only(): слова именно для этого раунда (Квиз: «Повторить» с главной) или null
 //   keep: false, если раунд не надо сохранять (Числа: задания случайные)
 //   mode: ключ для запоминания настроек;  rows(): доп. строки экрана настроек (как в NH.pre)
 //   setup(cfg): применить выбранные настройки;  ask(w): нарисовать вопрос;  item(w): строка в списке ошибок
@@ -75,6 +76,7 @@ NH.round = function (o) {
   }
   R.start = words => {
     if (!cfg) return preScreen();
+    if (!words && o.only) words = o.only() || undefined;
     clearTimeout(timer); clearInterval(clock); deadline = 0;
     const mins = !words && cfg.t !== undefined ? cfg.t : null;
     endless = !words && (cfg.n === 0 || mins !== null);

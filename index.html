@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="expect" href="#ready" blocking="render">
 <script>try{var d=document.documentElement,g=function(k){return JSON.parse(localStorage.getItem("nh-"+k))},x=g("theme"),y=g("accent");x&&x!="auto"&&d.setAttribute("data-theme",x);y&&y!="shu"&&d.setAttribute("data-accent",y)}catch(e){}</script>
-<link rel="stylesheet" href="css/site.css?v=0.0-137">
+<link rel="stylesheet" href="css/site.css?v=0.0-140">
 <style>
 .hero .chu{width:24px;height:24px;font-size:13px;margin-left:12px;vertical-align:middle;position:relative;top:-4px}
 /* Вход: полоска между шапкой и 日本語 */
@@ -53,6 +53,12 @@
 .sq b{font-size:12.5px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 #tip{position:absolute;z-index:5;max-width:220px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.35;padding:8px 10px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .15s}
 #tip.on{opacity:1}
+/* Повторить */
+.rev{display:flex;align-items:center;gap:10px;height:52px;margin-top:18px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}
+.rev[hidden]{display:none}
+.rev:hover{border-color:var(--red)}
+.rev b{font-size:20px;font-weight:500;color:var(--red)}
+.rev em{margin-left:auto;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--red)}
 /* Прогресс */
 details{margin-top:18px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px}
@@ -60,15 +66,16 @@ summary::-webkit-details-marker{display:none}
 summary .pk{font:700 15px/1 var(--jp);color:var(--red)}
 summary::after{content:"";width:6px;height:6px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-2px) rotate(45deg);margin-left:4px}
 details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.ps{display:grid;grid-template-columns:22px minmax(0,1fr) 64px 52px 30px;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0 6px;border-radius:10px;text-align:left;font-size:14px}
+.ps{display:grid;grid-template-columns:22px minmax(0,1fr) clamp(36px,12vw,64px) 70px 24px;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;padding:0 6px;border-radius:10px;text-align:left;font-size:14px}
 .ps:hover{background:var(--line)}
 .ps .sic{font:700 17px/1 var(--jp);color:var(--red);text-align:center}
 .ps .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ps .br{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .ps .br i{display:block;height:100%;background:var(--red)}
-.ps .pc{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ps .pc{white-space:nowrap;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .ps .tr{text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute)}
 .ps .tr.up{color:var(--ok)}
+.ps .tr.today{font-weight:700;font-size:13px}.ps .tr.week{opacity:.6}
 summary .gain{flex-basis:100%;order:9;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 summary .gain .up{color:var(--ok)}
 #lprog{flex-wrap:wrap}
@@ -123,22 +130,23 @@ summary .gain .up{color:var(--ok)}
 <div id="dd"></div>
 <div class="sqs" id="sqs"></div>
 <div id="tip" role="tooltip"></div>
+<a class="rev" id="rev" href="quiz/?review" hidden></a>
 <details id="pg"><summary id="lprog"></summary><div id="prog"></div></details>
 </div>
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="true" aria-labelledby="eh"><header><h3 id="eh"></h3><button class="x" id="ex">×</button></header><div class="note" id="note"></div><div class="body" id="ebody"></div></div></div>
-<script src="config.js?v=0.0-137"></script>
-<script src="data/words.js?v=0.0-137"></script>
-<script src="data/kanji.js?v=0.0-137"></script>
-<script src="data/kana.js?v=0.0-137"></script>
-<script src="data/grammar.js?v=0.0-137"></script>
-<script src="js/strings.js?v=0.0-137"></script>
-<script src="js/core.js?v=0.0-137"></script>
-<script src="js/mysets.js?v=0.0-137"></script>
-<script src="js/memory.js?v=0.0-137"></script>
-<script src="js/sync.js?v=0.0-137"></script>
-<script src="js/sets.js?v=0.0-137"></script>
-<script src="js/ui.js?v=0.0-137"></script>
-<script src="js/home.js?v=0.0-137"></script>
+<script src="config.js?v=0.0-140"></script>
+<script src="data/words.js?v=0.0-140"></script>
+<script src="data/kanji.js?v=0.0-140"></script>
+<script src="data/kana.js?v=0.0-140"></script>
+<script src="data/grammar.js?v=0.0-140"></script>
+<script src="js/strings.js?v=0.0-140"></script>
+<script src="js/core.js?v=0.0-140"></script>
+<script src="js/mysets.js?v=0.0-140"></script>
+<script src="js/memory.js?v=0.0-140"></script>
+<script src="js/sync.js?v=0.0-140"></script>
+<script src="js/sets.js?v=0.0-140"></script>
+<script src="js/ui.js?v=0.0-140"></script>
+<script src="js/home.js?v=0.0-140"></script>
 <script>
 // Скрипты сайта не загрузились (связь пропала, пока вкладка спала): один раз перезагрузиться, потом кнопка
 window.NH || (function () {

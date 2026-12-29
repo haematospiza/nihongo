@@ -98,6 +98,8 @@ window.NH_STRINGS = (() => {
     edit: ["Edit words", "Редагувати слова", "Editar palabras"],
     all: ["All", "Усі", "Todo"],
     minNote: ["At least 4 words must stay on", "Має лишитися щонайменше 4 слова", "Deben quedar al menos 4 palabras"],
+    kanjiRead: ["Kanji reading", "Читання кандзі", "Lectura de kanji"],
+    review: ["Review", "Повторити", "Repasar"],
     progOff: ["Unchecked", "Вимкнені", "Desactivados"],
     progress: ["Progress", "Прогрес", "Progreso"],
     today: ["today", "сьогодні", "hoy"],
