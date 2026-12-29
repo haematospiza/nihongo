@@ -79,13 +79,12 @@
     $("menu").innerHTML = `<div class="row grp ${state(all)}" role="menuitemcheckbox" aria-checked="${state(all) === "on"}" tabindex="0" data-all="1"><span class="box"></span><span class="sic">全</span>${esc(t("all"))}<span class="n">${count(all)}</span><span class="chev"></span></div>` +
       (() => { const on = st.sets.includes(NH.MISTAKES), n = NH.wrongWords().length;
         return `<div class="row ${on ? "on" : ""}" role="menuitemcheckbox" aria-checked="${on}" tabindex="0" data-id="${NH.MISTAKES}" title="${esc(t("mistakesD"))}"><span class="box"></span><span class="sic">誤</span>${esc(t("mistakes"))}<span class="n">${n}</span><span class="chev"></span></div>` })() +
-      `<button class="edit" data-my=""><span class="sic">＋</span>${esc(t("myNew"))}</button>` +
       GROUPS.map(g => {
         const st8 = state(g.sets), open = openG.has(g.id);
         return `<div class="row grp ${st8}" role="menuitemcheckbox" aria-checked="${st8 === "on" ? "true" : st8 === "part" ? "mixed" : "false"}" tabindex="0" data-g="${esc(g.id)}"><span class="box"></span><span class="sic">${esc(g.ic)}</span>${esc(g.name[st.lang])}<span class="n">${count(g.sets)}</span><button class="chev ${open ? "open" : ""}" data-open="${esc(g.id)}" aria-label="${esc(g.name[st.lang])}" aria-expanded="${open}"></button></div>` +
           (open ? NH.SETS.filter(s => g.sets.includes(s.id)).map(setRowH).join("") : "");
       }).join("") +
-      "";
+      `<button class="edit" data-my=""><span class="sic">＋</span>${esc(t("myNew"))}</button>`;
   }
   function openMenu() { menu(); $("menu").hidden = false; $("pick").setAttribute("aria-expanded", "true") }
   function closeMenu() { $("menu").hidden = true; $("pick").setAttribute("aria-expanded", "false") }
@@ -265,5 +264,5 @@
   addEventListener("pageshow", e => { if (e.persisted) paint() });
   paint();
   // сохранил свой набор: страница перечиталась, показываем его в открытом списке
-  try { if (sessionStorage.getItem("nh-mine")) { sessionStorage.removeItem("nh-mine"); openG.add("mine"); openMenu() } } catch (e) {}
+  try { if (sessionStorage.getItem("nh-mine")) { sessionStorage.removeItem("nh-mine"); openG.add("mine"); openMenu(); $("menu").scrollTop = $("menu").scrollHeight } } catch (e) {}
 })();

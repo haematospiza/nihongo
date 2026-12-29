@@ -68,7 +68,7 @@
   const live = d => Object.entries(d).filter(([, s]) => s && !s.del && Array.isArray(s.w) && s.w.length).sort((a, b) => a[0] < b[0] ? -1 : 1);
   const mine = live(all());
   for (const [id, s] of mine) window.SETS.push({id, ic: "私", mine: true, name: {en: s.n, uk: s.n, es: s.n}, words: s.w.map(toWord)});
-  if (mine.length) window.SET_GROUPS.unshift({id: "mine", ic: "私", name: {en: "My sets", uk: "Мої набори", es: "Mis listas"}, sets: mine.map(x => x[0])});
+  if (mine.length) window.SET_GROUPS.push({id: "mine", ic: "私", name: {en: "My sets", uk: "Мої набори", es: "Mis listas"}, sets: mine.map(x => x[0])});
 
   // ===== Запись. put возвращает "ok" или что не так
   function put(id, name, words) {

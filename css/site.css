@@ -149,7 +149,10 @@ svg.i{width:20px;height:20px}
 .stats{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute)}
 .stats b{color:var(--ink);font-size:20px}
 /* Экран перед игрой */
-.card:has(> .pre){min-height:0;padding:18px}
+/* Карточка старта опущена: на главной палец и мышь у плиток, а не под шапкой. Отступ не зависит от того, открыты ли
+   настройки, поэтому Start не прыгает. Полоска раунда до старта пустая, её не показываем */
+.card:has(> .pre){min-height:0;padding:18px;margin-top:20vh;margin-top:20svh}
+.wrap:has(.pre) .bar{visibility:hidden}
 .pre{display:flex;flex-direction:column;gap:18px;padding:0}
 .prs{display:flex;flex-direction:column;gap:18px}
 .prs[hidden]{display:none}
@@ -165,9 +168,10 @@ svg.i{width:20px;height:20px}
 .prr .seg2.big button{height:42px;border-radius:9px;font-weight:600}
 .prr .seg2.big button[aria-pressed=true]{background:var(--red);color:#fff}
 .pre .btn.go{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;font-size:17px;margin-top:4px}
-.pre .btn.go b{font-size:20px;line-height:1}
+/* вес задан явно: у <b> внутри жирной кнопки он иначе 900, и черты кандзи слипаются */
+.pre .btn.go b{font-size:25px;font-weight:400;line-height:1}
 .pre .btn.cont{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px;line-height:1}
-.pre .cont b{font-size:17px;color:var(--red)}.pre .cont small{font-size:13px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.pre .cont b{font-size:21px;font-weight:400;color:var(--red)}.pre .cont small{font-size:13px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
 .pre .btn.go{margin-top:0}
 .pre .btn.go span{font-size:20px;transition:transform .15s}
 .pre .btn.go:hover span{transform:translateX(3px)}
