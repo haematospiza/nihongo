@@ -34,12 +34,12 @@ NH.round = function (o) {
   function preScreen() {
     clearTimeout(timer); clearInterval(clock); deadline = 0; R.cur = null; cfg = null; total = 0; buttons(false); bar();
     document.querySelector(".bar").style.visibility = "";
-    // Незаконченный раунд: плитка «Продолжить» над настройками (только если в нём уже был хоть один ответ)
+    // Незаконченный раунд: кнопка «Продолжить» под «Начать» (только если в нём уже был хоть один ответ)
     const saved = keep && restore(true);
     const tile = saved && saved.done > 0 ? pre => {
-      const box = document.createElement("div");
-      NH.actions(box, [{ic: "続", label: "aResume", sub: saved.endless ? String(saved.done) : saved.done + " / " + saved.total, go: () => restore()}]);
-      pre.prepend(box.firstChild);
+      const b = document.createElement("button"); b.className = "btn alt cont"; b.id = "contbtn";
+      b.innerHTML = `<b class="jp" aria-hidden="true">続</b>${esc(t("aResume"))}<small>${saved.endless ? saved.done : saved.done + " / " + saved.total}</small>`;
+      b.onclick = () => restore(); pre.querySelector("#startbtn").after(b);
     } : null;
     NH.pre($("card"), o.mode, [...(o.rows ? o.rows() : []), lenRow()], c => { cfg = c; if (o.setup) o.setup(c); R.start() },
       pre => { if (tile) tile(pre); if (o.preExtra) o.preExtra(pre) }); // preExtra: страница может дорисовать своё (таблица каны)

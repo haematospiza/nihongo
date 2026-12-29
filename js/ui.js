@@ -144,9 +144,9 @@
     // Подпись над рядом только там, где кнопки сами не говорят, что это: голые цифры (пары, жизни, пропуски) или cap: true
     const cap = r => r.cap || r.opts.every(o => /^\d+$/.test(o[1])) ? `<span>${esc(t(r.label))}</span>` : "";
     const draw = () => {
-      // сверху крупная иконка режима, ниже настройки раунда карточками, внизу «Начать»
-      el.innerHTML = `<div class="pre">${MODE_IC[page] ? `<div class="pic jp" aria-hidden="true">${MODE_IC[page]}</div>` : ""}
-        <button class="btn red go" id="startbtn">${esc(t("go"))}<span aria-hidden="true">→</span></button>
+      // «Начать» с иконкой режима, под ней настройки раунда карточками
+      el.innerHTML = `<div class="pre">
+        <button class="btn red go" id="startbtn">${MODE_IC[page] ? `<b class="jp" aria-hidden="true">${MODE_IC[page]}</b>` : ""}${esc(t("go"))}<span aria-hidden="true">→</span></button>
         <button class="gs" id="gsbtn" type="button" aria-expanded="${gsOpen}" aria-controls="gsrows">${ICON.sliders}${esc(t("gameSet"))}</button>
         <div class="prs" id="gsrows" ${gsOpen ? "" : "hidden"}>${shown().map(r => r.step ? stepRow(r) : `<div class="prr" role="group" aria-label="${esc(t(r.label))}">${cap(r)}<div class="tiles" style="--n:${r.cols || (r.multi ? 5 : Math.min(r.opts.length, 4))}">${r.opts.map(([v, l]) => `<button class="${String(l).length > 3 && !/^[\u3040-\u30ff]+$/.test(l) && !/^[\u{1F1E6}-\u{1F1FF}\s→]+$/u.test(l) ? "sm" : ""}" data-k="${r.key}" data-v="${v}" aria-pressed="${on(r, v)}">${esc(l)}</button>`).join("")}</div></div>`).join("")}</div></div>`;
       el.querySelector("#startbtn").onclick = () => { const cfg = {}; for (const r of rows) cfg[r.key] = val(r); gsOpen = false; onStart(cfg) };

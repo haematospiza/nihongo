@@ -149,9 +149,8 @@ svg.i{width:20px;height:20px}
 .stats{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-variant-numeric:tabular-nums;font-size:15px;color:var(--mute)}
 .stats b{color:var(--ink);font-size:20px}
 /* Экран перед игрой */
-.card:has(> .pre){min-height:0;padding-bottom:18px}
+.card:has(> .pre){min-height:0;padding:18px}
 .pre{display:flex;flex-direction:column;gap:18px;padding:0}
-.pre .pic{width:76px;height:76px;margin:0 auto;border-radius:22px;display:grid;place-items:center;font-size:40px;font-weight:700;color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent);border:1px solid color-mix(in srgb,var(--red) 30%,transparent)}
 .prs{display:flex;flex-direction:column;gap:18px}
 .prs[hidden]{display:none}
 .vmore{font-size:12.5px;line-height:1.4;color:var(--mute);padding:8px 12px 10px}
@@ -166,6 +165,10 @@ svg.i{width:20px;height:20px}
 .prr .seg2.big button{height:42px;border-radius:9px;font-weight:600}
 .prr .seg2.big button[aria-pressed=true]{background:var(--red);color:#fff}
 .pre .btn.go{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;font-size:17px;margin-top:4px}
+.pre .btn.go b{font-size:20px;line-height:1}
+.pre .btn.cont{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-8px;line-height:1}
+.pre .cont b{font-size:17px;color:var(--red)}.pre .cont small{font-size:13px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.pre .btn.go{margin-top:0}
 .pre .btn.go span{font-size:20px;transition:transform .15s}
 .pre .btn.go:hover span{transform:translateX(3px)}
 /* Подпись сценария ловушек (режим проверки) */
@@ -179,7 +182,6 @@ svg.i{width:20px;height:20px}
 .act b{font-size:12.5px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .act em{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font:600 11px/20px system-ui,sans-serif;font-style:normal}
 .act small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-2px}
-.pre .acts{margin:0 0 4px}
 .ex .fix{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .ex .fix b{font-size:22px;margin-right:6px}
 .ex .fix .ro{display:inline;margin:0 6px 0 0}
