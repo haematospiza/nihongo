@@ -49,7 +49,7 @@
   function parse(text) {
     const words = [], bad = [], seen = new Set();
     for (const l of text.split(/\r?\n/)) {
-      if (!l.trim() || /^[|\s:\-]+$/.test(l)) continue;
+      if (!l.trim() || /^[|\s:\-]+$/.test(l) || /^\s*```/.test(l)) continue; // рамки таблиц и блоков кода из ответа AI
       const r = line(l);
       if (r.bad !== undefined) bad.push(r.bad); else if (!seen.has(flat(r.w[0]))) { seen.add(flat(r.w[0])); words.push(r.w) }
     }

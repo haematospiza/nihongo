@@ -129,9 +129,17 @@
     $("sheet").dataset.my = id || "new"; $("note").textContent = "";
     $("eh").textContent = t(id ? "myEdit" : "myNew"); NH.info($("eh"), "myHint");
     $("ebody").innerHTML = `<div class="my"><input id="myn" maxlength="${M.LIM.name}" placeholder="${esc(t("myName"))}" aria-label="${esc(t("myName"))}"><textarea id="myt" rows="7" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="${esc(t("edit"))}" placeholder="さかな&#10;かぜを ひく - ${esc({en: "to catch a cold", uk: "застудитися", es: "resfriarse"}[st.lang])}&#10;食べる (たべる)"></textarea>
+      <button class="ai" id="mya" type="button">${esc(t("myAi"))}</button>
       <div class="msg">${st.acct !== "ok" ? esc(t("myLogin")) : M.cloud === "off" ? esc(t("myLocal")) : ""}</div>
       <div class="myb"><button class="btn red" id="mys"></button>${id ? `<button class="btn alt" id="myd">${esc(t("myDel"))}</button>` : ""}</div><div id="myp"></div></div>`;
     q("#myn").value = s ? s.n : draft ? draft.n : ""; q("#myt").value = s ? M.text(s) : draft ? draft.t : "";
+    q("#mya").onclick = async e => {
+      const b = e.currentTarget, text = t("myPrompt"); let ok = true;
+      try { await navigator.clipboard.writeText(text) } catch (err) { // старый браузер или нет разрешения
+        const x = document.createElement("textarea"); x.value = text; x.style.cssText = "position:fixed;opacity:0"; $("sheet").append(x); x.select(); ok = document.execCommand("copy"); x.remove();
+      }
+      if (ok) { b.textContent = t("myAiOk"); b.classList.add("ok") } else $("myp").innerHTML = `<pre class="aip">${esc(text)}</pre>`; // не вышло: показываем текст под полем, его можно скопировать руками
+    };
     let P;
     const show = () => {
       P = M.parse(q("#myt").value); if (!id) draft = {n: q("#myn").value, t: q("#myt").value};
